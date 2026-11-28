@@ -15,6 +15,7 @@ async function shot(browser: Browser, url: string, view: string): Promise<PNG> {
   if (view === 'editor') await page.locator('#btnNewSong').click();
   else if (view !== 'songs') await page.locator(`nav.tabs button[data-view="${view}"]`).click();
   await page.evaluate(async () => { await document.fonts.ready; });
+  await page.waitForFunction(() => [...document.images].every((im) => im.complete));
   // A data de criação e os ids mudam a cada abertura; o texto da tela não depende deles.
   await page.addStyleTag({ content: '*{animation:none!important;transition:none!important;caret-color:transparent!important}' });
   await page.waitForTimeout(300);
