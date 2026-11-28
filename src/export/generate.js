@@ -12,7 +12,9 @@ import { jobSignature } from '../core/signature.js';
 import { fsKnown } from '../ui/exportMarks.js';
 import { jobVideoSeconds, timingRecord } from './estimate.js';
 import { renderExportCueList } from '../ui/exportCues.js';
-import { pickAvcConfig, renderSlideToMp4, renderSlideToWebM, useDirectMp4 } from './record.js';
+import { renderSlideToWebM, useDirectMp4 } from './record.js';
+import { pickEncoderConfigs } from './avc.js';
+import { renderSlideMp4 } from './engine.js';
 import { transcodeToMp4 } from './compat.js';
 import { FS_OK, fsFindStale, fsRender, fsRenderStale, fsSaveVideo, saveDir } from './folder.js';
 import { clearExportResults, exportResults, renderExportResults, setExportProgress } from './results.js';
@@ -74,9 +76,10 @@ export async function runGenerate(opts){
   }
 
   // motor de gravação: H.264 direto (WebCodecs) quando o navegador suporta; senão, modo compatível
-  var directCfg = null;
-  if(useDirectMp4){
-    directCfg = await pickAvcConfig(width, height, fps, Math.round(width * height * fps * 0.09));
+  var directCfg = null, encCfgs = null;
+  if(useDirectMp4){      /* Etapa 3: Mediabunny; o encoder pela placa de vídeo e, como reserva, pelo processador */
+    encCfgs = await pickEncoderConfigs(width, height, fps, Math.round(width * height * fps * 0.09));
+    directCfg = encCfgs.hardware || encCfgs.software;
   }
 
   // fundos animados: prepara a placa de vídeo e confere se o PC dá conta
@@ -119,7 +122,7 @@ export async function runGenerate(opts){
     var tJob0 = performance.now();
     if(directCfg){
       try{
-        finalBlob = await renderSlideToMp4(item, jobOpts(item), directCfg, function(frac){
+        finalBlob = await renderSlideMp4(item, jobOpts(item), encCfgs, function(frac){
           setExportProgress(i + frac, jobs.length, baseLabel + ' — ' + Math.round(frac * 100) + '%');
         });
       }catch(err){

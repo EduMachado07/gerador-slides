@@ -112,7 +112,7 @@ export async function fundosEnsurePerm(){
   fundosRenderCard();
   return fundos.perm === 'granted';
 }
-async function fundosGetFile(path){
+export async function fundosGetFile(path){      /* Etapa 3: o gravador lê o arquivo direto (Mediabunny) */
   if(!fundos.handle) throw new Error('A pasta dos fundos em vídeo ainda não foi escolhida neste aparelho. Escolha em "🎬 Fundos em vídeo" na aba Músicas — ou troque o fundo desta música.');
   var pm = 'prompt';
   try{ pm = await fundos.handle.queryPermission({mode:'read'}); }catch(e){}

@@ -1,9 +1,7 @@
 /* export/record.js — Gravação do slide: H.264 direto (WebCodecs) ou modo compatível.
    Código da v51 (index.html, commit ea122ef), separado em módulos na Etapa 1.
-   Etapa 1: o mp4-muxer 5.2.2 vem do npm (antes, embutido no index.html). */
-import * as Mp4Muxer from 'mp4-muxer';
+   Etapa 3: o mp4-muxer saiu; o MP4 direto é gravado pelo Mediabunny (export/renderSlide.js). */
 import { store } from '../core/store.js';
-import { pastaFrameAt } from '../render/pastaVideo.js';
 import { drawFrame } from '../render/drawFrame.js';
 import { prepareSlide } from '../render/prepare.js';
 
@@ -22,47 +20,7 @@ export function seekVideo(v, t){
 }
 store.exportCancel = false;
 function makeCancelError(){ var e = new Error('Geração cancelada'); e.cancelled = true; return e; }
-export async function renderSlideToMp4(item, opts, cfg, onProgress){
-  var P = await prepareSlide(item, opts, false);
-  var fps = opts.fps;
-  var N = Math.max(1, Math.round(P.totalMs / 1000 * fps));
-  var muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec:'avc', width: opts.width, height: opts.height }, fastStart: 'in-memory' });
-  var encErr = null;
-  var encoder = new VideoEncoder({
-    output: function(chunk, meta){ try{ muxer.addVideoChunk(chunk, meta); }catch(e){ encErr = e; } },
-    error: function(e){ encErr = e; }
-  });
-  encoder.configure(cfg);
-  var lastYield = performance.now();
-  try{
-    for(var k = 0; k < N; k++){
-      if(store.exportCancel) throw makeCancelError();
-      if(encErr) throw encErr;
-      var elapsed = k * 1000 / fps;
-      var vMedia = P.videoEl;
-      if(P.pasta){ vMedia = await pastaFrameAt(P.pasta, elapsed); }       /* v49: vídeo da pasta com loop sem emenda */
-      else if(P.videoEl && P.videoEl.duration > 0){ await seekVideo(P.videoEl, (elapsed / 1000) % P.videoEl.duration); }
-      drawFrame(P.ctx, opts.width, opts.height, item, P.layout, elapsed, vMedia, P.imgEl, P.lineStarts, P.textureCanvas, P.totalMs, P.speedMult);
-      var frame = new VideoFrame(P.canvas, { timestamp: Math.round(k * 1e6 / fps), duration: Math.round(1e6 / fps) });
-      encoder.encode(frame, { keyFrame: k % (fps * 2) === 0 });
-      frame.close();
-      while(encoder.encodeQueueSize > 6){ await new Promise(function(r){ setTimeout(r, 4); }); }
-      if(performance.now() - lastYield > 40){      // v42: devolve o controle ao navegador a cada ~40 ms (PC lento não congela a tela)
-        if(onProgress) onProgress(k / N);
-        await new Promise(function(r){ setTimeout(r, 0); });
-        lastYield = performance.now();
-      }
-    }
-    await encoder.flush();
-    if(encErr) throw encErr;
-    muxer.finalize();
-  } finally {
-    try{ encoder.close(); }catch(e){}
-    if(P.pasta){ [P.pasta.v1, P.pasta.v2].forEach(function(v){ try{ v.removeAttribute('src'); v.load(); }catch(e){} }); }      /* v49: solta os leitores de vídeo */
-  }
-  if(onProgress) onProgress(1);
-  return new Blob([muxer.target.buffer], {type:'video/mp4'});
-}
+/* Etapa 3: a gravação direta (renderSlideToMp4, mp4-muxer) saiu. O MP4 é gravado pelo Mediabunny em export/renderSlide.js. */
 export function renderSlideToWebM(item, opts){
   return new Promise(function(resolve, reject){
     (async function(){

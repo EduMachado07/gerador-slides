@@ -59,8 +59,9 @@ describe('encoder H.264', () => {
   it('escolhe a placa de vídeo e guarda o processador como reserva', async () => {
     fakeEncoder(() => true);
     const c = await pickEncoderConfigs(1920, 1200, 24, 5_000_000);
-    expect(c.hardware).toMatchObject({ codec: 'avc1.640028', hardwareAcceleration: 'prefer-hardware', width: 1920, height: 1200, bitrate: 5_000_000, framerate: 24 });
-    expect(c.software).toMatchObject({ codec: 'avc1.640028', hardwareAcceleration: 'prefer-software' });
+    // 1920×1200 passa de 8192 macroblocos: a v51 começa pelo nível 5.0 (avc1.640032).
+    expect(c.hardware).toMatchObject({ codec: 'avc1.640032', hardwareAcceleration: 'prefer-hardware', width: 1920, height: 1200, bitrate: 5_000_000, framerate: 24 });
+    expect(c.software).toMatchObject({ codec: 'avc1.640032', hardwareAcceleration: 'prefer-software' });
   });
 
   it('sem encoder pela placa, usa o processador', async () => {
@@ -72,7 +73,7 @@ describe('encoder H.264', () => {
 
   it('tenta os perfis na ordem da v51', async () => {
     const asked = fakeEncoder((cfg) => cfg.codec === 'avc1.640032');
-    const c = await pickEncoderConfigs(1920, 1200, 24, 1);
+    const c = await pickEncoderConfigs(1280, 720, 24, 1);
     expect(c.hardware!.codec).toBe('avc1.640032');
     expect(asked.filter((a) => a.hardwareAcceleration === 'prefer-hardware').map((a) => a.codec)).toEqual(['avc1.640028', 'avc1.4d0028', 'avc1.640032']);
   });
