@@ -218,7 +218,7 @@ Resultado: 6 arquivos MP4 em `Slides prontos/Porque Ele Vive/`, um por slide.
 | Migração quebra bibliotecas salvas | Voluntários perdem músicas | Exportar backup automático antes de migrar; testar com bibliotecas reais |
 | `OffscreenCanvas` com WebGL2 falha em PC antigo | Geração não funciona | Manter caminho na thread principal como reserva até validar os PCs do grupo |
 | Chrome muda a File System Access API | Pastas deixam de funcionar | Fallback para download em ZIP, já existente |
-| App publicado num endereço novo (fork no GitHub Pages) | O navegador guarda a biblioteca por endereço. No endereço novo, a lista começa vazia. | Na primeira vez, exportar a biblioteca na v51 e importar no app novo. No mesmo endereço, o app lê a biblioteca da v51 sem importação (D-037). |
+| App num endereço próprio, diferente do endereço do autor | O navegador guarda a biblioteca por endereço. No endereço novo, a lista começa vazia. | Na primeira vez, exportar a biblioteca na v51 e importar no app novo (D-037). A publicação só acontece à mão (D-038). |
 
 ## 10. Como contribuir
 

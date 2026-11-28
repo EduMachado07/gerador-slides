@@ -20,7 +20,7 @@ Objetivo: mostrar o estado do projeto e registrar cada decisão com data e motiv
 
 | Item | Situação |
 | --- | --- |
-| Fase | Etapa 1 em validação. O código e os testes automáticos estão prontos. Faltam o checklist de paridade, a primeira publicação e a medição (D-029). |
+| Fase | Etapa 1 em validação. O código e os testes automáticos estão prontos. Faltam o checklist de paridade e a medição (D-029). O app fica sem publicação (D-038). |
 | Etapa atual | Etapa 1 — MVP |
 | Próxima entrega | MVP (`v1.0.0`): app da v51 em módulos, com testes |
 | Bloqueio | Nenhum. A permissão do autor é verbal (D-025). |
@@ -47,7 +47,7 @@ Ferramentas de teste da Etapa 0, na pasta `tests/etapa0/`:
 
 Próximas ações:
 
-1. Validar a Etapa 1: abrir o pull request de `etapa-1/mvp`, conferir o CI, fazer o checklist de paridade (seção 5.4 do `02`) no PC do Holyrics e, depois do merge, conferir a publicação no GitHub Pages e criar a tag `v1.0.0`.
+1. Validar a Etapa 1: abrir o pull request de `etapa-1/mvp`, conferir o CI, fazer o checklist de paridade (seção 5.4 do `02`) no PC do Holyrics e criar a tag `v1.0.0`. A publicação fica para quando o desenvolvedor pedir (D-038). Para os itens do checklist que dependem do site publicado, use `npm run build` e `npm run preview`.
 2. Pedir ao autor o registro da permissão por escrito.
 3. Fazer o teste do protótipo com 3 voluntários, conforme a seção 8 de [`04-design-figma.md`](04-design-figma.md).
 4. Na validação final: medir a linha de base na v51 (tag `v51-original`) e executar o T0.03 com bibliotecas reais (D-029).
@@ -57,7 +57,7 @@ Próximas ações:
 | Etapa | Status | Início | Fim | Versão | Observação |
 | --- | --- | --- | --- | --- | --- |
 | 0 — Preparação | Concluída | 28/11/2026 | 28/11/2026 | — | Licença dispensada (D-028). Linha de base e bibliotecas reais adiadas (D-029). |
-| 1 — MVP | Em validação | 28/11/2026 | — | `v1.0.0` | Código e testes prontos (D-030 a D-037). Faltam o checklist 5.4, a publicação e o T1.11 (D-029). |
+| 1 — MVP | Em validação | 28/11/2026 | — | `v1.0.0` | Código e testes prontos (D-030 a D-037). Faltam o checklist 5.4 e o T1.11 (D-029). Sem publicação (D-038). |
 | 2 — Dados | Não iniciada | — | — | `v1.1.0` | — |
 | 3 — Desempenho | Não iniciada | — | — | `v1.2.0` | — |
 | 4 — Interface | Não iniciada | — | — | `v2.0.0` | O design no Figma começa antes |
@@ -138,7 +138,8 @@ Regras do registro:
 | D-034 | 28/11/2026 | O corpo do `index.html` fica em partes por tela (`src/ui/views/*.html`). Um plugin do Vite junta as partes no dev e no build. | Regra 12: 600 linhas por arquivo. O `dist/index.html` sai idêntico ao anterior. | Criar o HTML por JavaScript na abertura (muda a ordem de criação dos elementos) | Aceita |
 | D-035 | 28/11/2026 | O build gera o service worker. A lista de cache tem todos os arquivos do site, e a versão é um hash do conteúdo. | Com arquivos separados, o cache em tempo de uso não guarda o bundle na primeira visita, e o app não abria offline. A versão por hash mantém o aviso “Nova versão disponível” a cada publicação. | vite-plugin-pwa ou Workbox (dependência nova e outro fluxo de atualização); lista fixa da v51 | Aceita |
 | D-036 | 28/11/2026 | O `mp4-muxer` 5.2.2 vem do npm até a Etapa 3 (D-009) | É a mesma versão que a v51 embutia. O global `Mp4Muxer` sai do objeto `window`. | Manter a cópia embutida no HTML; trocar já pelo Mediabunny | Aceita |
-| D-037 | 28/11/2026 | No primeiro uso do app publicado no fork, o voluntário exporta a biblioteca na v51 e importa no app novo | O navegador guarda o IndexedDB por endereço. O fork no GitHub Pages tem outro endereço, e a lista começa vazia. No mesmo endereço, o app lê a biblioteca da v51 sem importação (teste `tests/e2e/migracao.spec.ts`). | Publicar no endereço original do autor (depende do autor) | Proposta |
+| D-037 | 28/11/2026 | O app fica num endereço próprio, não no endereço do autor. No primeiro uso, o voluntário exporta a biblioteca na v51 e importa no app novo. | Escolha do desenvolvedor. O navegador guarda o IndexedDB por endereço: no endereço novo, a lista começa vazia. A importação preserva tudo (T1.09). | Publicar no endereço original do autor | Aceita |
+| D-038 | 28/11/2026 | O app fica sem publicação por enquanto. O job `publicar` do CI só roda à mão (`workflow_dispatch`), na `main`. | Escolha do desenvolvedor. Um merge na `main` não publica nada sozinho (regra 2). | Publicação automática a cada merge na `main` | Aceita |
 
 ## 5. Histórico
 
