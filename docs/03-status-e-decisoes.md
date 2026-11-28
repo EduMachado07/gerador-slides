@@ -20,7 +20,7 @@ Objetivo: mostrar o estado do projeto e registrar cada decisão com data e motiv
 
 | Item | Situação |
 | --- | --- |
-| Fase | Etapa 0 concluída, com 2 tarefas adiadas (D-029). |
+| Fase | Etapa 1 em andamento. Etapa 0 concluída, com 2 tarefas adiadas (D-029). |
 | Etapa atual | Etapa 1 — MVP |
 | Próxima entrega | MVP (`v1.0.0`): app da v51 em módulos, com testes |
 | Bloqueio | Nenhum. A permissão do autor é verbal (D-025). |
@@ -47,7 +47,7 @@ Ferramentas de teste da Etapa 0, na pasta `tests/etapa0/`:
 
 Próximas ações:
 
-1. Iniciar a Etapa 1 (MVP).
+1. Concluir a Etapa 1 (MVP).
 2. Pedir ao autor o registro da permissão por escrito.
 3. Fazer o teste do protótipo com 3 voluntários, conforme a seção 8 de [`04-design-figma.md`](04-design-figma.md).
 4. Na validação final: medir a linha de base na v51 (tag `v51-original`) e executar o T0.03 com bibliotecas reais (D-029).
@@ -57,7 +57,7 @@ Próximas ações:
 | Etapa | Status | Início | Fim | Versão | Observação |
 | --- | --- | --- | --- | --- | --- |
 | 0 — Preparação | Concluída | 28/11/2026 | 28/11/2026 | — | Licença dispensada (D-028). Linha de base e bibliotecas reais adiadas (D-029). |
-| 1 — MVP | Não iniciada | — | — | `v1.0.0` | — |
+| 1 — MVP | Em andamento | 28/11/2026 | — | `v1.0.0` | Testes de paridade com a v51 primeiro (D-030, D-031) |
 | 2 — Dados | Não iniciada | — | — | `v1.1.0` | — |
 | 3 — Desempenho | Não iniciada | — | — | `v1.2.0` | — |
 | 4 — Interface | Não iniciada | — | — | `v2.0.0` | O design no Figma começa antes |
@@ -131,6 +131,9 @@ Regras do registro:
 | D-027 | 28/11/2026 | O arquivo do Figma usa 3 páginas com seções no lugar de 7 páginas | O plano Starter do Figma permite 3 páginas. As seções mantêm os nomes da estrutura do `04`. No plano de estudante, a estrutura continua para manter o protótipo e os IDs das telas. | Plano pago do Figma; 7 páginas após a troca de plano | Aceita |
 | D-028 | 28/11/2026 | O projeto segue sem arquivo `LICENSE` | Escolha do desenvolvedor. A permissão verbal do autor (D-025) autoriza o fork. Sem licença, o código continua com todos os direitos reservados ao autor. | Licença MIT combinada com o autor | Aceita |
 | D-029 | 28/11/2026 | Adiar a linha de base (T0.01, T0.02) e as bibliotecas reais (T0.03) para a validação final | O desenvolvedor não tem acesso aos PCs e às bibliotecas agora. A tag `v51-original` preserva a v51, então a medição pode acontecer depois. Até lá, os testes de migração usam fixtures. | Parar o desenvolvimento até a medição | Aceita |
+| D-030 | 28/11/2026 | Os quadros de referência (T1.06) comparam a v51 e o código novo ao vivo, no mesmo navegador. O teste serve a v51 da tag `v51-original` e põe um gancho de teste só na cópia servida. | A placa de vídeo, o sistema e as fontes mudam os pixels. No mesmo navegador, essas diferenças somem. As imagens não ficam no repositório. | PNGs da v51 gravados no repositório | Aceita |
+| D-031 | 28/11/2026 | Os testes de unidade tiram as funções da v51 da tag `v51-original` com um parser (acorn) e comparam a saída com a do código novo | A v51 é a referência de comportamento. A comparação direta cobre mais casos que valores copiados à mão. | Valores esperados copiados à mão | Aceita |
+| D-032 | 28/11/2026 | O T1.08 gera um slide com fundo de cor. A cena WebGL fica coberta pelo T1.06. | Sem placa de vídeo (CI), o Chrome desenha a cena por software (SwiftShader), e 1 slide leva mais de 5 minutos | Slide com cena no T1.08 | Aceita |
 
 ## 5. Histórico
 
@@ -147,6 +150,7 @@ Regras do registro:
 | 28/11/2026 | Conclusão da primeira versão do design | Time no plano de estudante. Telas T05 a T10, diagrama de fluxos (seção `03 Fluxos`) e protótipo “Fluxo principal” criados. |
 | 28/11/2026 | Estados das telas e navegação do protótipo | 38 frames: todos os estados da seção 7 do `04`. Itens do menu lateral ligados no protótipo em todas as telas. |
 | 28/11/2026 | Fim da Etapa 0 | Licença dispensada (D-028). Linha de base e bibliotecas reais adiadas para a validação final (D-029). |
+| 28/11/2026 | Início da Etapa 1 | Testes de paridade escritos antes da mudança no código (D-030, D-031, D-032) |
 
 ## 6. Como atualizar este documento
 
