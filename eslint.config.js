@@ -21,6 +21,7 @@ export default tseslint.config(
       'no-control-regex': 'off',
       'no-cond-assign': 'off',
       'no-inner-declarations': 'off',
+      'no-redeclare': 'off',
       '@typescript-eslint/no-unused-vars': ['warn', { args: 'none', caughtErrors: 'none' }],
       '@typescript-eslint/no-unused-expressions': 'off',
       '@typescript-eslint/no-this-alias': 'off',
