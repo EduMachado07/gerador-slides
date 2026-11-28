@@ -18,6 +18,8 @@ async function shot(browser: Browser, url: string, view: string): Promise<PNG> {
   await page.waitForFunction(() => [...document.images].every((im) => im.complete));
   // A data de criação e os ids mudam a cada abertura; o texto da tela não depende deles.
   await page.addStyleTag({ content: '*{animation:none!important;transition:none!important;caret-color:transparent!important}' });
+  // Etapa 2: o bloco da pasta do grupo é novo (não existe na v51). O resto da tela continua igual.
+  await page.addStyleTag({ content: '#grupoBox{display:none!important}' });
   await page.waitForTimeout(300);
   const png = PNG.sync.read(await page.screenshot({ fullPage: false }));
   await ctx.close();

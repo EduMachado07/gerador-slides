@@ -42,7 +42,7 @@ test('T2.04 o app grava 1 .json por música na pasta e lê as mudanças no foco 
   await waitSaved(page);
 
   await page.locator('#btnGrupoPick').click();
-  await expect(page.locator('#grupoStatus')).toContainText('Biblioteca do grupo');
+  await expect(page.locator('#grupoStatus')).toContainText('ligada ✓');
   await expect.poll(async () => Object.keys(await lerPasta(page)).filter((n) => n.endsWith('.json')).length).toBe(21);
 
   const pasta = await lerPasta(page);
@@ -69,7 +69,7 @@ test('T2.04 o app grava 1 .json por música na pasta e lê as mudanças no foco 
   // Depois de reabrir o app, a pasta continua ligada, e uma exclusão local vai para a pasta.
   await page.reload();
   await openApp(page, APP_URL);
-  await expect(page.locator('#grupoStatus')).toContainText('Biblioteca do grupo');
+  await expect(page.locator('#grupoStatus')).toContainText('ligada ✓');
   await expect(page.locator('#songsList')).toContainText(outra.title);
   await page.locator(`#songsList .btn-del[data-id="${outra.id}"]`).click();
   await expect(page.locator('#confirmModal')).toHaveClass(/show/);

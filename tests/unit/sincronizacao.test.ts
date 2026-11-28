@@ -92,7 +92,7 @@ describe('pasta do grupo (storage/groupFolder)', () => {
       const file = await dir.json(songFileName(s.id));
       expect(file).toMatchObject({ formato: 'slides-holyrics-pasta-grupo', versao: 1, id: s.id });
       expect(file.updatedAt).toBeGreaterThan(0);
-      expect(JSON.stringify(file)).not.toContain('data:image');
+      expect(JSON.stringify(file)).not.toContain(';base64,');
     }
     expect(dir.dirs.get('midia')!.files.size).toBe(2);
   });
@@ -106,6 +106,7 @@ describe('pasta do grupo (storage/groupFolder)', () => {
     const r = await b.folder.connect(dir as any);
     expect(r.recebidas).toBe(2);
     expect(b.state.songs).toEqual(a.state.songs);
+    await b.lib.save(b.state); // no app, a mudança na lista chama scheduleSave (grava a ordem)
     expect(await new LibraryStore(b.db).load()).toEqual(a.state);
   });
 
@@ -160,7 +161,6 @@ describe('pasta do grupo (storage/groupFolder)', () => {
     await a.folder.connect(dir as any);
     const b = makePc(dir, clock);
     await b.folder.connect(dir as any);
-    const id = a.state.songs[0].id;
 
     clock.t = 2_000;
     a.state.songs[0].title = 'Local antiga';

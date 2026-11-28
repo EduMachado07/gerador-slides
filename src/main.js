@@ -32,6 +32,7 @@ import { setupShare } from './ui/share.js';
 import { setupDataCard } from './ui/dataCard.js';
 import { setupInstall } from './pwa/install.js';
 import { setupRegister } from './pwa/register.js';
+import { setupGroupFolderUi, startGroupFolder } from './ui/groupFolderUi.js';
 
 function init(){
   openLibrary().then(function(saved){
@@ -40,6 +41,7 @@ function init(){
     renderSongsList();
     refreshExportPickers();
     try{ refreshDataCard(); }catch(e){}
+    startGroupFolder();
   }).catch(function(){
     store.state = defaultSeed();
     renderSongsList();
@@ -75,6 +77,7 @@ setupShare();
 setupDataCard();
 setupInstall();
 setupRegister();
+setupGroupFolderUi();
 
 init();
 
