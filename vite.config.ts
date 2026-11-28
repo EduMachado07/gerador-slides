@@ -3,6 +3,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 
 /**
  * Partes do HTML: `<!-- parte: src/ui/views/x.html -->` no index.html vira o conteúdo do arquivo.
@@ -49,7 +51,8 @@ function serviceWorker(): Plugin {
 
 export default defineConfig({
   base: './',
-  plugins: [htmlPartials(), serviceWorker()],
+  // Etapa 4 (D-053): React e Tailwind só na interface nova (src/app/).
+  plugins: [htmlPartials(), react(), tailwindcss(), serviceWorker()],
   build: {
     outDir: 'dist',
     assetsInlineLimit: 0,
@@ -57,8 +60,10 @@ export default defineConfig({
   // Etapa 3: o worker da geração é um módulo ES (export/genWorker.js).
   worker: { format: 'es' },
   test: {
-    include: ['tests/unit/**/*.test.ts'],
+    // Etapa 4: testes de componente (T4.01) em tests/component/, com jsdom (comentário @vitest-environment no arquivo).
+    include: ['tests/unit/**/*.test.ts', 'tests/component/**/*.test.tsx'],
     environment: 'node',
+    setupFiles: ['tests/component/setup.ts'],
     coverage: {
       provider: 'v8',
       include: ['src/core/**'],
