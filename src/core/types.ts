@@ -101,6 +101,10 @@ export interface ProgramItem {
   overlay?: Overlay;
   colorFlowGroupIndex?: number;
   colorFlowIsFirstOfGroup?: boolean;
+  /** Etapa 4: largura útil do texto (área segura do Perfil do telão, D-057). Sem valor: a da v51. */
+  safeFrac?: number | null;
+  /** Etapa 4: logo do Modelo da igreja (data URL, D-055). */
+  logo?: string;
   [key: string]: unknown;
 }
 

@@ -9,7 +9,7 @@ export interface LayoutStyle {
   shiftUpFrac: number; fireShiftFrac: number; defMult: number; smallMult: number; midMult: number; bigMult: number; hugeMult: number;
   maxBlockFrac: number; energyTiltDeg: number; energySpeedFactor: number; vlMult: number[];
 }
-export interface StraightOpts { scale?: number; shift?: number | null; energy?: boolean }
+export interface StraightOpts { scale?: number; shift?: number | null; energy?: boolean; safeFrac?: number }
 
 /* =========================================================================
    v39 — DESENHO "RETO" (estilo Meia Noite, aprovado pelo usuário em 21/11/2026)
@@ -38,7 +38,7 @@ export function computeStraightLayout(slideId: string, lines: Line[], w: number,
   var boldFrac = C.boldFrac != null ? C.boldFrac : boldFracFor(lines.length);
   var hasBold = lines.some(function(l){ return l.style !== 'script'; });
   var scriptScale = hasBold ? 1 : scale;
-  var safe = w * C.safeFrac;
+  var safe = w * (opts.safeFrac != null ? opts.safeFrac : C.safeFrac);      /* Etapa 4: área segura do Perfil do telão (D-057) */
   var spacing = h * C.spacingFrac;
   function plan(blockK: number, extraK?: number): PlanLine[] {
     var out: PlanLine[] = [];
@@ -150,7 +150,10 @@ export function computeOverlayLayout(item: ProgramItem, w: number, h: number, me
 }
 export function computeSlideLayout(item: ProgramItem, w: number, h: number, measureAt: MeasureAt): SlideLayout {
   if(overlayWords(item)) return computeOverlayLayout(item, w, h, measureAt);
-  if(item.layoutMode === 'solto') return computeLineLayout(item.slideId, item.lines, w, h, measureAt);
+  var safeFrac = (typeof item.safeFrac === 'number') ? item.safeFrac : null;      /* Etapa 4: área segura (só quando o perfil escolhe) */
+  if(item.layoutMode === 'solto') return computeLineLayout(item.slideId, item.lines, w, h, measureAt, safeFrac != null ? { safeFrac: safeFrac } : undefined);
   var shift = (typeof item.txtShift === 'number') ? item.txtShift : (isFireBg(item.bg) ? LAYOUT_STYLE.fireShiftFrac : LAYOUT_STYLE.shiftUpFrac);
-  return computeStraightLayout(item.slideId, item.lines, w, h, measureAt, { scale: item.txtScale || 1, shift: shift, energy: !!item.energy });
+  var sOpts: StraightOpts = { scale: item.txtScale || 1, shift: shift, energy: !!item.energy };
+  if(safeFrac != null) sOpts.safeFrac = safeFrac;
+  return computeStraightLayout(item.slideId, item.lines, w, h, measureAt, sOpts);
 }
