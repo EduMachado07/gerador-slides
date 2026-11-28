@@ -59,17 +59,17 @@ describe('configuração da geração (D-054)', () => {
 
   it('área segura e logo entram no vídeo só quando o perfil e o modelo pedem (assinaturas antigas não mudam)', () => {
     const program = buildProgramFromSong(fixtureSong('musica-6-slides.json'));
-    for (const j of collectJobs(program, makeExportCfg({}))) {
+    for (const j of collectJobs(program, makeExportCfg({})).jobs) {
       expect(j).not.toHaveProperty('safeFrac');
       expect(j).not.toHaveProperty('logo');
     }
     const logo = 'data:image/png;base64,AAAA';
-    const jobs = collectJobs(program, makeExportCfg({ safeFrac: 0.8, logo }));
+    const jobs = collectJobs(program, makeExportCfg({ safeFrac: 0.8, logo })).jobs;
     for (const j of jobs) {
       expect(j.safeFrac).toBe(0.8);
       expect(j.logo).toBe(logo);
     }
-    const noText = collectJobs(program, makeExportCfg({ bgOnly: true, logo }));
+    const noText = collectJobs(program, makeExportCfg({ bgOnly: true, logo })).jobs;
     for (const j of noText) expect(j).not.toHaveProperty('logo');
   });
 });

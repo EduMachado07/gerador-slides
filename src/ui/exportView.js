@@ -10,6 +10,7 @@ import { buildProgramFromSong } from '../core/program.js';
 import { applyLineEntryToControls } from '../export/jobs.js';
 import { renderExportCueList } from './exportCues.js';
 import { clearExportResults } from '../export/results.js';
+import { EXPORT_DEFAULTS, applySongExportCfg, onExportCfg, resetSongExportCfg, setExportCfg } from '../export/exportCfg.js';
 
 /* =========================================================================
    EXPORT VIEW: program building (which slides to render)
@@ -22,17 +23,23 @@ export function refreshExportPickers(){
     '<option value="">(nenhuma música criada)</option>';
   if(prevPick && findSong(prevPick)) pick.value = prevPick;
 }
-/* v42 — parâmetros de exportação ditados pelo Claude (song.exportCfg), aplicados nos controles da aba Exportar */
+/* v42 — parâmetros de exportação ditados pelo Claude (song.exportCfg), aplicados nos controles da aba Exportar.
+   Etapa 4 (D-054): a configuração fica em export/exportCfg.js; os campos da aba mostram e alteram esse objeto. */
 var EXPORT_CTRL = {res:'exportRes', fps:'exportFps', hold:'exportHold', speed:'exportSpeed', loop:'exportLoop', loopSec:'exportLoopSec',
-                   bgOnly:'exportBgOnly', blankFirst:'exportBlankFirst', darken:'exportDarken', sceneSpeed:'exportSceneSpeed', sceneQuality:'exportSceneQuality'};
-var EXPORT_DEFAULTS = {res:'1920x1200', fps:'24', hold:'16', speed:'1.3', loop:false, loopSec:'8', bgOnly:false, blankFirst:true, darken:false, sceneSpeed:'auto', sceneQuality:'1'};
-var exportCfgActive = false, exportCfgKey = '';
+                   bgOnly:'exportBgOnly', blankFirst:'exportBlankFirst', darken:'exportDarken', sceneSpeed:'exportSceneSpeed', sceneQuality:'exportSceneQuality',
+                   lineEntry:'exportLineEntry', linePause:'exportLinePause'};
 function setExportControls(cfg){
   Object.keys(EXPORT_CTRL).forEach(function(k){
     if(cfg[k] === undefined) return;
     var el = document.getElementById(EXPORT_CTRL[k]); if(!el) return;
     if(el.type === 'checkbox') el.checked = !!cfg[k]; else el.value = String(cfg[k]);
   });
+}
+/* Campo da aba → configuração (antes de qualquer outro aviso de "change" do campo). */
+function readExportControl(k){
+  var el = document.getElementById(EXPORT_CTRL[k]); if(!el) return;
+  var o = {}; o[k] = el.type === 'checkbox' ? el.checked : el.value;
+  setExportCfg(o, 'dom');
 }
 export function exportCfgText(cfg){
   var c = Object.assign({}, EXPORT_DEFAULTS, cfg || {});
@@ -48,13 +55,7 @@ export function exportCfgText(cfg){
 }
 function applyExportCfgFromSong(song){
   var card = document.getElementById('exportCfgCard'), note = document.getElementById('exportCfgNote');
-  var has = !!(song && song.exportCfg && Object.keys(song.exportCfg).length);
-  var key = song ? (song.id + '|' + JSON.stringify(song.exportCfg || null)) : '';
-  if(key !== exportCfgKey){                      // só reaplica se mudou a música ou o que o Claude ditou (ajustes manuais depois ficam)
-    exportCfgKey = key;
-    if(has){ setExportControls(Object.assign({}, EXPORT_DEFAULTS, song.exportCfg)); exportCfgActive = true; }
-    else if(exportCfgActive){ setExportControls(EXPORT_DEFAULTS); exportCfgActive = false; }
-  }
+  var has = applySongExportCfg(song);              // só reaplica se mudou a música ou o que o Claude ditou (ajustes manuais depois ficam)
   if(card){
     card.style.display = has ? '' : 'none';
     if(has && note) note.innerHTML = '⚙ <b>Parâmetros ditados pelo Claude já aplicados:</b> ' + esc(exportCfgText(song.exportCfg)) + '<br><span style="font-size:.74rem;">É só tocar em ▶ Gerar vídeos. Pode ajustar qualquer campo abaixo à mão.</span>';
@@ -74,6 +75,14 @@ export function renderExportBgNote(){
 
 /* Instruções de topo da v51 (eventos e início), na ordem original. */
 export function setupExportView(){
+/* Etapa 4 (D-054): a configuração mostra-se nos campos; cada campo alterado grava na configuração primeiro. */
+onExportCfg(function(cfg, origin){ if(origin !== 'dom') setExportControls(cfg); });
+Object.keys(EXPORT_CTRL).forEach(function(k){
+  var el = document.getElementById(EXPORT_CTRL[k]); if(!el) return;
+  readExportControl(k);                         /* valores iniciais da aba (os mesmos da v51) */
+  el.addEventListener('input', function(){ readExportControl(k); });
+  el.addEventListener('change', function(){ readExportControl(k); });
+});
 document.getElementById('btnLoadProgram').addEventListener('click', function(){
   var id = document.getElementById('exportSourcePick').value;
   if(!id) { toast('Nada para carregar.'); return; }
@@ -91,7 +100,7 @@ document.getElementById('btnExportCfgReset').addEventListener('click', function(
   var id = document.getElementById('exportSourcePick').value;
   var song = id ? findSong(id) : null;
   if(song){ delete song.exportCfg; scheduleSave(); }
-  setExportControls(EXPORT_DEFAULTS); exportCfgActive = false; exportCfgKey = '';
+  resetSongExportCfg();
   applyExportCfgFromSong(song);
   toast('Voltei aos padrões do app.');
 });

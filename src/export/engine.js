@@ -4,6 +4,7 @@
    - Escolhe o encoder: placa de vídeo, com o processador como reserva. */
 import { store } from '../core/store.js';
 import { toast } from '../ui/dom.js';
+import { genPreviewCanvas } from './genEvents.js';
 import { fundosGetFile } from '../storage/fundos.js';
 import { SceneGL } from '../render/sceneGL.js';
 import { chooseEngine, engineFeatures } from './engineChoice.js';
@@ -137,15 +138,8 @@ export async function slideMedia(item){
   return out;
 }
 
-/* Canvas do slide na área "Aparece aqui durante a geração" (como na v51). */
-export function previewCanvas(opts){
-  var canvas = document.createElement('canvas');
-  canvas.width = opts.width; canvas.height = opts.height;
-  var wrap = document.getElementById('exportPreviewCanvasWrap');
-  wrap.innerHTML = '';
-  wrap.appendChild(canvas);
-  return canvas;
-}
+/* Canvas do slide na área "Aparece aqui durante a geração" (como na v51). Etapa 4: a interface registra a área (export/genEvents.js). */
+export function previewCanvas(opts){ return genPreviewCanvas(opts); }
 
 /* Opções do encoder em ordem: placa de vídeo, depois processador (sem repetir). */
 export function encoderTries(encs){

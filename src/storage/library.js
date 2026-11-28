@@ -35,16 +35,23 @@ export function openLibrary(){
 }
 /** Avisa depois de cada gravação, com as músicas alteradas e excluídas (pasta do grupo). */
 export function onLibrarySaved(fn){ savedListeners.push(fn); }
+/* Etapa 4 (D-054): estado do salvamento ("salvando…", "salvo ✓", "erro ao salvar") para a interface nova. */
+var statusListeners = [];
+export function onSaveStatus(fn){ statusListeners.push(fn); return function(){ statusListeners = statusListeners.filter(function(f){ return f !== fn; }); }; }
+function saveStatus(el, text){
+  if(el) el.textContent = text;
+  statusListeners.forEach(function(fn){ try{ fn(text); }catch(e){} });
+}
 export function scheduleSave(){
   var el = document.getElementById('saveStatus');
-  if(el) el.textContent = 'salvando…';
+  saveStatus(el, 'salvando…');
   clearTimeout(saveTimer);
   saveTimer = setTimeout(function(){
     openLibrary().then(function(){ return appLibrary.save(store.state); }).then(function(res){
-      if(el) el.textContent = 'salvo ✓'; try{ refreshDataCard(); }catch(e){}
+      saveStatus(el, 'salvo ✓'); try{ refreshDataCard(); }catch(e){}
       savedListeners.forEach(function(fn){ try{ fn(res); }catch(e){} });
     })
-      .catch(function(){ if(el) el.textContent = 'erro ao salvar'; });
+      .catch(function(){ saveStatus(el, 'erro ao salvar'); });
   }, 400);
 }
 export function findSong(id){ return store.state.songs.find(function(s){ return s.id === id; }); }

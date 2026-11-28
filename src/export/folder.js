@@ -1,11 +1,11 @@
 /* export/folder.js — Pasta "Slides prontos": 1 subpasta por música.
    Código da v51 (index.html, commit ea122ef), separado em módulos na Etapa 1. */
 import { store } from '../core/store.js';
-import { esc } from '../core/util.js';
 import { toast } from '../ui/dom.js';
 import { dbGet, dbSet } from '../storage/db.js';
 import { confirmDialog } from '../ui/dialogs.js';
 import { fsKnown } from '../ui/exportMarks.js';
+import { emitGen } from './genEvents.js';
 
 /* =========================================================================
    EXPORT ORCHESTRATION
@@ -18,25 +18,40 @@ export var FS_OK = (typeof window.showDirectoryPicker === 'function');
 export var saveDir = { handle:null, perm:'none' };      /* perm: 'granted' | 'prompt' | 'none' */
 store.fsRun = { dirs:{}, written:{} };             /* subpastas abertas e nomes gravados nesta geração */
 store.fsStale = [];
-export function fsRender(){
-  var st = document.getElementById('exportFolderStatus'), hint = document.getElementById('exportFolderHint'), btn = document.getElementById('btnPickExportFolder');
-  if(!st) return;
-  if(!FS_OK){
-    st.textContent = 'Este navegador não grava direto em pasta — os vídeos ficam na lista abaixo, pra baixar.';
-    hint.innerHTML = 'Pra salvar direto numa pasta (uma subpasta por música), use o <b>Chrome ou o Edge no computador</b>.';
-    btn.style.display = 'none';
-    return;
+/* Etapa 4 (D-054): o cartão da pasta é desenhado por quem escuta o aviso 'folder'. */
+export function fsRender(){ emitGen('folder'); }
+/** Botão "Escolher pasta": devolve o nome da pasta ou null (cancelado ou erro). */
+export async function pickSaveDir(){
+  if(!FS_OK) return null;
+  try{
+    var h = await window.showDirectoryPicker({id:'slidesprontos', mode:'readwrite', startIn:'documents'});
+    saveDir.handle = h; saveDir.perm = 'granted'; fsKnown.folder = null;
+    try{ await dbSet('saveDirHandle', h); }catch(e){ toast('Pasta escolhida, mas não consegui lembrar dela pra próxima vez.'); }
+    fsRender();
+    toast('Pasta escolhida: ' + h.name);
+    return h.name;
+  }catch(err){
+    if(err && err.name === 'AbortError') return null;
+    toast('Não consegui usar essa pasta: ' + (err && err.message ? err.message : err));
+    return null;
   }
-  btn.style.display = '';
-  if(!saveDir.handle){
-    st.textContent = 'Nenhuma pasta escolhida — os vídeos ficam na lista abaixo, pra baixar.';
-    hint.innerHTML = 'Crie uma pasta chamada <b>Slides prontos</b> (dentro de Documentos, por exemplo) e escolha ela aqui, uma vez só. O Chrome não deixa escolher Documentos, Downloads ou Área de Trabalho direto — tem que ser uma pasta dentro deles. Cada música vira uma subpasta.';
-    btn.textContent = '📁 Escolher pasta';
-    return;
-  }
-  st.innerHTML = '✓ Salvando em: <b>' + esc(saveDir.handle.name) + '</b>' + (saveDir.perm === 'granted' ? '' : ' <span style="color:var(--muted);">(o Chrome vai pedir permissão ao tocar em Gerar)</span>');
-  hint.innerHTML = 'Cada música vira uma subpasta com o nome que você deu a ela, e cada vídeo é gravado ali assim que fica pronto — sem zip e sem gastar memória.';
-  btn.textContent = '📁 Trocar pasta';
+}
+/** Pede de novo a permissão de gravar na pasta (dentro de um clique). */
+export async function fsRequestPerm(){
+  if(!saveDir.handle) return 'none';
+  try{
+    var pm = await saveDir.handle.queryPermission({mode:'readwrite'});
+    if(pm !== 'granted') pm = await saveDir.handle.requestPermission({mode:'readwrite'});
+    saveDir.perm = pm;
+  }catch(e){ saveDir.perm = 'prompt'; }
+  fsRender();
+  return saveDir.perm;
+}
+/** Esquece a pasta "Slides prontos" (os vídeos voltam para a lista, para baixar). */
+export async function forgetSaveDir(){
+  saveDir.handle = null; saveDir.perm = 'none'; fsKnown.folder = null;
+  try{ await dbSet('saveDirHandle', null); }catch(e){}
+  fsRender();
 }
 export async function fsInit(){
   if(FS_OK){
@@ -82,41 +97,21 @@ export async function fsFindStale(){
   }
   return out;
 }
-export function fsRenderStale(){
-  var box = document.getElementById('exportStaleBox');
-  if(!store.fsStale.length){ box.style.display = 'none'; box.innerHTML = ''; return; }
-  var ex = store.fsStale.slice(0,3).map(function(x){ return esc(x.name); }).join(', ') + (store.fsStale.length > 3 ? '…' : '');
-  var pastas = {}; store.fsStale.forEach(function(x){ pastas[x.folder] = 1; });
-  box.innerHTML = '<b>⚠ Sobraram vídeos antigos na pasta</b>' +
-    '<div class="statusLine" style="margin:.35rem 0;">Em <b>' + esc(Object.keys(pastas).join(', ')) + '</b> há ' + store.fsStale.length + ' vídeo(s) de uma geração anterior (' + ex + '). Se você selecionar tudo no Holyrics, eles entram junto.</div>' +
-    '<button class="btn btn-danger" id="btnDeleteStale" type="button">🗑 Apagar antigos (' + store.fsStale.length + ')</button>';
-  box.style.display = '';
-  document.getElementById('btnDeleteStale').addEventListener('click', async function(){
-    var ok = await confirmDialog('Apagar vídeos antigos?', 'Vou apagar ' + store.fsStale.length + ' vídeo(s) que sobraram de gerações anteriores. Os vídeos desta geração ficam. Não dá pra desfazer.');
-    if(!ok) return;
-    var fail = 0;
-    for(var k = 0; k < store.fsStale.length; k++){
-      try{ await store.fsRun.dirs[store.fsStale[k].folder].removeEntry(store.fsStale[k].name); }catch(e){ fail++; }
-    }
-    var n = store.fsStale.length - fail;
-    store.fsStale = []; fsRenderStale();
-    toast(fail ? (n + ' apagado(s); ' + fail + ' não consegui apagar.') : 'Vídeos antigos apagados.');
-  });
+export function fsRenderStale(){ emitGen('stale'); }
+/** Botão "Apagar antigos": apaga os vídeos que sobraram de gerações anteriores (com confirmação). */
+export async function deleteStale(){
+  var ok = await confirmDialog('Apagar vídeos antigos?', 'Vou apagar ' + store.fsStale.length + ' vídeo(s) que sobraram de gerações anteriores. Os vídeos desta geração ficam. Não dá pra desfazer.');
+  if(!ok) return;
+  var fail = 0;
+  for(var k = 0; k < store.fsStale.length; k++){
+    try{ await store.fsRun.dirs[store.fsStale[k].folder].removeEntry(store.fsStale[k].name); }catch(e){ fail++; }
+  }
+  var n = store.fsStale.length - fail;
+  store.fsStale = []; fsRenderStale();
+  toast(fail ? (n + ' apagado(s); ' + fail + ' não consegui apagar.') : 'Vídeos antigos apagados.');
 }
 
 /* Instruções de topo da v51 (eventos e início), na ordem original. */
 export function setupFolder(){
-document.getElementById('btnPickExportFolder').addEventListener('click', async function(){
-  if(!FS_OK) return;
-  try{
-    var h = await window.showDirectoryPicker({id:'slidesprontos', mode:'readwrite', startIn:'documents'});
-    saveDir.handle = h; saveDir.perm = 'granted'; fsKnown.folder = null;
-    try{ await dbSet('saveDirHandle', h); }catch(e){ toast('Pasta escolhida, mas não consegui lembrar dela pra próxima vez.'); }
-    fsRender();
-    toast('Pasta escolhida: ' + h.name);
-  }catch(err){
-    if(err && err.name === 'AbortError') return;
-    toast('Não consegui usar essa pasta: ' + (err && err.message ? err.message : err));
-  }
-});
+document.getElementById('btnPickExportFolder').addEventListener('click', async function(){ await pickSaveDir(); });
 }

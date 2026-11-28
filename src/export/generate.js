@@ -5,12 +5,13 @@ import { toast } from '../ui/dom.js';
 import { fundosEnsurePerm } from '../storage/fundos.js';
 import { findSong, scheduleSave } from '../storage/library.js';
 import { confirmDialog } from '../ui/dialogs.js';
-import { collectExportJobs, exportRenderParams, exportSelActive, jobKey, jobSelected, lineEntryFromControls, lineEntryOfItem, selCounts } from './jobs.js';
+import { exportSelActive, jobKey, jobSelected, lineEntryOfItem, selCounts } from './jobs.js';
+import { collectJobs, exportCfg, jobOptsFor, lineEntryBase, renderParams } from './exportCfg.js';
+import { emitGen } from './genEvents.js';
 import { exportFileName, folderNameFromTitle } from '../core/filenames.js';
 import { jobSignature } from '../core/signature.js';
 import { fsKnown } from '../ui/exportMarks.js';
 import { jobVideoSeconds, timingRecord } from './estimate.js';
-import { renderExportCueList } from '../ui/exportCues.js';
 import { pickEncoderConfigs } from './avc.js';
 import { SEM_WEBCODECS_MSG } from './engineChoice.js';
 import { benchScenes, engineLabel as engineName, pickEngine, renderSlideMp4 } from './engine.js';
@@ -25,20 +26,15 @@ export async function runGenerate(opts){
   var Q = !!opts.queue;      /* v51: dentro da fila não há diálogos nem toasts de "nada pra gerar"; quem controla botões e cancelar é a fila */
   var startCount = exportResults.length;
   if(store.program.length === 0){ if(!Q) toast('Carregue uma música primeiro.'); return {skip:'sem slides'}; }
-  if(!document.getElementById('exportBgOnly').checked && selCounts().on === 0){ if(!Q) toast('Marque pelo menos um slide para gerar.'); return {skip:'nenhum slide marcado'}; }
-  var resParts = document.getElementById('exportRes').value.split('x');
-  var width = parseInt(resParts[0],10), height = parseInt(resParts[1],10);
-  var fps = parseInt(document.getElementById('exportFps').value,10);
-  var durationSec = parseFloat(document.getElementById('exportHold').value) || 16;
-  var speedMult = parseFloat(document.getElementById('exportSpeed').value) || 1;
-  var genBtn = document.getElementById('btnGenerate');
-  var cancelBtn = document.getElementById('btnCancelExport');
+  /* Etapa 4 (D-054): a configuração vem do objeto da geração (export/exportCfg.js), lida 1 vez no começo. */
+  var cfg = Object.assign({}, exportCfg);
+  if(!cfg.bgOnly && selCounts().on === 0){ if(!Q) toast('Marque pelo menos um slide para gerar.'); return {skip:'nenhum slide marcado'}; }
+  var jo0 = jobOptsFor({}, cfg);
+  var width = jo0.width, height = jo0.height, fps = jo0.fps, durationSec = jo0.durationSec;
 
   if(!Q){ clearExportResults(); }
-  genBtn.disabled = true;
   if(!Q){ store.exportCancel = false; }
-  cancelBtn.style.display = '';
-  cancelBtn.disabled = false;
+  emitGen('busy', { busy: true, cancel: true });
   /* v43: pasta Slides prontos — a permissão é pedida AGORA, ainda dentro do clique */
   var useFolder = false;
   store.fsRun = { dirs:{}, written:{} }; store.fsStale = []; fsRenderStale();
@@ -51,7 +47,7 @@ export async function runGenerate(opts){
     if(!useFolder) toast('Sem permissão para gravar na pasta — os vídeos vão ficar na lista abaixo, pra baixar.');
     fsRender();
   }
-  var CJ = collectExportJobs();
+  var CJ = collectJobs(store.program, cfg);
   var bgOnly = CJ.bgOnly, allJobs = CJ.jobs, numOffset = CJ.numOffset, sceneScale = CJ.sceneScale;
   var jobs = allJobs, skipped = [];
   if(exportSelActive()){      /* v45: só os slides marcados; os outros ficam como estão na pasta */
@@ -64,15 +60,12 @@ export async function runGenerate(opts){
   if(jobs.some(function(j){ return j.bg && j.bg.type === 'pasta'; })){      /* v49: fundos em vídeo da pasta precisam de permissão de leitura (pedida aqui, dentro do clique) */
     var okPasta = await fundosEnsurePerm();
     if(!okPasta){
-      if(!Q){ toast('Sem permissão para ler a pasta dos fundos em vídeo — nada foi gerado. Toque em Permitir quando o Chrome perguntar (ou troque o fundo).'); setExportProgress(0,0,''); genBtn.disabled = false; cancelBtn.style.display = 'none'; store.exportCancel = false; }
+      if(!Q){ toast('Sem permissão para ler a pasta dos fundos em vídeo — nada foi gerado. Toque em Permitir quando o Chrome perguntar (ou troque o fundo).'); setExportProgress(0,0,''); emitGen('busy', { busy: false }); store.exportCancel = false; }
       return {skip:'sem permissão para ler a pasta dos fundos em vídeo'};
     }
   }
-  var rp = exportRenderParams(), leBase = lineEntryFromControls();
-  function jobOpts(it){
-    var l = lineEntryOfItem(it, leBase);
-    return {width:width, height:height, fps:fps, durationSec:durationSec, speedMult:speedMult, lineSeq:l.seq, linePauseMs:Math.round(l.pauseSec * 1000)};
-  }
+  var rp = renderParams(cfg), leBase = lineEntryBase(cfg);
+  function jobOpts(it){ return jobOptsFor(it, cfg); }
 
   // motor de gravação: H.264 direto (WebCodecs + Mediabunny). Etapa 3: o modo compatível saiu (D-012).
   /* Etapa 3: a geração roda no Web Worker; sem OffscreenCanvas (ou sem WebGL2 no worker, com cena), na thread principal */
@@ -85,8 +78,8 @@ export async function runGenerate(opts){
   if(!directCfg){      /* sem WebCodecs ou sem encoder H.264: nada a gerar */
     if(!Q) toast(SEM_WEBCODECS_MSG);
     setExportProgress(0, 0, '');
-    document.getElementById('exportProgressText').textContent = SEM_WEBCODECS_MSG;
-    if(!Q){ genBtn.disabled = false; cancelBtn.style.display = 'none'; store.exportCancel = false; }
+    emitGen('status', { text: SEM_WEBCODECS_MSG });
+    if(!Q){ emitGen('busy', { busy: false }); store.exportCancel = false; }
     return {skip: SEM_WEBCODECS_MSG};
   }
 
@@ -108,7 +101,7 @@ export async function runGenerate(opts){
     if(warnMsg && Q){ opts.warn = warnMsg; }      /* v51: na fila ninguém está olhando pra responder — segue (o vigia cuida de travamento) */
     else if(warnMsg){
       var okGo = await confirmDialog('Este PC pode ter dificuldade', warnMsg);
-      if(!okGo || store.exportCancel){ setExportProgress(0,0,''); genBtn.disabled = false; cancelBtn.style.display = 'none'; store.exportCancel = false; return {cancelled:true}; }
+      if(!okGo || store.exportCancel){ setExportProgress(0,0,''); emitGen('busy', { busy: false }); store.exportCancel = false; return {cancelled:true}; }
     }
   }
   var engineLabel = 'H.264 direto · ' + engineName(engine);
@@ -172,6 +165,7 @@ export async function runGenerate(opts){
     finalBlob = null;
     exportResults.push(entry);
     renderExportResults();
+    emitGen('slideDone', { job: item, entry: entry });
     if(!bgOnly){
       try{
         var sgSong = findSong(item.songId);
@@ -188,18 +182,18 @@ export async function runGenerate(opts){
   }
   var wasCancelled = store.exportCancel;
   if(myTok !== store.genTok){ return {stalled:true, total:jobs.length}; }      /* v51: o vigia já desistiu desta geração: não mexe mais em nada */
-  if(!Q){ store.exportCancel = false; cancelBtn.style.display = 'none'; genBtn.disabled = false; }
+  if(!Q){ store.exportCancel = false; emitGen('busy', { busy: false }); }
   setExportProgress(0,0,'');
-  document.getElementById('exportPreviewCanvasWrap').innerHTML = '<span style="color:var(--muted);font-size:.85rem;">Aparece aqui durante a geração</span>';
+  emitGen('previewClear');
   fsKnown.folder = null;                       /* v47: depois de gerar, a pasta mudou — relê */
-  try{ renderExportCueList(); }catch(e){}      /* v45: atualiza as marcas ✓ gerado */
+  emitGen('cuesChanged');                      /* v45: atualiza as marcas ✓ gerado */
   if(Q) return {made: exportResults.length - startCount, total: jobs.length, cancelled: wasCancelled, warn: opts.warn || ''};
   if(!wasCancelled && exportResults.some(function(r){ return r.saved; })){
     try{ store.fsStale = await fsFindStale(); }catch(e){ store.fsStale = []; }
     fsRenderStale();
   }
   if(wasCancelled){
-    document.getElementById('exportProgressText').textContent = exportResults.length ? ('Geração cancelada. ' + exportResults.length + ' vídeo(s) pronto(s) ' + (exportResults.some(function(r){ return r.saved; }) ? 'continuam salvos na pasta.' : 'continuam na lista abaixo.')) : 'Geração cancelada. Nenhum vídeo chegou a ficar pronto.';
+    emitGen('status', { text: exportResults.length ? ('Geração cancelada. ' + exportResults.length + ' vídeo(s) pronto(s) ' + (exportResults.some(function(r){ return r.saved; }) ? 'continuam salvos na pasta.' : 'continuam na lista abaixo.')) : 'Geração cancelada. Nenhum vídeo chegou a ficar pronto.' });
     toast('Geração cancelada. Os vídeos já prontos ficaram ' + (exportResults.some(function(r){ return r.saved; }) ? 'na pasta.' : 'na lista.'));
   } else {
     var nSaved = exportResults.filter(function(r){ return r.saved; }).length;
@@ -207,14 +201,15 @@ export async function runGenerate(opts){
   }
   return {made: exportResults.length - startCount, total: jobs.length, cancelled: wasCancelled};
 }
+/** "Cancelar": para a geração (e a fila inteira) depois do quadro atual. Os vídeos prontos ficam. */
+export function cancelGeneration(){
+  store.exportCancel = true;
+  if(queueRun && queueRun.active) store.queueStop = true;      /* v51: cancelar durante a fila para a fila toda */
+  emitGen('cancelling', { text: 'Cancelando… termina o quadro atual e para.' });
+}
 
 /* Instruções de topo da v51 (eventos e início), na ordem original. */
 export function setupGenerate(){      /* v51: cada geração tem um número; se o vigia desistir dela, ela não grava mais nada */
 document.getElementById('btnGenerate').addEventListener('click', async function(){ await runGenerate({}); });
-document.getElementById('btnCancelExport').addEventListener('click', function(){
-  store.exportCancel = true;
-  if(queueRun && queueRun.active) store.queueStop = true;      /* v51: cancelar durante a fila para a fila toda */
-  this.disabled = true;
-  document.getElementById('exportProgressText').textContent = 'Cancelando… termina o quadro atual e para.';
-});
+document.getElementById('btnCancelExport').addEventListener('click', function(){ cancelGeneration(); });
 }

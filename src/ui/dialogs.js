@@ -4,7 +4,11 @@
 /* =========================================================================
    CONFIRM MODAL
    ========================================================================= */
+/* Etapa 4 (D-054): a interface nova abre a confirmação do seu jeito (setConfirmSink). Sem destino, o diálogo é o da v51. */
+var confirmSink = null;
+export function setConfirmSink(fn){ confirmSink = fn; }
 export function confirmDialog(title, text){
+  if(confirmSink) return Promise.resolve(confirmSink(title, text));
   return new Promise(function(resolve){
     var modal = document.getElementById('confirmModal');
     document.getElementById('confirmTitle').textContent = title;
