@@ -1,6 +1,7 @@
-/* global Mp4Muxer -- biblioteca embutida no index.html da v51 */
 /* export/record.js — Gravação do slide: H.264 direto (WebCodecs) ou modo compatível.
-   Código da v51 (index.html, commit ea122ef), separado em módulos na Etapa 1. */
+   Código da v51 (index.html, commit ea122ef), separado em módulos na Etapa 1.
+   Etapa 1: o mp4-muxer 5.2.2 vem do npm (antes, embutido no index.html). */
+import * as Mp4Muxer from 'mp4-muxer';
 import { store } from '../core/store.js';
 import { pastaFrameAt } from '../render/pastaVideo.js';
 import { drawFrame } from '../render/drawFrame.js';

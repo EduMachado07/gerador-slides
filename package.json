@@ -35,6 +35,6 @@
     "vitest": "^3.2.7"
   },
   "dependencies": {
-    "mp4-muxer": "^5.2.2"
+    "mp4-muxer": "5.2.2"
   }
 }
