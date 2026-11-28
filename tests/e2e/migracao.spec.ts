@@ -1,16 +1,17 @@
-// Tarefa 12 da Etapa 1: o app novo lê a biblioteca que a v51 salvou no mesmo endereço (slideStudioDB / kv / library).
+// Etapa 2 (T2.01 no navegador): o app novo migra a biblioteca que a v51 salvou no mesmo endereço.
+// Antes (Etapa 1), o app novo lia e gravava a chave da v51. Agora ele copia tudo para o banco novo e não apaga o antigo.
 import { expect, test } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REF_V51_URL, TARGET } from './helpers/targets';
-import { FIXTURES, importFiles, openApp, readLibrary, waitSaved } from './helpers/app';
+import { FIXTURES, importFiles, openApp, readAppLibrary, readV51Library, waitSaved } from './helpers/app';
 
 const DIST = path.resolve(import.meta.dirname, '..', '..', 'dist');
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 
 test.use({ serviceWorkers: 'block' });
 
-test('o app novo abre a biblioteca salva pela v51 no mesmo endereço', async ({ page }) => {
+test('o app novo migra a biblioteca da v51, guarda o backup e não apaga o banco antigo', async ({ page }) => {
   test.skip(TARGET === 'v51', 'Compara a v51 com o build novo.');
   // O build novo fica em /novo/ na mesma origem da v51: mesmo IndexedDB.
   await page.route(REF_V51_URL + 'novo/**', (route) => {
@@ -26,29 +27,41 @@ test('o app novo abre a biblioteca salva pela v51 no mesmo endereço', async ({ 
   await waitSaved(page);
   await importFiles(page, ['musica-imagem-base64.json'], false);
   await waitSaved(page);
-  const saved = await readLibrary(page);
-  expect(saved.songs).toHaveLength(21);
+  const v51 = await readV51Library(page);
+  expect(v51.songs).toHaveLength(21);
 
   await openApp(page, REF_V51_URL + 'novo/');
-  expect(await readLibrary(page)).toEqual(saved);
-  for (const s of saved.songs) await expect(page.locator('#songsList')).toContainText(s.title);
+  for (const s of v51.songs) await expect(page.locator('#songsList')).toContainText(s.title);
+  expect(await readAppLibrary(page)).toEqual(v51);
 
-  // O app novo carrega a música na aba Exportar.
-  await page.locator('nav.tabs button[data-view="export"]').click();
-  await page.locator('#exportSourcePick').selectOption({ label: 'Jardim de Inverno (fictício)' });
-  await page.locator('#btnLoadProgram').click();
-  await expect(page.locator('#exportCueList .cueItem[data-idx]')).toHaveCount(2);
+  // A imagem fica como Blob no banco novo.
+  const media = await page.evaluate(() => new Promise<{ n: number; blobs: boolean }>((resolve) => {
+    const req = indexedDB.open('slidesAnimadosDB');
+    req.onsuccess = () => {
+      const r = req.result.transaction('media', 'readonly').objectStore('media').getAll();
+      r.onsuccess = () => { resolve({ n: r.result.length, blobs: r.result.every((m: any) => m.blob instanceof Blob) }); req.result.close(); };
+    };
+  }));
+  expect(media).toEqual({ n: 2, blobs: true });
 
-  // O app novo salva no mesmo formato, e a v51 continua lendo.
-  await page.locator('nav.tabs button[data-view="songs"]').click();
+  // O backup da migração fica disponível na tela de dados.
+  const btn = page.locator('#btnBackupV51');
+  await expect(btn).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent('download'), btn.click()]);
+  expect(download.suggestedFilename()).toMatch(/^backup-biblioteca-v51-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(JSON.parse(fs.readFileSync(await download.path(), 'utf8'))).toEqual(v51);
+
+  // Uma música nova vai só para o banco novo. O banco da v51 continua igual.
   await importFiles(page, ['musica-6-slides.json'], false);
   await waitSaved(page);
-  const afterNew = await readLibrary(page);
-  expect(afterNew.songs).toHaveLength(22);
-  await openApp(page, REF_V51_URL);
-  expect(await readLibrary(page)).toEqual(afterNew);
-  await expect(page.locator('#songsList')).toContainText('Canção da Manhã (fictícia)');
+  const after = await readAppLibrary(page);
+  expect(after.songs).toHaveLength(22);
+  expect(await readV51Library(page)).toEqual(v51);
+
+  // Abrir de novo não migra outra vez: a música nova continua.
+  await openApp(page, REF_V51_URL + 'novo/');
+  expect(await readAppLibrary(page)).toEqual(after);
 
   const lib = JSON.parse(fs.readFileSync(path.join(FIXTURES, 'biblioteca-v51.json'), 'utf8'));
-  expect(afterNew.songs.slice(0, 20)).toEqual(lib.songs);
+  expect(after.songs.slice(0, 20)).toEqual(lib.songs);
 });
