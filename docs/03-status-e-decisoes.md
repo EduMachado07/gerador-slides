@@ -20,9 +20,9 @@ Objetivo: mostrar o estado do projeto e registrar cada decisão com data e motiv
 
 | Item | Situação |
 | --- | --- |
-| Fase | Etapa 2 em andamento: o código e os testes automáticos estão prontos. A Etapa 1 continua em validação (exceção D-039): faltam o checklist de paridade e a medição (D-029). O app fica sem publicação (D-038). |
-| Etapa atual | Etapa 2 — Dados (Etapa 1 em validação, D-039) |
-| Próxima entrega | MVP (`v1.0.0`), depois Dados (`v1.1.0`): 1 registro por música, mídia em Blob, pasta do grupo |
+| Fase | Etapa 3 em andamento: o código e os testes automáticos estão prontos. A Etapa 2 continua em andamento e a Etapa 1 continua em validação (exceções D-039 e D-044). Faltam os testes nos PCs reais (D-029). O app fica sem publicação (D-038). |
+| Etapa atual | Etapa 3 — Desempenho (Etapa 2 em andamento e Etapa 1 em validação, D-044) |
+| Próxima entrega | MVP (`v1.0.0`), Dados (`v1.1.0`) e Desempenho (`v1.2.0`): geração no Web Worker, Mediabunny, fontes sob demanda |
 | Bloqueio | Nenhum. A permissão do autor é verbal (D-025). |
 
 Tarefas da Etapa 0:
@@ -58,13 +58,28 @@ Critérios da Etapa 2 (seção 6.2 do `02`):
 | Leitura da pasta depois do foco na janela | Testada no e2e (T2.04). Falta o T2.06 com o Drive. |
 | Conflito não apaga dados | Atendido (T2.05): a versão que perde vai para `<id>.conflito-<data>.json` |
 
+Critérios da Etapa 3 (seção 7.2 do `02`):
+
+| Critério | Situação |
+| --- | --- |
+| Nenhuma tarefa da thread da interface acima de 200 ms | Atendido no CI (T3.01): nenhuma long task durante a geração da cena. Falta a medição nos PCs reais. |
+| Medição com `PerformanceObserver` do tipo `longtask` | Atendido (T3.01) |
+| “Cancelar” responde em menos de 300 ms | Atendido (T3.02): de 26 a 36 ms (D-048) |
+| Cena: tempo por quadro igual ou menor que a linha de base | Pendente: medição nos PCs reais (T3.03, D-029). Comando: seção 3. |
+| Vídeo da pasta: tempo por quadro de 50% da linha de base ou menos | Pendente: medição nos PCs reais (T3.03, D-029). Comando: seção 3. Dado local, sem valor de linha de base: no PC de desenvolvimento (Linux, sem encoder pela placa, 1280×720), a v51 levou 96,0 ms por quadro e o app, 84,5 ms. Nos 2, o encoder por software leva cerca de 66 ms por quadro. A leitura e o desenho do vídeo caíram de cerca de 30 ms para 12,7 ms. Com encoder pela placa de vídeo, o ganho deve ser maior; só a medição real confirma a meta. |
+| HTML inicial com menos de 700 KB | Atendido: 59 KB |
+| App offline com todas as fontes | Atendido (T1.10 e teste de geração sem internet) |
+| Quadros de referência com 0,5% de diferença ou menos | Atendido: 0,000% na thread principal (T1.06) e no worker (T3.07) |
+| MP4 em loop no Holyrics, sem salto visível | DESCONHECIDO. Teste manual no PC do Holyrics (T3.08): gerar a música de exemplo na pasta e tocar cada MP4 em loop. |
+
 Próximas ações:
 
-1. Etapa 2: executar o T2.06 (Drive em 2 PCs) e o checklist de paridade (T2.07). Decidir o critério de 25% (ver a tabela acima).
-2. Validar a Etapa 1: abrir o pull request de `etapa-1/mvp`, conferir o CI, fazer o checklist de paridade (seção 5.4 do `02`) no PC do Holyrics e criar a tag `v1.0.0`. A publicação fica para quando o desenvolvedor pedir (D-038). Para os itens do checklist que dependem do site publicado, use `npm run build` e `npm run preview`.
-3. Pedir ao autor o registro da permissão por escrito.
-4. Fazer o teste do protótipo com 3 voluntários, conforme a seção 8 de [`04-design-figma.md`](04-design-figma.md).
-5. Na validação final: medir a linha de base na v51 (tag `v51-original`) e executar o T0.03 com bibliotecas reais (D-029).
+1. Etapa 3: medir o T3.03 nos 2 PCs reais (seção 3), fazer o checklist de paridade (T3.08) e testar os MP4 em loop no Holyrics.
+2. Etapa 2: executar o T2.06 (Drive em 2 PCs) e o checklist de paridade (T2.07). Decidir o critério de 25% (ver a tabela acima).
+3. Validar a Etapa 1: abrir o pull request de `etapa-1/mvp`, conferir o CI, fazer o checklist de paridade (seção 5.4 do `02`) no PC do Holyrics e criar a tag `v1.0.0`. A publicação fica para quando o desenvolvedor pedir (D-038). Para os itens do checklist que dependem do site publicado, use `npm run build` e `npm run preview`.
+4. Pedir ao autor o registro da permissão por escrito.
+5. Fazer o teste do protótipo com 3 voluntários, conforme a seção 8 de [`04-design-figma.md`](04-design-figma.md).
+6. Na validação final: medir a linha de base na v51 (tag `v51-original`) e executar o T0.03 com bibliotecas reais (D-029).
 
 ## 2. Status por etapa
 
@@ -73,7 +88,7 @@ Próximas ações:
 | 0 — Preparação | Concluída | 28/11/2026 | 28/11/2026 | — | Licença dispensada (D-028). Linha de base e bibliotecas reais adiadas (D-029). |
 | 1 — MVP | Em validação | 28/11/2026 | — | `v1.0.0` | Código e testes prontos (D-030 a D-037). Faltam o checklist 5.4 e o T1.11 (D-029). Sem publicação (D-038). |
 | 2 — Dados | Em andamento | 28/11/2026 | — | `v1.1.0` | Começou com a Etapa 1 em validação (D-039). Código e testes automáticos prontos (D-040 a D-043). Faltam o T2.06, o T2.07 e a decisão do critério de 25%. |
-| 3 — Desempenho | Não iniciada | — | — | `v1.2.0` | — |
+| 3 — Desempenho | Em andamento | 28/11/2026 | — | `v1.2.0` | Começou com a Etapa 2 em andamento (D-044). Código e testes automáticos prontos (D-045 a D-051). Faltam o T3.03 nos PCs reais, o T3.08 e o teste no Holyrics. |
 | 4 — Interface | Não iniciada | — | — | `v2.0.0` | O design no Figma começa antes |
 | 5 — Novas funções | Não iniciada | — | — | `v2.1.0` em diante | — |
 
@@ -105,6 +120,15 @@ Configuração da medição:
 | Tamanho da biblioteca exportada (MB) | — | — |
 
 As etapas 1 e 3 comparam os resultados com esta tabela.
+
+Etapa 3 (T3.03): o benchmark mede a v51 e o app novo no mesmo PC, com a cena e com o vídeo da pasta (D-051).
+
+1. Abra um terminal na pasta do projeto, no PC da medição.
+2. Execute `BENCH=1 E2E_TARGET=v51 npx playwright test benchmark`. Resultado: os tempos da v51.
+3. Execute `BENCH=1 npx playwright test benchmark`. Resultado: os tempos do app novo.
+4. Compare as linhas `ms/quadro` dos 2 comandos com as metas da seção 7.2 do `02`.
+
+As variáveis `BENCH_RES` (padrão `1920x1200`) e `BENCH_HOLD` (padrão `8` s) mudam a resolução e a duração.
 
 ## 4. Registro de decisões
 
@@ -159,6 +183,14 @@ Regras do registro:
 | D-041 | 28/11/2026 | Banco novo `slidesAnimadosDB` (Dexie), com as tabelas `songs`, `media` e `settings`. A migração roda 1 vez, numa transação só, com a marca `migracaoV51`. As chaves do `kv` da v51 vão para `settings`. O backup JSON da chave `library` fica em `settings`. O banco `slideStudioDB` não é apagado. | Uma migração interrompida não grava nada e recomeça na próxima abertura (T2.02). O banco antigo é uma segunda cópia de segurança. A gravação espera a leitura da biblioteca: uma lista vazia em memória não apaga músicas. | Mudar o banco `slideStudioDB` para a versão 2; apagar o banco antigo depois da migração | Aceita |
 | D-042 | 28/11/2026 | Formato da pasta do grupo: `<id>.json` com `formato: "slides-holyrics-pasta-grupo"`, `versao: 1`, `updatedAt` e a música sem base64. As mídias ficam em `midia/<sha256>.<ext>`. Uma exclusão grava `excluida: true`. Cada PC guarda a data da última versão em comum. O conflito só existe quando os 2 lados mudaram; a versão mais recente vence. A outra vai para `<id>.conflito-AAAA-MM-DD-HHMMSS.json`, no formato de música da v51 (o botão “Importar” abre o arquivo). A música aberta no editor não muda pela pasta. | O Drive sincroniza arquivos pequenos mais rápido. Sem a marca de exclusão, uma música excluída volta pelo outro PC. Sem a data em comum, toda edição num PC só viraria conflito. O formato da v51 no arquivo de conflito usa uma tela que o voluntário já conhece. | 1 arquivo com a mídia em base64 dentro; conflito sempre que as datas diferem; apagar o arquivo na exclusão | Aceita |
 | D-043 | 28/11/2026 | Dependências novas: `dexie` 4 (app) e `fake-indexeddb` 6 (testes). Os testes de unidade da pasta usam uma pasta falsa em memória. O e2e usa uma pasta do OPFS no lugar do seletor de pasta do Windows. | D-010 escolheu o Dexie. O seletor de pasta não abre no Playwright; o OPFS tem a mesma API de arquivos. Nenhuma requisição nova a outra origem (regra 8). | IndexedDB sem biblioteca; testes só manuais da pasta | Aceita |
+| D-044 | 28/11/2026 | Exceção à regra 3: a Etapa 3 começa com a Etapa 2 em andamento e a Etapa 1 em validação. Ficam pendentes o T2.06, o T2.07, a decisão do critério de 25% e os itens da D-039. | Escolha do desenvolvedor. Os itens pendentes dependem dos PCs reais (D-029). Os testes automáticos das etapas 1 e 2 continuam no CI e protegem a paridade. | Esperar o fim das etapas 1 e 2 | Aceita |
+| D-045 | 28/11/2026 | Mediabunny 1.66.5 no lugar do `mp4-muxer` (implementa D-009). A gravação usa o `CanvasSource`, com quadro-chave a cada 2 s, como na v51. Fast Start: `in-memory` na memória e `reserve` na pasta; o `moov` fica antes do `mdat`, como no MP4 da v51. O vídeo de fundo é lido com `VideoSampleSink.samplesAtTimestamps`, em sequência. Os tempos de cada quadro e do loop sem emenda ficam em `core/videoLoop.ts`. | O mesmo arranjo do arquivo da v51 evita mudar o que o Holyrics recebe (o comportamento do Holyrics com outro arranjo é DESCONHECIDO). A leitura em sequência evita 1 `seek` por quadro. | `mp4-muxer` com `seek` no `<video>`; Fast Start `false` (`moov` no fim do arquivo) | Aceita |
+| D-046 | 28/11/2026 | Geração num Web Worker de módulo (`export/genWorker.js`), 1 por sessão. A thread principal monta os slides, as opções e a mídia (Blob ou File). O worker carrega as fontes, calcula o plano do slide, desenha (cenas WebGL2 num `OffscreenCanvas`) e grava. A prévia na tela recebe o canvas por `transferControlToOffscreen`. O mesmo código (`export/renderSlide.js`) roda no worker e na thread principal. Reserva na thread principal: sem `OffscreenCanvas`, sem `transferControlToOffscreen` ou sem Worker; sem resposta do worker em 8 s; sem WebGL2 no worker numa música com cena; falha do worker num slide. Na thread principal, o Mediabunny carrega só na reserva. | A interface responde durante a geração (T3.01). Um worker por sessão guarda as cenas compiladas e as fontes. A prévia continua igual à da v51. Um código só para os 2 lugares evita diferença entre eles. | Worker sem prévia na tela; 1 worker por slide; manter a thread principal com pausas a cada 40 ms | Aceita |
+| D-047 | 28/11/2026 | Encoder H.264: primeiro pela placa de vídeo (`prefer-hardware`). Se a placa não tem o encoder, ou se ele falha num slide, o slide é gravado pelo processador (`prefer-software`). Os perfis H.264 seguem a ordem da v51. | A placa de vídeo grava mais rápido. A reserva pelo processador evita perder o slide (tarefa 6). | Só `no-preference`, como na v51; só `prefer-hardware`, sem reserva | Aceita |
+| D-048 | 28/11/2026 | Gravação em fluxo na pasta “Slides prontos”: o Mediabunny grava direto no arquivo. O Chrome grava num arquivo temporário e só troca o arquivo no fim do slide. Num cancelamento ou erro, a escrita é descartada; o arquivo antigo fica como estava, e um arquivo novo (vazio) é apagado. Um erro de escrita no disco grava o slide de novo na memória (como a v51). “Cancelar”: a interface não espera o worker. O arquivo vazio sai depois da confirmação do worker. Um vídeo já gravado na pasta quando o cancelamento chega fica na lista. | O MP4 não fica inteiro na memória. No começo do slide, o encoder pode ocupar o worker por mais de 200 ms; sem esperar o worker, o “Cancelar” responde em menos de 40 ms. Na v51, um vídeo pronto no instante do cancelamento era descartado; na pasta, o arquivo já está gravado e completo. | Gravar o Blob inteiro no fim (v51); esperar a confirmação do worker; encerrar o worker no cancelamento | Aceita |
+| D-049 | 28/11/2026 | Fontes sob demanda: a abertura do app não carrega fontes. A página usa `document.fonts.load` só com as fontes do slide. O worker lê as regras `@font-face` do `render/fonts.css` e cria cada `FontFace` com o endereço da pasta `fonts/` da página. O service worker continua com todas as fontes no cache. | Menos trabalho na abertura. Uma lista só de fontes para a página e para o worker. O pedido do worker passa pelo service worker, então a geração funciona sem internet. | Lista de fontes repetida em TypeScript; enviar os arquivos de fonte da página para o worker | Aceita |
+| D-050 | 28/11/2026 | Remoção do modo compatível (implementa D-012). Sem WebCodecs ou sem encoder H.264, o app mostra “Este navegador não grava os vídeos. Use o Chrome ou o Edge atualizado.” e não gera nada. Um slide com erro é pulado com aviso, como no erro do modo compatível da v51. Saem o ffmpeg.wasm (unpkg), o MediaRecorder, o `prepareSlide` e o `pastaVideo`. O JSZip continua. A regra 8 do `CLAUDE.md` perde o ffmpeg.wasm. | O app exige Chrome ou Edge (D-012). Menos uma requisição a outra origem. | Manter o modo compatível como reserva | Aceita |
+| D-051 | 28/11/2026 | Testes da Etapa 3. O T3.01 observa 8 s da geração da cena e cancela. O T3.03 é um spec do Playwright (`BENCH=1`) que mede a v51 (`E2E_TARGET=v51`) e o app no mesmo PC. O vídeo de fundo dos testes é criado pelo Mediabunny dentro da página. O T3.07 desenha num worker de teste (`tests/e2e/reference/ref-worker.js`), com o mesmo `render-ref.js` do T1.06. | No CI, a placa de vídeo é por software: 1 quadro da cena leva cerca de 1,6 s, e o slide inteiro levaria 4 min. O repositório não guarda vídeo. O mesmo PC e o mesmo comando dão uma comparação justa com a linha de base. | Gerar o slide inteiro com cena no CI; medidor colado no Console; vídeo de teste no repositório | Aceita |
 
 ## 5. Histórico
 
@@ -178,6 +210,8 @@ Regras do registro:
 | 28/11/2026 | Início da Etapa 1 | Testes de paridade escritos antes da mudança no código (D-030, D-031, D-032) |
 | 28/11/2026 | Início da Etapa 2 | Exceção: a Etapa 1 continua em validação (D-039). Testes escritos antes do código. |
 | 28/11/2026 | Etapa 2: código e testes | Banco Dexie com 1 registro por música e mídia em Blob (D-040, D-041). Migração da v51 com backup. Pasta do grupo com conflitos (D-042). 102 testes de unidade (cobertura de 96,3% em `src/core`) e 17 testes de ponta a ponta. Diferença de 0,000% nos quadros de referência. Tela “songs”: 0,244%, só pelo número “KB ocupados” do cartão de dados. Critério de 25% não atendido com a fixture de imagem (23,8%). |
+| 28/11/2026 | Início da Etapa 3 | Exceção: a Etapa 2 continua em andamento e a Etapa 1 em validação (D-044). Testes escritos antes do código. |
+| 28/11/2026 | Etapa 3: código e testes | Geração no Web Worker com reserva na thread principal (D-046). Mediabunny na gravação e na leitura do vídeo de fundo (D-045). Encoder pela placa de vídeo, com o processador como reserva (D-047). Gravação em fluxo na pasta (D-048). Fontes sob demanda (D-049). Modo compatível removido (D-050). 144 testes de unidade e 31 testes de ponta a ponta. Diferença de 0,000% nos quadros de referência, também no worker. Nenhuma long task durante a geração. “Cancelar” em menos de 40 ms. HTML inicial: 59 KB. |
 | 28/11/2026 | Etapa 1: código e testes | 64 módulos em `src/` (D-033), `src/core` em TypeScript, CSS, shaders, fontes e miniaturas em arquivos próprios, HTML em partes (D-034), service worker do build (D-035), `mp4-muxer` do npm (D-036), CI no GitHub Actions. 58 testes de unidade (cobertura de 95,8% em `src/core`) e 16 testes de ponta a ponta. Diferença de 0,000% nos quadros de referência e nas telas. Etapa em validação. |
 
 ## 6. Como atualizar este documento

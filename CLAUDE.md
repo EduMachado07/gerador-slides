@@ -64,8 +64,11 @@ docs/               stages, status, decisions, design.
 | `npm test` | Vitest: unit tests. They compare `src/core` with v51 from the tag `v51-original`. |
 | `npm run test:coverage` | Vitest with coverage of `src/core`. The minimum is 80% of lines. |
 | `npm run test:e2e` | Playwright, channel `chrome`: end to end, reference frames (`T1.06`), screens. It compares the build with v51. |
+| `BENCH=1 npx playwright test benchmark` | `T3.03` benchmark. Add `E2E_TARGET=v51` to measure v51 on the same PC. |
 | `npm run typecheck` | TypeScript check |
 | `npm run lint` | Lint |
+
+CAUTION: outside CI, Playwright reuses a server that already runs on port 4173 and does not rebuild. Run `npm run build` before `npm run test:e2e`. Without it, the tests use an old build.
 
 ### Definitions
 
@@ -104,7 +107,6 @@ The rules are in priority order. If 2 rules conflict, the lower number wins.
     - lyrics search: LRCLIB, lyrics.ovh, Vagalume (optional key of the user);
     - image search: Openverse;
     - ZIP download without a folder: JSZip from unpkg;
-    - compatibility mode: ffmpeg.wasm from unpkg, until Stage 3 removes it (decision D-012);
     - links that open in a new tab: claude.ai and Google search.
 
     You MUST NOT add a new request to another origin without a decision in `docs/03-status-e-decisoes.md`.

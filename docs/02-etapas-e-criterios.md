@@ -276,15 +276,15 @@ Resultado esperado: a interface responde durante a geração, e o vídeo da past
 
 ### 7.2 Critérios de aceitação
 
-- [ ] Durante a geração, nenhuma tarefa da thread da interface passa de 200 ms.
-- [ ] A medição usa `PerformanceObserver` com o tipo `longtask`.
-- [ ] O botão “Cancelar” responde em menos de 300 ms durante a geração.
-- [ ] Com cena animada, o tempo por quadro é igual ou menor que a linha de base.
-- [ ] Com vídeo da pasta, o tempo por quadro é 50% da linha de base ou menos. A Etapa 0 valida esta meta.
-- [ ] O HTML inicial tem menos de 700 KB.
-- [ ] O app abre offline depois da primeira visita, com todas as fontes.
-- [ ] Os quadros de referência têm diferença de 0,5% dos pixels ou menos.
-- [ ] Os MP4 tocam no Holyrics em loop, sem salto visível.
+- [x] Durante a geração, nenhuma tarefa da thread da interface passa de 200 ms. Resultado no CI: nenhuma long task (T3.01).
+- [x] A medição usa `PerformanceObserver` com o tipo `longtask`.
+- [x] O botão “Cancelar” responde em menos de 300 ms durante a geração. Resultado: de 26 a 36 ms (T3.02).
+- [ ] Com cena animada, o tempo por quadro é igual ou menor que a linha de base. A medição acontece na validação final (D-029).
+- [ ] Com vídeo da pasta, o tempo por quadro é 50% da linha de base ou menos. A medição acontece na validação final (D-029).
+- [x] O HTML inicial tem menos de 700 KB. Resultado: 59 KB.
+- [x] O app abre offline depois da primeira visita, com todas as fontes.
+- [x] Os quadros de referência têm diferença de 0,5% dos pixels ou menos. Resultado: 0,000%, também no worker (T3.07).
+- [ ] Os MP4 tocam no Holyrics em loop, sem salto visível. Teste manual no PC do Holyrics (T3.08).
 
 ### 7.3 Testes
 
@@ -292,7 +292,7 @@ Resultado esperado: a interface responde durante a geração, e o vídeo da past
 | --- | --- | --- | --- |
 | T3.01 | Gerar a música de exemplo e medir as long tasks | Desempenho | Nenhuma tarefa acima de 200 ms |
 | T3.02 | Clicar em “Cancelar” no meio da geração | Ponta a ponta | A geração para em menos de 300 ms; os vídeos prontos ficam |
-| T3.03 | Benchmark com cena e com vídeo da pasta | Desempenho | Metas da seção 7.2 atendidas |
+| T3.03 | Benchmark com cena e com vídeo da pasta (`BENCH=1`, na v51 e no app) | Desempenho | Metas da seção 7.2 atendidas |
 | T3.04 | Ler o MP4 gerado com Mediabunny | Ponta a ponta | H.264, duração e número de quadros corretos |
 | T3.05 | Simular navegador sem WebCodecs | Ponta a ponta | Mensagem correta; nenhum download de ffmpeg.wasm |
 | T3.06 | Forçar falha do `OffscreenCanvas` | Ponta a ponta | A geração usa a thread principal e termina |
