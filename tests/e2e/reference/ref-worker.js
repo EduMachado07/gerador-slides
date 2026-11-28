@@ -1,3 +1,4 @@
+/* global FileReaderSync */
 /**
  * Worker de apoio do T3.07: desenha o quadro de referência dentro de um Web Worker, com OffscreenCanvas.
  * Usa as mesmas funções do app (drawFrame, cenas WebGL2, fontes sob demanda) e o mesmo `renderRef` do T1.06.

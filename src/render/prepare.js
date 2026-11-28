@@ -5,9 +5,8 @@ import { SceneGL } from './sceneGL.js';
 import { fundosUrl } from '../storage/fundos.js';
 import { loadPastaVideo, pastaMakeState } from './pastaVideo.js';
 import { hashStr } from '../core/layout.js';
-import { LAYOUT_STYLE, computeSlideLayout } from '../core/straightLayout.js';
-import { STAGGER_MS, computeLineStartsMs, totalDurationMsV2 } from '../core/timing.js';
 import { makeDitherCanvas } from './colorflow.js';
+import { computeSlidePlan } from './slidePlan.js';
 import { drawTexture, fontStringFor } from './background.js';
 
 var fontsReadyPromise = null;
@@ -67,21 +66,8 @@ export async function prepareSlide(item, opts, realtime){
     ctx.font = fontStringFor(fontDef, size);
     return ctx.measureText(text).width;
   }
-  var layout = computeSlideLayout(item, opts.width, opts.height, measureAt);
-  var baseSpeed = opts.speedMult || 1;
-  var speedMult = (item.energy && item.layoutMode !== 'solto') ? baseSpeed * LAYOUT_STYLE.energySpeedFactor : baseSpeed;
-  var effStagger = STAGGER_MS * baseSpeed;
-  var planForTime = item.noText ? [] : layout.lines;      /* v45: slide sem letra não alonga o vídeo */
-  var lineOpts = {staggerMs: effStagger, speedMult: speedMult, seq: !!opts.lineSeq, pauseMs: opts.linePauseMs || 0, reveal: item.reveal || null};
-  var lineStarts = computeLineStartsMs(item.anim, layout.lines, lineOpts);
-  var totalMs;
-  if(opts.durationSec){
-    var animEnd = totalDurationMsV2(item.anim, planForTime, {holdSec: 0, staggerMs: effStagger, speedMult: speedMult, seq: lineOpts.seq, pauseMs: lineOpts.pauseMs, reveal: lineOpts.reveal});
-    totalMs = Math.max(opts.durationSec*1000, animEnd + 1500);
-  } else {
-    totalMs = totalDurationMsV2(item.anim, planForTime, {holdSec: opts.holdSec, staggerMs: effStagger, speedMult: speedMult, seq: lineOpts.seq, pauseMs: lineOpts.pauseMs, reveal: lineOpts.reveal});
-  }
-  if(item.loopMs) totalMs = item.loopMs;
+  var plan = computeSlidePlan(item, opts, measureAt);
+  var layout = plan.layout, speedMult = plan.speedMult, effStagger = plan.effStagger, lineStarts = plan.lineStarts, totalMs = plan.totalMs;
   if(item.bg && item.bg.type === 'scene'){ SceneGL.render(item.bg.value, 0, opts.width, opts.height, item.sceneScale || 1); }
 
   var textureCanvas = null;

@@ -3,13 +3,13 @@
 import { SCENES_BY_KEY } from '../core/scenes.js';
 import { SceneGL } from './sceneGL.js';
 import { seededRandom } from '../core/layout.js';
+import { mediaSize } from './canvas.js';
 
 /* =========================================================================
    CANVAS DRAWING (background + rotated, staggered, mixed bold/script text)
    ========================================================================= */
 export function drawCover(ctx, media, w, h){
-  var mw = media.videoWidth || media.naturalWidth || (media.tagName === 'CANVAS' ? media.width : 0) || 0;
-  var mh = media.videoHeight || media.naturalHeight || (media.tagName === 'CANVAS' ? media.height : 0) || 0;
+  var sz = mediaSize(media), mw = sz.w, mh = sz.h;      /* Etapa 3: também VideoFrame, ImageBitmap e OffscreenCanvas (worker) */
   if(!mw || !mh) return;
   var scale = Math.max(w/mw, h/mh);
   var dw = mw*scale, dh = mh*scale;

@@ -1,6 +1,7 @@
 /* render/colorflow.js — Fundo "Fluxo de cor".
    Código da v51 (index.html, commit ea122ef), separado em módulos na Etapa 1. */
 import { seededRandom } from '../core/layout.js';
+import { makeCanvas } from './canvas.js';
 
 /* =========================================================================
    COLOR FLOW BACKGROUND — subtle animated color-mix, no external dependency.
@@ -30,7 +31,7 @@ function resolveColorFlowPalette(groupIndex, isFirstOfGroup, elapsedMs, transiti
   return { a: lerpHSL(prevPal.a, pal.a, t), b: lerpHSL(prevPal.b, pal.b, t) };
 }
 export function makeDitherCanvas(w,h,seed){
-  var c = document.createElement('canvas'); c.width=w; c.height=h;
+  var c = makeCanvas(w, h);
   var ctx = c.getContext('2d');
   var img = ctx.createImageData(w,h);
   for(var i=0;i<w*h;i++){

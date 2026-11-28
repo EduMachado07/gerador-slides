@@ -3,7 +3,7 @@
 import { toast } from './dom.js';
 import { SCENES } from '../core/scenes.js';
 import { SceneGL } from '../render/sceneGL.js';
-import { avcCodecCandidates, pickAvcConfig } from '../export/record.js';
+import { avcCodecCandidates, pickAvcConfig } from '../export/avc.js';
 
 /* v42 — DIAGNÓSTICO DO PC: números reais da placa de vídeo, do gravador H.264 e de cada cena, para acertar a geração sem baixar qualidade */
 function diagLagWatch(){

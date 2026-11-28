@@ -2,6 +2,7 @@
    Código da v51 (index.html, commit ea122ef), separado em módulos na Etapa 1. */
 import { boldFontDef } from '../core/fonts.js';
 import { fontStringFor } from './background.js';
+import { makeCanvas } from './canvas.js';
 
 var ghostCache = {};
 function getGhostCanvas(item, w, h){
@@ -11,7 +12,7 @@ function getGhostCanvas(item, w, h){
   var key = [word, w, h, def.css, item.lightBg ? 1 : 0].join('|');
   if(ghostCache[key]) return ghostCache[key];
   var ks = Object.keys(ghostCache); if(ks.length > 6) delete ghostCache[ks[0]];
-  var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  var cv = makeCanvas(w, h);
   var g = cv.getContext('2d');
   g.textAlign = 'center'; g.textBaseline = 'middle';
   g.font = fontStringFor(def, 200);

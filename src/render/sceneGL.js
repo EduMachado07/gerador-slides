@@ -3,6 +3,7 @@
 import { pickRandom } from '../core/util.js';
 import { SCENES } from '../core/scenes.js';
 import { BLUE_DEFAULTS } from '../core/style.js';
+import { makeCanvas } from './canvas.js';
 
 /* Shaders das cenas (antes, blocos <script type="text/x-glsl"> no index.html): nome do arquivo -> código. */
 var SHADERS = {};
@@ -46,8 +47,7 @@ export var SceneGL = (function(){
     if(ready && !lost) return true;
     if(failed) return false;
     try{
-      canvas = document.createElement('canvas');
-      canvas.width = 64; canvas.height = 64;
+      canvas = makeCanvas(64, 64);      /* Etapa 3: OffscreenCanvas no worker */
       canvas.addEventListener('webglcontextlost', function(e){ e.preventDefault(); lost = true; ready = false; });
       canvas.addEventListener('webglcontextrestored', function(){ lost = false; ready = setup(); });
       ready = setup();

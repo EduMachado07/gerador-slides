@@ -10,22 +10,7 @@ import { prepareSlide } from '../render/prepare.js';
 /* ---------- Gravação DIRETA em MP4 (H.264) com WebCodecs: quadro a quadro, sem tempo real,
    sem travadas e sem baixar conversor. Se o navegador não suportar, cai no modo compatível. */
 export var useDirectMp4 = true;
-export function avcCodecCandidates(w, h){
-  var mbs = Math.ceil(w/16) * Math.ceil(h/16);
-  return mbs > 8192 ? ['avc1.640032', 'avc1.4d0032'] : ['avc1.640028', 'avc1.4d0028', 'avc1.640032'];
-}
-export async function pickAvcConfig(w, h, fps, bitrate){
-  if(typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined' || typeof Mp4Muxer === 'undefined') return null;
-  var cands = avcCodecCandidates(w, h);
-  for(var i = 0; i < cands.length; i++){
-    var cfg = { codec: cands[i], width: w, height: h, bitrate: bitrate, framerate: fps, avc: {format:'avc'}, latencyMode: 'quality', bitrateMode: 'variable' };
-    try{
-      var sup = await VideoEncoder.isConfigSupported(cfg);
-      if(sup && sup.supported) return cfg;
-    }catch(e){ /* tenta o próximo */ }
-  }
-  return null;
-}
+export { avcCodecCandidates, pickAvcConfig } from './avc.js';     /* Etapa 3: a escolha do encoder fica em avc.js */
 export function seekVideo(v, t){
   return new Promise(function(res){
     var done = false;
