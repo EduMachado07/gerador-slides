@@ -20,7 +20,7 @@ Objetivo: mostrar o estado do projeto e registrar cada decisão com data e motiv
 
 | Item | Situação |
 | --- | --- |
-| Fase | Etapa 1 em andamento. Etapa 0 concluída, com 2 tarefas adiadas (D-029). |
+| Fase | Etapa 1 em validação. O código e os testes automáticos estão prontos. Faltam o checklist de paridade, a primeira publicação e a medição (D-029). |
 | Etapa atual | Etapa 1 — MVP |
 | Próxima entrega | MVP (`v1.0.0`): app da v51 em módulos, com testes |
 | Bloqueio | Nenhum. A permissão do autor é verbal (D-025). |
@@ -47,7 +47,7 @@ Ferramentas de teste da Etapa 0, na pasta `tests/etapa0/`:
 
 Próximas ações:
 
-1. Concluir a Etapa 1 (MVP).
+1. Validar a Etapa 1: abrir o pull request de `etapa-1/mvp`, conferir o CI, fazer o checklist de paridade (seção 5.4 do `02`) no PC do Holyrics e, depois do merge, conferir a publicação no GitHub Pages e criar a tag `v1.0.0`.
 2. Pedir ao autor o registro da permissão por escrito.
 3. Fazer o teste do protótipo com 3 voluntários, conforme a seção 8 de [`04-design-figma.md`](04-design-figma.md).
 4. Na validação final: medir a linha de base na v51 (tag `v51-original`) e executar o T0.03 com bibliotecas reais (D-029).
@@ -57,7 +57,7 @@ Próximas ações:
 | Etapa | Status | Início | Fim | Versão | Observação |
 | --- | --- | --- | --- | --- | --- |
 | 0 — Preparação | Concluída | 28/11/2026 | 28/11/2026 | — | Licença dispensada (D-028). Linha de base e bibliotecas reais adiadas (D-029). |
-| 1 — MVP | Em andamento | 28/11/2026 | — | `v1.0.0` | Testes de paridade com a v51 primeiro (D-030, D-031) |
+| 1 — MVP | Em validação | 28/11/2026 | — | `v1.0.0` | Código e testes prontos (D-030 a D-037). Faltam o checklist 5.4, a publicação e o T1.11 (D-029). |
 | 2 — Dados | Não iniciada | — | — | `v1.1.0` | — |
 | 3 — Desempenho | Não iniciada | — | — | `v1.2.0` | — |
 | 4 — Interface | Não iniciada | — | — | `v2.0.0` | O design no Figma começa antes |
@@ -134,6 +134,11 @@ Regras do registro:
 | D-030 | 28/11/2026 | Os quadros de referência (T1.06) comparam a v51 e o código novo ao vivo, no mesmo navegador. O teste serve a v51 da tag `v51-original` e põe um gancho de teste só na cópia servida. | A placa de vídeo, o sistema e as fontes mudam os pixels. No mesmo navegador, essas diferenças somem. As imagens não ficam no repositório. | PNGs da v51 gravados no repositório | Aceita |
 | D-031 | 28/11/2026 | Os testes de unidade tiram as funções da v51 da tag `v51-original` com um parser (acorn) e comparam a saída com a do código novo | A v51 é a referência de comportamento. A comparação direta cobre mais casos que valores copiados à mão. | Valores esperados copiados à mão | Aceita |
 | D-032 | 28/11/2026 | O T1.08 gera um slide com fundo de cor. A cena WebGL fica coberta pelo T1.06. | Sem placa de vídeo (CI), o Chrome desenha a cena por software (SwiftShader), e 1 slide leva mais de 5 minutos | Slide com cena no T1.08 | Aceita |
+| D-033 | 28/11/2026 | Um conversor automático divide o script da v51 em módulos. O conversor usa análise de escopo (espree + eslint-scope). As variáveis que mais de 1 módulo reatribui ficam em `core/store.js`. As instruções de topo ficam em funções `setup*`, que o `main.js` chama na ordem original. | A divisão à mão de 6.040 linhas pode errar referências. O conversor resolve cada nome pelo escopo e gera os imports e os exports. | Divisão à mão; manter a IIFE em 1 arquivo | Aceita |
+| D-034 | 28/11/2026 | O corpo do `index.html` fica em partes por tela (`src/ui/views/*.html`). Um plugin do Vite junta as partes no dev e no build. | Regra 12: 600 linhas por arquivo. O `dist/index.html` sai idêntico ao anterior. | Criar o HTML por JavaScript na abertura (muda a ordem de criação dos elementos) | Aceita |
+| D-035 | 28/11/2026 | O build gera o service worker. A lista de cache tem todos os arquivos do site, e a versão é um hash do conteúdo. | Com arquivos separados, o cache em tempo de uso não guarda o bundle na primeira visita, e o app não abria offline. A versão por hash mantém o aviso “Nova versão disponível” a cada publicação. | vite-plugin-pwa ou Workbox (dependência nova e outro fluxo de atualização); lista fixa da v51 | Aceita |
+| D-036 | 28/11/2026 | O `mp4-muxer` 5.2.2 vem do npm até a Etapa 3 (D-009) | É a mesma versão que a v51 embutia. O global `Mp4Muxer` sai do objeto `window`. | Manter a cópia embutida no HTML; trocar já pelo Mediabunny | Aceita |
+| D-037 | 28/11/2026 | No primeiro uso do app publicado no fork, o voluntário exporta a biblioteca na v51 e importa no app novo | O navegador guarda o IndexedDB por endereço. O fork no GitHub Pages tem outro endereço, e a lista começa vazia. No mesmo endereço, o app lê a biblioteca da v51 sem importação (teste `tests/e2e/migracao.spec.ts`). | Publicar no endereço original do autor (depende do autor) | Proposta |
 
 ## 5. Histórico
 
@@ -151,6 +156,7 @@ Regras do registro:
 | 28/11/2026 | Estados das telas e navegação do protótipo | 38 frames: todos os estados da seção 7 do `04`. Itens do menu lateral ligados no protótipo em todas as telas. |
 | 28/11/2026 | Fim da Etapa 0 | Licença dispensada (D-028). Linha de base e bibliotecas reais adiadas para a validação final (D-029). |
 | 28/11/2026 | Início da Etapa 1 | Testes de paridade escritos antes da mudança no código (D-030, D-031, D-032) |
+| 28/11/2026 | Etapa 1: código e testes | 64 módulos em `src/` (D-033), `src/core` em TypeScript, CSS, shaders, fontes e miniaturas em arquivos próprios, HTML em partes (D-034), service worker do build (D-035), `mp4-muxer` do npm (D-036), CI no GitHub Actions. 58 testes de unidade (cobertura de 95,8% em `src/core`) e 16 testes de ponta a ponta. Diferença de 0,000% nos quadros de referência e nas telas. Etapa em validação. |
 
 ## 6. Como atualizar este documento
 

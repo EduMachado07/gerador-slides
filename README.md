@@ -135,7 +135,8 @@ src/
 ├── ui/             # telas e componentes
 └── pwa/            # service worker
 public/fonts/       # WOFF2 separados
-tests/              # Vitest (unidade) e Playwright (ponta a ponta)
+public/thumbs/      # miniaturas das cenas
+tests/              # Vitest (unidade) e Playwright (ponta a ponta, quadros de referência)
 docs/               # etapas, status, decisões e design
 ```
 
@@ -163,8 +164,8 @@ Os comandos abaixo valem a partir do MVP (Etapa 1). Até lá, o app em uso é a 
 
 | Item | Versão | Motivo |
 | --- | --- | --- |
-| Node.js | 20 LTS ou mais nova | Build com Vite |
-| Google Chrome ou Microsoft Edge | Versão atual, no computador | WebCodecs e acesso a pastas |
+| Node.js | 20.11 ou mais nova (o CI usa a 22) | Build com Vite e testes |
+| Google Chrome ou Microsoft Edge | Versão atual, no computador | WebCodecs e acesso a pastas. Os testes de ponta a ponta usam o Google Chrome. |
 | Holyrics | Versão atual | Uso final dos vídeos |
 
 ### Instalação
@@ -180,8 +181,9 @@ Os comandos abaixo valem a partir do MVP (Etapa 1). Até lá, o app em uso é a 
 | `npm run dev` | Servidor local com recarga automática |
 | `npm run build` | Gera o site estático em `dist/` |
 | `npm run preview` | Serve o build para teste local |
-| `npm test` | Testes de unidade e de quadro de referência (Vitest) |
-| `npm run test:e2e` | Testes ponta a ponta (Playwright, canal `chrome`) |
+| `npm test` | Testes de unidade: comparam `src/core` com a v51 da tag `v51-original` (Vitest) |
+| `npm run test:coverage` | Testes de unidade com a cobertura de `src/core` (mínimo de 80%) |
+| `npm run test:e2e` | Testes ponta a ponta, quadros de referência e telas, contra a v51 (Playwright, canal `chrome`) |
 | `npm run typecheck` | Checagem de tipos do TypeScript |
 | `npm run lint` | Análise estática do código |
 
@@ -216,6 +218,7 @@ Resultado: 6 arquivos MP4 em `Slides prontos/Porque Ele Vive/`, um por slide.
 | Migração quebra bibliotecas salvas | Voluntários perdem músicas | Exportar backup automático antes de migrar; testar com bibliotecas reais |
 | `OffscreenCanvas` com WebGL2 falha em PC antigo | Geração não funciona | Manter caminho na thread principal como reserva até validar os PCs do grupo |
 | Chrome muda a File System Access API | Pastas deixam de funcionar | Fallback para download em ZIP, já existente |
+| App publicado num endereço novo (fork no GitHub Pages) | O navegador guarda a biblioteca por endereço. No endereço novo, a lista começa vazia. | Na primeira vez, exportar a biblioteca na v51 e importar no app novo. No mesmo endereço, o app lê a biblioteca da v51 sem importação (D-037). |
 
 ## 10. Como contribuir
 

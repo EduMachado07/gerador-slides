@@ -160,14 +160,14 @@ Resultado esperado: o app publicado tem o mesmo comportamento da v51.
 
 ### 5.3 Critérios de aceitação
 
-- [ ] `npm run build` gera um site estático.
+- [x] `npm run build` gera um site estático.
 - [ ] O CI publica no GitHub Pages a cada merge na `main`.
-- [ ] Nenhum arquivo de código-fonte tem mais de 600 linhas.
-- [ ] O objeto `window` não tem variáveis globais do app.
-- [ ] A cobertura de linhas de `src/core/` é de 80% ou mais.
-- [ ] Os quadros de referência das 3 fixtures principais têm diferença de 0,5% dos pixels ou menos.
-- [ ] Uma biblioteca da v51 importa sem perda de músicas, slides ou configurações.
-- [ ] O app abre offline depois da primeira visita, com todas as fontes.
+- [x] Nenhum arquivo de código-fonte tem mais de 600 linhas.
+- [x] O objeto `window` não tem variáveis globais do app.
+- [x] A cobertura de linhas de `src/core/` é de 80% ou mais.
+- [x] Os quadros de referência das 3 fixtures principais têm diferença de 0,5% dos pixels ou menos.
+- [x] Uma biblioteca da v51 importa sem perda de músicas, slides ou configurações.
+- [x] O app abre offline depois da primeira visita, com todas as fontes.
 - [ ] O tempo por quadro fica até 10% acima da linha de base. A medição acontece na validação final (D-029).
 - [ ] O checklist de paridade (5.4) passa no PC do Holyrics.
 

@@ -51,7 +51,7 @@ src/integrations/   lyrics/, images/, claude/ (copy-and-paste request).
 src/ui/             screens and components.
 src/pwa/            service worker.
 public/fonts/       WOFF2 files.
-tests/              Vitest (unit, reference frames) and Playwright (end to end).
+tests/              Vitest (unit) and Playwright (end to end, reference frames, screens).
 docs/               stages, status, decisions, design.
 ```
 
@@ -61,8 +61,9 @@ docs/               stages, status, decisions, design.
 | --- | --- |
 | `npm run dev` | Local server |
 | `npm run build` | Static site in `dist/` |
-| `npm test` | Vitest: unit and reference-frame tests |
-| `npm run test:e2e` | Playwright, channel `chrome` |
+| `npm test` | Vitest: unit tests. They compare `src/core` with v51 from the tag `v51-original`. |
+| `npm run test:coverage` | Vitest with coverage of `src/core`. The minimum is 80% of lines. |
+| `npm run test:e2e` | Playwright, channel `chrome`: end to end, reference frames (`T1.06`), screens. It compares the build with v51. |
 | `npm run typecheck` | TypeScript check |
 | `npm run lint` | Lint |
 
