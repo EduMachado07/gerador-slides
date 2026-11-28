@@ -82,6 +82,13 @@ docs/               stages, status, decisions, design.
 - IndexedDB database `slideStudioDB`, store `kv`, key `library`.
 - Library export format of v51.
 
+Since Stage 2 (decisions D-040 to D-042):
+
+- Only `src/storage/migrateV51.ts` reads `slideStudioDB`. The app never writes or deletes it.
+- App database: `slidesAnimadosDB` (Dexie), tables `songs`, `media`, `settings`. Do not rename them.
+- Group folder file format: `slides-holyrics-pasta-grupo`, version 1.
+- The library export and the song file stay in the v51 format, with media as data URL.
+
 ## RULES
 
 The rules are in priority order. If 2 rules conflict, the lower number wins.

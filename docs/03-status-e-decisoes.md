@@ -20,9 +20,9 @@ Objetivo: mostrar o estado do projeto e registrar cada decisão com data e motiv
 
 | Item | Situação |
 | --- | --- |
-| Fase | Etapa 1 em validação. O código e os testes automáticos estão prontos. Faltam o checklist de paridade e a medição (D-029). O app fica sem publicação (D-038). |
-| Etapa atual | Etapa 1 — MVP |
-| Próxima entrega | MVP (`v1.0.0`): app da v51 em módulos, com testes |
+| Fase | Etapa 2 em andamento: o código e os testes automáticos estão prontos. A Etapa 1 continua em validação (exceção D-039): faltam o checklist de paridade e a medição (D-029). O app fica sem publicação (D-038). |
+| Etapa atual | Etapa 2 — Dados (Etapa 1 em validação, D-039) |
+| Próxima entrega | MVP (`v1.0.0`), depois Dados (`v1.1.0`): 1 registro por música, mídia em Blob, pasta do grupo |
 | Bloqueio | Nenhum. A permissão do autor é verbal (D-025). |
 
 Tarefas da Etapa 0:
@@ -45,12 +45,26 @@ Ferramentas de teste da Etapa 0, na pasta `tests/etapa0/`:
 - `medidor-desempenho.js`: mede o tempo por quadro na v51 (T0.01, T0.02). Cole o arquivo no Console do Chrome. As instruções estão no início do arquivo.
 - `contar-biblioteca.mjs`: conta as músicas e os slides de uma biblioteca exportada e compara 2 arquivos (T0.03).
 
+Critérios da Etapa 2 (seção 6.2 do `02`):
+
+| Critério | Situação |
+| --- | --- |
+| Migração sem perda das bibliotecas reais | Testada com fixtures (T2.01, T2.02). As bibliotecas reais ficam para a validação final (D-029). |
+| Backup JSON da migração na tela de dados | Atendido: botão “⭳ Backup da migração” (teste e2e da migração) |
+| Biblioteca de 100 músicas: 1 escrita por música alterada | Atendido (T2.03) |
+| Imagens e vídeos enviados como Blob | Atendido (T2.01) |
+| Biblioteca 25% menor com a fixture de imagem | **Não atendido: 23,8%.** O base64 ocupa 33% a mais que o arquivo. Sem ele, a parte de mídia fica 25% menor, mas o texto da música não muda de tamanho. Com a mesma imagem em 3 slides, a redução passa de 25%. Falta a decisão do desenvolvedor sobre o critério. |
+| Pasta no Google Drive: música do PC A aparece no PC B | Lógica testada (T2.04 e testes de unidade). Falta o T2.06 em 2 PCs reais. |
+| Leitura da pasta depois do foco na janela | Testada no e2e (T2.04). Falta o T2.06 com o Drive. |
+| Conflito não apaga dados | Atendido (T2.05): a versão que perde vai para `<id>.conflito-<data>.json` |
+
 Próximas ações:
 
-1. Validar a Etapa 1: abrir o pull request de `etapa-1/mvp`, conferir o CI, fazer o checklist de paridade (seção 5.4 do `02`) no PC do Holyrics e criar a tag `v1.0.0`. A publicação fica para quando o desenvolvedor pedir (D-038). Para os itens do checklist que dependem do site publicado, use `npm run build` e `npm run preview`.
-2. Pedir ao autor o registro da permissão por escrito.
-3. Fazer o teste do protótipo com 3 voluntários, conforme a seção 8 de [`04-design-figma.md`](04-design-figma.md).
-4. Na validação final: medir a linha de base na v51 (tag `v51-original`) e executar o T0.03 com bibliotecas reais (D-029).
+1. Etapa 2: executar o T2.06 (Drive em 2 PCs) e o checklist de paridade (T2.07). Decidir o critério de 25% (ver a tabela acima).
+2. Validar a Etapa 1: abrir o pull request de `etapa-1/mvp`, conferir o CI, fazer o checklist de paridade (seção 5.4 do `02`) no PC do Holyrics e criar a tag `v1.0.0`. A publicação fica para quando o desenvolvedor pedir (D-038). Para os itens do checklist que dependem do site publicado, use `npm run build` e `npm run preview`.
+3. Pedir ao autor o registro da permissão por escrito.
+4. Fazer o teste do protótipo com 3 voluntários, conforme a seção 8 de [`04-design-figma.md`](04-design-figma.md).
+5. Na validação final: medir a linha de base na v51 (tag `v51-original`) e executar o T0.03 com bibliotecas reais (D-029).
 
 ## 2. Status por etapa
 
@@ -58,7 +72,7 @@ Próximas ações:
 | --- | --- | --- | --- | --- | --- |
 | 0 — Preparação | Concluída | 28/11/2026 | 28/11/2026 | — | Licença dispensada (D-028). Linha de base e bibliotecas reais adiadas (D-029). |
 | 1 — MVP | Em validação | 28/11/2026 | — | `v1.0.0` | Código e testes prontos (D-030 a D-037). Faltam o checklist 5.4 e o T1.11 (D-029). Sem publicação (D-038). |
-| 2 — Dados | Não iniciada | — | — | `v1.1.0` | — |
+| 2 — Dados | Em andamento | 28/11/2026 | — | `v1.1.0` | Começou com a Etapa 1 em validação (D-039). Código e testes automáticos prontos (D-040 a D-043). Faltam o T2.06, o T2.07 e a decisão do critério de 25%. |
 | 3 — Desempenho | Não iniciada | — | — | `v1.2.0` | — |
 | 4 — Interface | Não iniciada | — | — | `v2.0.0` | O design no Figma começa antes |
 | 5 — Novas funções | Não iniciada | — | — | `v2.1.0` em diante | — |
@@ -140,6 +154,11 @@ Regras do registro:
 | D-036 | 28/11/2026 | O `mp4-muxer` 5.2.2 vem do npm até a Etapa 3 (D-009) | É a mesma versão que a v51 embutia. O global `Mp4Muxer` sai do objeto `window`. | Manter a cópia embutida no HTML; trocar já pelo Mediabunny | Aceita |
 | D-037 | 28/11/2026 | O app fica num endereço próprio, não no endereço do autor. No primeiro uso, o voluntário exporta a biblioteca na v51 e importa no app novo. | Escolha do desenvolvedor. O navegador guarda o IndexedDB por endereço: no endereço novo, a lista começa vazia. A importação preserva tudo (T1.09). | Publicar no endereço original do autor | Aceita |
 | D-038 | 28/11/2026 | O app fica sem publicação por enquanto. O job `publicar` do CI só roda à mão (`workflow_dispatch`), na `main`. | Escolha do desenvolvedor. Um merge na `main` não publica nada sozinho (regra 2). | Publicação automática a cada merge na `main` | Aceita |
+| D-039 | 28/11/2026 | Exceção à regra 3: a Etapa 2 começa com a Etapa 1 em validação. O checklist de paridade (5.4) e o T1.11 continuam pendentes. | Escolha do desenvolvedor. Os itens pendentes da Etapa 1 dependem dos PCs reais (D-029). Os testes automáticos da Etapa 1 continuam no CI e protegem a paridade. | Esperar o fim da validação da Etapa 1 | Aceita |
+| D-040 | 28/11/2026 | Em memória, a música continua no formato da v51, com a mídia em data URL. No banco, cada data URL vira `{ "$media": id }` e a mídia fica num Blob. O id é o SHA-256 da data URL. | Só a camada de gravação muda: `render/`, `export/`, a exportação da biblioteca e o envio de música ficam iguais (paridade). O SHA-256 grava 1 vez a mesma imagem usada em vários slides. Uma data URL com base64 fora do padrão fica no texto, porque a volta precisa dar o mesmo texto. | URLs `blob:` em memória já na Etapa 2 (muda exportação e envio); id aleatório por mídia (sem deduplicação) | Aceita |
+| D-041 | 28/11/2026 | Banco novo `slidesAnimadosDB` (Dexie), com as tabelas `songs`, `media` e `settings`. A migração roda 1 vez, numa transação só, com a marca `migracaoV51`. As chaves do `kv` da v51 vão para `settings`. O backup JSON da chave `library` fica em `settings`. O banco `slideStudioDB` não é apagado. | Uma migração interrompida não grava nada e recomeça na próxima abertura (T2.02). O banco antigo é uma segunda cópia de segurança. A gravação espera a leitura da biblioteca: uma lista vazia em memória não apaga músicas. | Mudar o banco `slideStudioDB` para a versão 2; apagar o banco antigo depois da migração | Aceita |
+| D-042 | 28/11/2026 | Formato da pasta do grupo: `<id>.json` com `formato: "slides-holyrics-pasta-grupo"`, `versao: 1`, `updatedAt` e a música sem base64. As mídias ficam em `midia/<sha256>.<ext>`. Uma exclusão grava `excluida: true`. Cada PC guarda a data da última versão em comum. O conflito só existe quando os 2 lados mudaram; a versão mais recente vence. A outra vai para `<id>.conflito-AAAA-MM-DD-HHMMSS.json`, no formato de música da v51 (o botão “Importar” abre o arquivo). A música aberta no editor não muda pela pasta. | O Drive sincroniza arquivos pequenos mais rápido. Sem a marca de exclusão, uma música excluída volta pelo outro PC. Sem a data em comum, toda edição num PC só viraria conflito. O formato da v51 no arquivo de conflito usa uma tela que o voluntário já conhece. | 1 arquivo com a mídia em base64 dentro; conflito sempre que as datas diferem; apagar o arquivo na exclusão | Aceita |
+| D-043 | 28/11/2026 | Dependências novas: `dexie` 4 (app) e `fake-indexeddb` 6 (testes). Os testes de unidade da pasta usam uma pasta falsa em memória. O e2e usa uma pasta do OPFS no lugar do seletor de pasta do Windows. | D-010 escolheu o Dexie. O seletor de pasta não abre no Playwright; o OPFS tem a mesma API de arquivos. Nenhuma requisição nova a outra origem (regra 8). | IndexedDB sem biblioteca; testes só manuais da pasta | Aceita |
 
 ## 5. Histórico
 
@@ -157,6 +176,8 @@ Regras do registro:
 | 28/11/2026 | Estados das telas e navegação do protótipo | 38 frames: todos os estados da seção 7 do `04`. Itens do menu lateral ligados no protótipo em todas as telas. |
 | 28/11/2026 | Fim da Etapa 0 | Licença dispensada (D-028). Linha de base e bibliotecas reais adiadas para a validação final (D-029). |
 | 28/11/2026 | Início da Etapa 1 | Testes de paridade escritos antes da mudança no código (D-030, D-031, D-032) |
+| 28/11/2026 | Início da Etapa 2 | Exceção: a Etapa 1 continua em validação (D-039). Testes escritos antes do código. |
+| 28/11/2026 | Etapa 2: código e testes | Banco Dexie com 1 registro por música e mídia em Blob (D-040, D-041). Migração da v51 com backup. Pasta do grupo com conflitos (D-042). 102 testes de unidade (cobertura de 96,3% em `src/core`) e 17 testes de ponta a ponta. Diferença de 0,000% nos quadros de referência. Tela “songs”: 0,244%, só pelo número “KB ocupados” do cartão de dados. Critério de 25% não atendido com a fixture de imagem (23,8%). |
 | 28/11/2026 | Etapa 1: código e testes | 64 módulos em `src/` (D-033), `src/core` em TypeScript, CSS, shaders, fontes e miniaturas em arquivos próprios, HTML em partes (D-034), service worker do build (D-035), `mp4-muxer` do npm (D-036), CI no GitHub Actions. 58 testes de unidade (cobertura de 95,8% em `src/core`) e 16 testes de ponta a ponta. Diferença de 0,000% nos quadros de referência e nas telas. Etapa em validação. |
 
 ## 6. Como atualizar este documento

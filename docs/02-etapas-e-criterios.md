@@ -234,13 +234,13 @@ Resultado esperado: a biblioteca salva por registro e a pasta do grupo com 1 `.j
 ### 6.2 Critérios de aceitação
 
 - [ ] A migração preserva 100% das músicas, slides e configurações das bibliotecas reais da Etapa 0.
-- [ ] O backup JSON da migração está disponível para download na tela de dados.
-- [ ] Numa biblioteca de 100 músicas, o salvamento grava só o registro da música alterada.
-- [ ] Imagens e vídeos enviados ficam como Blob.
-- [ ] Com a fixture de imagem, a biblioteca fica 25% menor que na v51, ou mais.
+- [x] O backup JSON da migração está disponível para download na tela de dados.
+- [x] Numa biblioteca de 100 músicas, o salvamento grava só o registro da música alterada.
+- [x] Imagens e vídeos enviados ficam como Blob.
+- [ ] Com a fixture de imagem, a biblioteca fica 25% menor que na v51, ou mais. Resultado: 23,8%. A decisão está pendente.
 - [ ] A pasta fica no Google Drive para computador. Uma música salva no PC A aparece no PC B.
 - [ ] A música aparece no PC B depois da sincronização do Drive e de um foco na janela.
-- [ ] Um conflito não apaga dados. As 2 versões continuam acessíveis.
+- [x] Um conflito não apaga dados. As 2 versões continuam acessíveis.
 
 ### 6.3 Testes
 
