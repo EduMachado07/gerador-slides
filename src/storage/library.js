@@ -1,9 +1,10 @@
 /* storage/library.js — Biblioteca em memória e salvamento com atraso de 400 ms.
-   Código da v51 (index.html, commit ea122ef), separado em módulos na Etapa 1. */
+   Código da v51 (index.html, commit ea122ef), separado em módulos na Etapa 1.
+   Etapa 2: o salvamento grava só as músicas alteradas (storage/libraryStore.ts). */
 import { store } from '../core/store.js';
 import { uid } from '../core/util.js';
 import { SCENE_ALIAS } from '../core/scenes.js';
-import { DB_KEY, dbSet } from './db.js';
+import { appLibrary, storageReady } from './appStorage.js';
 import { refreshDataCard } from '../ui/dataCard.js';
 
 export function defaultSeed(){
@@ -23,12 +24,26 @@ export function defaultSeed(){
 }
 store.state = { songs: [] };
 var saveTimer = null;
+/* A gravação só começa depois da leitura da biblioteca. Antes disso, a lista vazia em memória apagaria as músicas.
+   Se a leitura falha, a gravação também falha ("erro ao salvar"): as músicas do banco ficam intactas. */
+var opened = null;
+var savedListeners = [];
+/** Abre a biblioteca: migração da v51 (1 vez) e leitura. Devolve null quando não há biblioteca. */
+export function openLibrary(){
+  if(!opened) opened = storageReady().then(function(){ return appLibrary.load(); });
+  return opened;
+}
+/** Avisa depois de cada gravação, com as músicas alteradas e excluídas (pasta do grupo). */
+export function onLibrarySaved(fn){ savedListeners.push(fn); }
 export function scheduleSave(){
   var el = document.getElementById('saveStatus');
   if(el) el.textContent = 'salvando…';
   clearTimeout(saveTimer);
   saveTimer = setTimeout(function(){
-    dbSet(DB_KEY, store.state).then(function(){ if(el) el.textContent = 'salvo ✓'; try{ refreshDataCard(); }catch(e){} })
+    openLibrary().then(function(){ return appLibrary.save(store.state); }).then(function(res){
+      if(el) el.textContent = 'salvo ✓'; try{ refreshDataCard(); }catch(e){}
+      savedListeners.forEach(function(fn){ try{ fn(res); }catch(e){} });
+    })
       .catch(function(){ if(el) el.textContent = 'erro ao salvar'; });
   }, 400);
 }

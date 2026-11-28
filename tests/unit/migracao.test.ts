@@ -119,6 +119,18 @@ describe('T2.02 interromper a migração e reiniciar', () => {
     expect(await new LibraryStore(db).load()).toEqual(lib);
   });
 
+  it('o app gravou músicas antes de a migração dar certo: junta as 2 listas', async () => {
+    const f = newFactory();
+    const lib = v51Library();
+    await seedV51(f, { library: lib });
+    const db = newDb(f);
+    const nova = { ...structuredClone(lib.songs[0]), id: 'nova_no_app', title: 'Criada no app novo' };
+    await new LibraryStore(db).save({ songs: [nova] });
+    await migrateFromV51(db, f);
+    const loaded = await new LibraryStore(db).load();
+    expect(loaded.songs.map((s: any) => s.id)).toEqual(['nova_no_app', ...lib.songs.map((s: any) => s.id)]);
+  });
+
   it('a migração só acontece 1 vez: o app novo não lê de novo a chave da v51', async () => {
     const f = newFactory();
     await seedV51(f, { library: v51Library() });

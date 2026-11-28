@@ -1,8 +1,7 @@
 /* main.js — Entrada do app.
    Código da v51 (index.html, commit ea122ef), separado em módulos na Etapa 1. */
 import { store } from './core/store.js';
-import { DB_KEY, dbGet } from './storage/db.js';
-import { defaultSeed, migrateState } from './storage/library.js';
+import { defaultSeed, migrateState, openLibrary } from './storage/library.js';
 import { renderSongsList } from './ui/songsList.js';
 import { refreshExportPickers } from './ui/exportView.js';
 import { refreshDataCard } from './ui/dataCard.js';
@@ -35,7 +34,7 @@ import { setupInstall } from './pwa/install.js';
 import { setupRegister } from './pwa/register.js';
 
 function init(){
-  dbGet(DB_KEY).then(function(saved){
+  openLibrary().then(function(saved){
     store.state = (saved && Array.isArray(saved.songs)) ? saved : defaultSeed();
     migrateState();
     renderSongsList();

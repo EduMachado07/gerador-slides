@@ -1,5 +1,5 @@
 /* core/types.ts — Tipos do modelo de dados da v51 (biblioteca, música, slide, programa de exportação e layout).
-   O formato salvo não muda até a Etapa 2: banco slideStudioDB, store kv, chave library. */
+   Este é o formato em memória e o da exportação. Na Etapa 2, o banco grava 1 registro por música (storage/libraryStore.ts). */
 
 /** Tipos de fundo da v51. */
 export type BgType = 'color' | 'scene' | 'image' | 'video' | 'pasta' | 'texture' | 'colorflow' | 'none';

@@ -1,35 +1,11 @@
-/* storage/db.js — IndexedDB da v51: banco slideStudioDB, store kv.
-   Código da v51 (index.html, commit ea122ef), separado em módulos na Etapa 1. */
+/* storage/db.js — Configurações guardadas no navegador (pastas escolhidas, miniaturas, opções).
+   Até a Etapa 1: banco slideStudioDB da v51, store kv. Na Etapa 2: tabela settings do banco novo (D-010).
+   A migração copia as chaves da v51 antes da primeira leitura. A assinatura dbGet/dbSet não muda. */
+import { appDb, storageReady } from './appStorage.js';
 
-/* =========================================================================
-   PERSISTENCE (IndexedDB)
-   ========================================================================= */
-export var DB_NAME='slideStudioDB', DB_STORE='kv', DB_KEY='library';
-function openDB(){
-  return new Promise(function(resolve,reject){
-    var req = indexedDB.open(DB_NAME,1);
-    req.onupgradeneeded = function(){ req.result.createObjectStore(DB_STORE); };
-    req.onsuccess = function(){ resolve(req.result); };
-    req.onerror = function(){ reject(req.error); };
-  });
-}
 export function dbGet(key){
-  return openDB().then(function(db){
-    return new Promise(function(resolve,reject){
-      var tx = db.transaction(DB_STORE,'readonly');
-      var r = tx.objectStore(DB_STORE).get(key);
-      r.onsuccess = function(){ resolve(r.result); };
-      r.onerror = function(){ reject(r.error); };
-    });
-  });
+  return storageReady().then(function(){ return appDb.settings.get(key); });
 }
 export function dbSet(key,val){
-  return openDB().then(function(db){
-    return new Promise(function(resolve,reject){
-      var tx = db.transaction(DB_STORE,'readwrite');
-      tx.objectStore(DB_STORE).put(val,key);
-      tx.oncomplete = function(){ resolve(true); };
-      tx.onerror = function(){ reject(tx.error); };
-    });
-  });
+  return storageReady().then(function(){ return appDb.settings.put(val, key); }).then(function(){ return true; });
 }
