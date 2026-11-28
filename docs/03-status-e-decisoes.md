@@ -1,0 +1,164 @@
+# Status do desenvolvimento e registro de decisões
+
+Objetivo: mostrar o estado do projeto e registrar cada decisão com data e motivo.
+
+- **Leitor:** desenvolvedor do projeto, agente de IA e líderes do grupo da mídia.
+- **Atualização:** no fim de cada etapa e a cada decisão nova.
+- **Última atualização:** 28/11/2026.
+
+## Sumário
+
+1. [Status atual](#1-status-atual)
+2. [Status por etapa](#2-status-por-etapa)
+3. [Linha de base de desempenho](#3-linha-de-base-de-desempenho)
+4. [Registro de decisões](#4-registro-de-decisões)
+5. [Histórico](#5-histórico)
+6. [Como atualizar este documento](#6-como-atualizar-este-documento)
+7. [Glossário](#7-glossário)
+
+## 1. Status atual
+
+| Item | Situação |
+| --- | --- |
+| Fase | Etapa 0 em andamento. |
+| Etapa atual | Etapa 0 — Preparação |
+| Próxima entrega | MVP (`v1.0.0`): app da v51 em módulos, com testes |
+| Bloqueio | Nenhum. A permissão do autor é verbal (D-025). |
+
+Tarefas da Etapa 0:
+
+| Tarefa | Situação |
+| --- | --- |
+| 1. Permissão do autor | Verbal (D-025). Falta o registro por escrito. |
+| 2. Licença | Pendente. Fora do escopo desta rodada. |
+| 3. Repositório do fork com o histórico | Concluída: `EduMachado07/gerador-slides` |
+| 4. Tag `v51-original` | Concluída: commit `ea122ef` (D-026) |
+| 5. Apagar a pasta `versoes/` | Concluída |
+| 6. Linha de base no PC do Holyrics | Pendente (T0.01, T0.02) |
+| 7. Linha de base no notebook de voluntário | Pendente (T0.01, T0.02) |
+| 8. Bibliotecas reais dos voluntários | Pendente (T0.03) |
+| 9. Arquivo do Figma | Em andamento |
+
+Ferramentas de teste da Etapa 0, na pasta `tests/etapa0/`:
+
+- `verificar-etapa0.mjs`: confere os critérios da seção 4.2 de [`02-etapas-e-criterios.md`](02-etapas-e-criterios.md). Comando: `node tests/etapa0/verificar-etapa0.mjs --remoto`.
+- `medidor-desempenho.js`: mede o tempo por quadro na v51 (T0.01, T0.02). Cole o arquivo no Console do Chrome. As instruções estão no início do arquivo.
+- `contar-biblioteca.mjs`: conta as músicas e os slides de uma biblioteca exportada e compara 2 arquivos (T0.03).
+
+Próximas ações:
+
+1. Medir a linha de base nos 2 PCs com o medidor (seção 3).
+2. Pedir 2 ou 3 bibliotecas reais da v51 aos voluntários e executar o T0.03.
+3. Pedir ao autor o registro da permissão por escrito.
+4. Combinar a licença com o autor.
+5. Concluir o arquivo do Figma com a estrutura de [`04-design-figma.md`](04-design-figma.md).
+
+## 2. Status por etapa
+
+| Etapa | Status | Início | Fim | Versão | Observação |
+| --- | --- | --- | --- | --- | --- |
+| 0 — Preparação | Em andamento | 28/11/2026 | — | — | Faltam a linha de base, as bibliotecas reais e a licença |
+| 1 — MVP | Não iniciada | — | — | `v1.0.0` | — |
+| 2 — Dados | Não iniciada | — | — | `v1.1.0` | — |
+| 3 — Desempenho | Não iniciada | — | — | `v1.2.0` | — |
+| 4 — Interface | Não iniciada | — | — | `v2.0.0` | O design no Figma começa antes |
+| 5 — Novas funções | Não iniciada | — | — | `v2.1.0` em diante | — |
+
+Valores de status:
+
+- Não iniciada
+- Em andamento
+- Bloqueada
+- Em validação
+- Concluída
+
+## 3. Linha de base de desempenho
+
+Preencha esta tabela na Etapa 0. Use a v51 original (tag `v51-original`) e a música de exemplo. Use o medidor `tests/etapa0/medidor-desempenho.js`.
+
+Configuração da medição:
+
+- Música: “Porque Ele Vive”, 6 slides.
+- Duração: 16 s por slide.
+- Quadros: 24 por segundo.
+- Resolução: 1920×1200.
+
+| Medida | PC do Holyrics | Notebook de voluntário |
+| --- | --- | --- |
+| Modelo do PC (CPU, GPU, RAM) | — | — |
+| Tempo por quadro com cena (ms) | — | — |
+| Tempo por quadro com vídeo da pasta (ms) | — | — |
+| Tempo total da música com cena (s) | — | — |
+| Tamanho da biblioteca exportada (MB) | — | — |
+
+As etapas 1 e 3 comparam os resultados com esta tabela.
+
+## 4. Registro de decisões
+
+Regras do registro:
+
+- Cada decisão tem um ID fixo.
+- Ninguém apaga uma decisão.
+- Uma decisão alterada recebe o status “Substituída por D-0XX”.
+
+| ID | Data | Decisão | Motivo | Alternativas descartadas | Status |
+| --- | --- | --- | --- | --- | --- |
+| D-001 | 26/11/2026 | Ferramenta web no navegador, sem servidor | Custo zero. Uso por link. O vídeo não sai do computador. | Servidor com FFmpeg; script local; app desktop | Aceita |
+| D-002 | 26/11/2026 | Testar a exportação por página do Canva antes do cortador | A opção do Canva pode eliminar o corte | Construir o cortador direto | Substituída por D-003 |
+| D-003 | 28/11/2026 | Usar o gerador-slides como base do projeto | O app cria o slide e grava o MP4 sem Canva e sem corte. O app funciona offline. | Cortador próprio de vídeos do Canva | Aceita |
+| D-004 | 28/11/2026 | Pedir a permissão do autor antes do fork | O repositório não tem licença. Sem licença, o reuso não tem autorização. | Fork sem permissão | Aceita |
+| D-005 | 28/11/2026 | MVP = app da v51 em módulos, com testes e CI | Uma base testada protege as mudanças seguintes | MVP com interface nova; MVP só com desempenho | Aceita |
+| D-006 | 28/11/2026 | Vite + TypeScript, com saída estática no GitHub Pages | Módulos, tipos e build, com custo zero | Manter o arquivo único | Aceita |
+| D-007 | 28/11/2026 | `core/` sem acesso ao DOM | A lógica fica testável. O worker e a prévia usam o mesmo código. | Lógica junto da interface | Aceita |
+| D-008 | 28/11/2026 | Gerar os vídeos num Web Worker com `OffscreenCanvas` | A interface não trava durante a geração | Thread principal com pausas de 40 ms | Aceita |
+| D-009 | 28/11/2026 | Mediabunny no lugar de `mp4-muxer` | O `mp4-muxer` está descontinuado. O Mediabunny também lê o vídeo de fundo. | `mp4-muxer`; ffmpeg.wasm | Aceita |
+| D-010 | 28/11/2026 | Dexie com 1 registro por música e mídia como Blob ou OPFS | O app salva só a música alterada, sem base64 | 1 chave com a biblioteca inteira | Aceita |
+| D-011 | 28/11/2026 | Biblioteca do grupo numa pasta, com 1 `.json` por música | O grupo compartilha as músicas pelo Google Drive, sem servidor | Backend (Supabase ou similar) | Aceita |
+| D-012 | 28/11/2026 | Remover o modo compatível na Etapa 3 | O app exige Chrome ou Edge, e os 2 têm WebCodecs. O modo baixa cerca de 31 MB. | Manter como reserva | Aceita |
+| D-013 | 28/11/2026 | Trocar a pasta `versoes/` por tags e Releases do Git | O Git guarda o histórico | Cópia de segurança no repositório | Aceita |
+| D-014 | 28/11/2026 | Trocar as listas fixas de fundos e sugestões por etiquetas editáveis e repertório | As listas servem a 1 pacote comprado e ficam velhas a cada ano | Atualizar as listas a cada versão | Aceita |
+| D-015 | 28/11/2026 | React + Tailwind na interface, só na Etapa 4 | O desenvolvedor conhece a stack. A troca depois do MVP separa estrutura de comportamento. | React no MVP; Svelte ou Preact | Aceita |
+| D-016 | 28/11/2026 | Desenhar e testar o fluxo em 3 passos no Figma antes da Etapa 4 | Uma mudança no protótipo custa menos que uma mudança no código | Desenho direto no código | Aceita |
+| D-017 | 28/11/2026 | Fontes em arquivos separados, com carga sob demanda e cache no service worker | O HTML inicial fica menor e o offline continua | Fontes em base64 no HTML | Aceita |
+| D-018 | 28/11/2026 | Testes ponta a ponta com Playwright em `channel: 'chrome'` | O Chromium do Playwright não tem encoder H.264 | Chromium padrão do Playwright | Aceita |
+| D-019 | 28/11/2026 | Fixtures de teste com letras fictícias | O repositório é público. Letras têm direitos autorais. | Letras reais nas fixtures | Aceita |
+| D-020 | 28/11/2026 | Manter o pedido ao Claude por copiar e colar, no painel “Avançado” | O recurso não tem custo. O painel evita confusão para o voluntário. | Remover; integração por API paga | Aceita |
+| D-021 | 28/11/2026 | O antigo documento `01` vira o `README.md` | O README é a porta de entrada do repositório | Manter o `01` separado | Aceita |
+| D-022 | 28/11/2026 | Criar o `CLAUDE.md` em inglês, na norma STE-80 | Instruções em inglês usam menos tokens. A norma STE-80 evita ambiguidade. | Contexto em português | Aceita |
+| D-023 | 28/11/2026 | Docs `02`, `03` e `04` na norma STE-80 (Prumo); README na norma STE-50 (Esquadro) | Os docs `02` a `04` são consulta de trabalho. O README explica o projeto. | Todos na STE-50 | Aceita |
+| D-024 | 28/11/2026 | O agente de IA espera a aprovação do plano em tarefas que alteram mais de 3 arquivos | Tarefas grandes precisam de revisão antes da mudança. Tarefas pequenas seguem sem espera. | Aprovação em toda tarefa; nenhuma aprovação | Aceita |
+| D-025 | 28/11/2026 | A permissão do autor para o fork é verbal e concedida. O trabalho no código começa. | O autor autorizou o fork em conversa. O registro por escrito fica pendente. | Esperar o registro por escrito | Aceita |
+| D-026 | 28/11/2026 | O nome “v51” é a referência do projeto para o commit `ea122ef`. A tag `v51-original` aponta para esse commit. | Os docs analisaram o arquivo de `ea122ef`. O `index.html` desse commit tem o selo `v52` no título e no `sw.js`. A v51 do autor é o commit `66d7bf9`. | Tag `v52-original` com troca do nome nos docs; 2 tags | Aceita |
+
+## 5. Histórico
+
+| Data | Evento | Resultado |
+| --- | --- | --- |
+| 26/11/2026 | Plano inicial do cortador de vídeos do Canva | Requisitos, custos e riscos definidos. Teste do Canva recomendado. |
+| 28/11/2026 | Análise do repositório gerador-slides (v51, commit `ea122ef`) | Funcionalidades, dependências e limitações mapeadas |
+| 28/11/2026 | Aprovação das decisões D-003 a D-020 | O projeto passa a evoluir o gerador-slides em 6 etapas |
+| 28/11/2026 | Criação da documentação | Problema, etapas, status e design registrados |
+| 28/11/2026 | Reorganização da documentação | `01` vira `README.md`; criação do `CLAUDE.md`; docs `02` a `04` na STE-80 |
+| 28/11/2026 | Revisão da Lupa nos 5 arquivos | 12 correções aplicadas; regra de permissão do `CLAUDE.md` reforçada |
+| 28/11/2026 | Início da Etapa 0 | Permissão verbal registrada (D-025). Tag `v51-original` (D-026). Pasta `versoes/` apagada. Docs renomeados para `02`, `03` e `04`. Ferramentas de teste em `tests/etapa0/`. |
+
+## 6. Como atualizar este documento
+
+1. No início de uma etapa, mude o status para “Em andamento”.
+2. Preencha a data de início da etapa.
+3. Para uma decisão nova, adicione 1 linha na seção 4 com o próximo ID livre.
+4. Para uma decisão alterada, marque a decisão antiga como “Substituída por D-0XX”.
+5. Crie a decisão nova com o motivo da mudança.
+6. No fim de uma etapa, preencha a data de fim e a versão.
+7. Adicione 1 linha no histórico.
+8. Atualize a “Última atualização” no topo.
+
+Resultado esperado: o status, as decisões e o histórico mostram o estado real do projeto.
+
+## 7. Glossário
+
+- **Bloqueio** — fato externo que impede o início ou o fim de uma etapa.
+- **Decisão** — escolha técnica ou de produto com motivo e alternativas registrados.
+- **Linha de base** — tempos e tamanhos medidos na v51 antes de qualquer mudança.
+- **MVP** — primeira versão do fork: app da v51 em módulos, com testes e CI.
+- **v51** — versão original do gerador-slides, referência de comportamento.

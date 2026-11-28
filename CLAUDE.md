@@ -4,7 +4,7 @@ App de página única (`index.html`, HTML/JS puro, sem build) que gera vídeos d
 
 ## Regras de trabalho
 
-- O HTML é editado por patch (script que aplica trocas com âncora única), **nunca reescrito do zero**. Antes de editar, criar a cópia versionada (vNN); não sobrescrever a anterior até confirmar que a nova funciona.
+- O HTML é editado por patch (script que aplica trocas com âncora única), **nunca reescrito do zero**. A versão anterior fica na tag do Git (vNN); não criar cópias no repositório (decisão D-013).
 - Testar antes de entregar: regressão funcional (jsdom/Playwright simulando criar música, salvar, exportar), teste de layout visual olhando a imagem gerada, e `node --check` no `<script>` extraído.
 - Automação precisa de ajuste manual — nunca travar o usuário numa escolha automática.
 - Sobre comportamento do Holyrics (fora do app), ser honesto sobre incerteza e sugerir teste direto.
@@ -13,10 +13,11 @@ App de página única (`index.html`, HTML/JS puro, sem build) que gera vídeos d
 
 ## Publicar uma versão nova (sempre nesta ordem)
 
-1. A pasta `versoes/` guarda **só uma** versão de segurança (a anterior à atual). Apagar o arquivo que estiver lá e colocar o `index.html` atual como `versoes/gerador-slides-holyrics-vNN.html` (NN = a versão que está saindo de cena). Nunca acumular várias.
+1. Conferir que a versão atual tem a sua tag no Git (ex.: `v51-original`, `vNN`). A tag substitui a antiga pasta `versoes/` (decisão D-013 em `docs/03-status-e-decisoes.md`).
 2. Colocar o HTML novo como `index.html` (título, selo `vNN` no cabeçalho, "PEDIDO" e "DIAGNÓSTICO" já com o número novo).
 3. **Subir `VERSAO` em `sw.js`** (ex.: `'v45'`). É isso que faz os aparelhos abertos mostrarem "Nova versão disponível". Esquecer = ninguém é avisado (o app ainda atualiza ao recarregar).
 4. Commit direto na `main` (ou PR) — o Pages publica sozinho. Conferir que o endereço acima abre com a versão nova.
+5. Criar a tag da versão nova (`git tag -a vNN`) e enviar a tag (`git push origin vNN`).
 
 ## Armadilhas conhecidas
 
