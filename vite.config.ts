@@ -61,6 +61,8 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/core/**'],
       reporter: ['text-summary', 'text'],
+      // Critério 5.3: cobertura de linhas de src/core de 80% ou mais.
+      thresholds: { lines: 80 },
     },
   },
 });
