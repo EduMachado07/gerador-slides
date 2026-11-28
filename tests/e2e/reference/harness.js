@@ -12,21 +12,8 @@ import { makeDitherCanvas } from '/src/render/colorflow.js';
 import { drawFrame } from '/src/render/drawFrame.js';
 import { ensureFontsReady } from '/src/render/prepare.js';
 import { lineEntryOfItem } from '/src/export/jobs.js';
+import '/src/render/fonts.css';
 
-/* Passo intermediário: enquanto as fontes ficam no index.html, a página copia esse elemento. */
-async function copyFromIndex() {
-  if (document.getElementById('fontesEmbutidas')) return;
-  const html = await (await fetch('/index.html')).text();
-  const doc = new DOMParser().parseFromString(html, 'text/html');
-  doc.querySelectorAll('style#fontesEmbutidas').forEach((el) => {
-    const copy = document.createElement(el.tagName);
-    for (const a of el.attributes) copy.setAttribute(a.name, a.value);
-    copy.textContent = el.textContent;
-    document.head.appendChild(copy);
-  });
-}
-
-await copyFromIndex();
 window.__refHook = {
   buildProgramFromSong, ensureFontsReady, drawTexture, makeDitherCanvas, hashStr, fontStringFor,
   boldFontDef, scriptFontDef, computeSlideLayout, LAYOUT_STYLE, computeLineStartsMs, totalDurationMsV2,
