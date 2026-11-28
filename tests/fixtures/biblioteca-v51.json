@@ -1,0 +1,1733 @@
+{
+  "songs": [
+    {
+      "id": "lib_0",
+      "title": "Música de Teste 01",
+      "createdAt": 1764000000000,
+      "defaultAnim": "word",
+      "defaultBoldFont": "bebas",
+      "defaultScriptFont": "greatvibes",
+      "ghostOn": false,
+      "ghostAuto": true,
+      "ghostWord": "",
+      "bgSpeed": "slow",
+      "layoutMode": "reto",
+      "defaultBg": {
+        "type": "scene",
+        "value": "estrelas_a3"
+      },
+      "slides": [
+        {
+          "id": "lib_0_0",
+          "lines": [
+            {
+              "text": "Verso 1 da música 1",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *luz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_0_1",
+          "lines": [
+            {
+              "text": "Verso 2 da música 1",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *paz*",
+              "style": "bold"
+            }
+          ],
+          "bg": {
+            "type": "color",
+            "value": "#203040"
+          },
+          "anim": null
+        }
+      ]
+    },
+    {
+      "id": "lib_1",
+      "title": "Música de Teste 02",
+      "createdAt": 1764000001000,
+      "defaultAnim": "fade",
+      "defaultBoldFont": "bebas",
+      "defaultScriptFont": "greatvibes",
+      "ghostOn": false,
+      "ghostAuto": true,
+      "ghostWord": "",
+      "bgSpeed": "slow",
+      "layoutMode": "reto",
+      "defaultBg": {
+        "type": "scene",
+        "value": "amanhecer_a3"
+      },
+      "slides": [
+        {
+          "id": "lib_1_0",
+          "lines": [
+            {
+              "text": "Verso 1 da música 2",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *paz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_1_1",
+          "lines": [
+            {
+              "text": "Verso 2 da música 2",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *mar*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_1_2",
+          "lines": [
+            {
+              "text": "Verso 3 da música 2",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *céu*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        }
+      ]
+    },
+    {
+      "id": "lib_2",
+      "title": "Música de Teste 03",
+      "createdAt": 1764000002000,
+      "defaultAnim": "slideup",
+      "defaultBoldFont": "bebas",
+      "defaultScriptFont": "greatvibes",
+      "ghostOn": false,
+      "ghostAuto": true,
+      "ghostWord": "",
+      "bgSpeed": "slow",
+      "layoutMode": "reto",
+      "defaultBg": {
+        "type": "scene",
+        "value": "fogo_a3"
+      },
+      "slides": [
+        {
+          "id": "lib_2_0",
+          "lines": [
+            {
+              "text": "Verso 1 da música 3",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *mar*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_2_1",
+          "lines": [
+            {
+              "text": "Verso 2 da música 3",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *céu*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_2_2",
+          "lines": [
+            {
+              "text": "Verso 3 da música 3",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *flor*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_2_3",
+          "lines": [
+            {
+              "text": "Verso 4 da música 3",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *rio*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        }
+      ],
+      "exportCfg": {
+        "res": "1920x1080",
+        "fps": "30"
+      }
+    },
+    {
+      "id": "lib_3",
+      "title": "Música de Teste 04",
+      "createdAt": 1764000003000,
+      "defaultAnim": "typewriter",
+      "defaultBoldFont": "bebas",
+      "defaultScriptFont": "greatvibes",
+      "ghostOn": false,
+      "ghostAuto": true,
+      "ghostWord": "",
+      "bgSpeed": "slow",
+      "layoutMode": "reto",
+      "defaultBg": {
+        "type": "colorflow",
+        "value": 4
+      },
+      "slides": [
+        {
+          "id": "lib_3_0",
+          "lines": [
+            {
+              "text": "Verso 1 da música 4",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *céu*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_3_1",
+          "lines": [
+            {
+              "text": "Verso 2 da música 4",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *flor*",
+              "style": "bold"
+            }
+          ],
+          "bg": {
+            "type": "color",
+            "value": "#203040"
+          },
+          "anim": null
+        },
+        {
+          "id": "lib_3_2",
+          "lines": [
+            {
+              "text": "Verso 3 da música 4",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *rio*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_3_3",
+          "lines": [
+            {
+              "text": "Verso 4 da música 4",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *sol*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_3_4",
+          "lines": [
+            {
+              "text": "Verso 5 da música 4",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *voz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        }
+      ],
+      "lineEntry": {
+        "mode": "seq",
+        "pauseSec": 0.5
+      }
+    },
+    {
+      "id": "lib_4",
+      "title": "Música de Teste 05",
+      "createdAt": 1764000004000,
+      "defaultAnim": "word",
+      "defaultBoldFont": "bebas",
+      "defaultScriptFont": "greatvibes",
+      "ghostOn": false,
+      "ghostAuto": true,
+      "ghostWord": "",
+      "bgSpeed": "slow",
+      "layoutMode": "reto",
+      "defaultBg": {
+        "type": "scene",
+        "value": "fumaca_azul"
+      },
+      "slides": [
+        {
+          "id": "lib_4_0",
+          "lines": [
+            {
+              "text": "Verso 1 da música 5",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *flor*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_4_1",
+          "lines": [
+            {
+              "text": "Verso 2 da música 5",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *rio*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_4_2",
+          "lines": [
+            {
+              "text": "Verso 3 da música 5",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *sol*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_4_3",
+          "lines": [
+            {
+              "text": "Verso 4 da música 5",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *voz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_4_4",
+          "lines": [
+            {
+              "text": "Verso 5 da música 5",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *pão*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_4_5",
+          "lines": [
+            {
+              "text": "Verso 6 da música 5",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *lar*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_4_x",
+          "lines": [],
+          "bg": null,
+          "anim": null,
+          "semLetra": true
+        }
+      ],
+      "defaultTextColor": "#ffffff"
+    },
+    {
+      "id": "lib_5",
+      "title": "Música de Teste 06",
+      "createdAt": 1764000005000,
+      "defaultAnim": "fade",
+      "defaultBoldFont": "bebas",
+      "defaultScriptFont": "greatvibes",
+      "ghostOn": false,
+      "ghostAuto": true,
+      "ghostWord": "",
+      "bgSpeed": "slow",
+      "layoutMode": "reto",
+      "defaultBg": {
+        "type": "scene",
+        "value": "nevoa_azul"
+      },
+      "slides": [
+        {
+          "id": "lib_5_0",
+          "lines": [
+            {
+              "text": "Verso 1 da música 6",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *rio*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_5_1",
+          "lines": [
+            {
+              "text": "Verso 2 da música 6",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *sol*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_5_2",
+          "lines": [
+            {
+              "text": "Verso 3 da música 6",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *voz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_5_3",
+          "lines": [
+            {
+              "text": "Verso 4 da música 6",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *pão*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_5_4",
+          "lines": [
+            {
+              "text": "Verso 5 da música 6",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *lar*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_5_5",
+          "lines": [
+            {
+              "text": "Verso 6 da música 6",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *luz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_5_6",
+          "lines": [
+            {
+              "text": "Verso 7 da música 6",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *paz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        }
+      ]
+    },
+    {
+      "id": "lib_6",
+      "title": "Música de Teste 07",
+      "createdAt": 1764000006000,
+      "defaultAnim": "slideup",
+      "defaultBoldFont": "bebas",
+      "defaultScriptFont": "greatvibes",
+      "ghostOn": false,
+      "ghostAuto": true,
+      "ghostWord": "",
+      "bgSpeed": "slow",
+      "layoutMode": "reto",
+      "defaultBg": {
+        "type": "scene",
+        "value": "papel_tinta"
+      },
+      "slides": [
+        {
+          "id": "lib_6_0",
+          "lines": [
+            {
+              "text": "Verso 1 da música 7",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *sol*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_6_1",
+          "lines": [
+            {
+              "text": "Verso 2 da música 7",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *voz*",
+              "style": "bold"
+            }
+          ],
+          "bg": {
+            "type": "color",
+            "value": "#203040"
+          },
+          "anim": null
+        }
+      ]
+    },
+    {
+      "id": "lib_7",
+      "title": "Música de Teste 08",
+      "createdAt": 1764000007000,
+      "defaultAnim": "typewriter",
+      "defaultBoldFont": "bebas",
+      "defaultScriptFont": "greatvibes",
+      "ghostOn": false,
+      "ghostAuto": true,
+      "ghostWord": "",
+      "bgSpeed": "slow",
+      "layoutMode": "reto",
+      "defaultBg": {
+        "type": "colorflow",
+        "value": 4
+      },
+      "slides": [
+        {
+          "id": "lib_7_0",
+          "lines": [
+            {
+              "text": "Verso 1 da música 8",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *voz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_7_1",
+          "lines": [
+            {
+              "text": "Verso 2 da música 8",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *pão*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_7_2",
+          "lines": [
+            {
+              "text": "Verso 3 da música 8",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *lar*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        }
+      ]
+    },
+    {
+      "id": "lib_8",
+      "title": "Música de Teste 09",
+      "createdAt": 1764000008000,
+      "defaultAnim": "word",
+      "defaultBoldFont": "bebas",
+      "defaultScriptFont": "greatvibes",
+      "ghostOn": false,
+      "ghostAuto": true,
+      "ghostWord": "",
+      "bgSpeed": "slow",
+      "layoutMode": "reto",
+      "defaultBg": {
+        "type": "scene",
+        "value": "estrelas_a3"
+      },
+      "slides": [
+        {
+          "id": "lib_8_0",
+          "lines": [
+            {
+              "text": "Verso 1 da música 9",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *pão*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_8_1",
+          "lines": [
+            {
+              "text": "Verso 2 da música 9",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *lar*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_8_2",
+          "lines": [
+            {
+              "text": "Verso 3 da música 9",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *luz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_8_3",
+          "lines": [
+            {
+              "text": "Verso 4 da música 9",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *paz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        }
+      ]
+    },
+    {
+      "id": "lib_9",
+      "title": "Música de Teste 10",
+      "createdAt": 1764000009000,
+      "defaultAnim": "fade",
+      "defaultBoldFont": "bebas",
+      "defaultScriptFont": "greatvibes",
+      "ghostOn": false,
+      "ghostAuto": true,
+      "ghostWord": "",
+      "bgSpeed": "slow",
+      "layoutMode": "reto",
+      "defaultBg": {
+        "type": "scene",
+        "value": "amanhecer_a3"
+      },
+      "slides": [
+        {
+          "id": "lib_9_0",
+          "lines": [
+            {
+              "text": "Verso 1 da música 10",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *lar*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_9_1",
+          "lines": [
+            {
+              "text": "Verso 2 da música 10",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *luz*",
+              "style": "bold"
+            }
+          ],
+          "bg": {
+            "type": "color",
+            "value": "#203040"
+          },
+          "anim": null
+        },
+        {
+          "id": "lib_9_2",
+          "lines": [
+            {
+              "text": "Verso 3 da música 10",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *paz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_9_3",
+          "lines": [
+            {
+              "text": "Verso 4 da música 10",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *mar*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_9_4",
+          "lines": [
+            {
+              "text": "Verso 5 da música 10",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *céu*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_9_x",
+          "lines": [],
+          "bg": null,
+          "anim": null,
+          "semLetra": true
+        }
+      ]
+    },
+    {
+      "id": "lib_10",
+      "title": "Música de Teste 11",
+      "createdAt": 1764000010000,
+      "defaultAnim": "slideup",
+      "defaultBoldFont": "bebas",
+      "defaultScriptFont": "greatvibes",
+      "ghostOn": false,
+      "ghostAuto": true,
+      "ghostWord": "",
+      "bgSpeed": "slow",
+      "layoutMode": "reto",
+      "defaultBg": {
+        "type": "scene",
+        "value": "fogo_a3"
+      },
+      "slides": [
+        {
+          "id": "lib_10_0",
+          "lines": [
+            {
+              "text": "Verso 1 da música 11",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *luz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_10_1",
+          "lines": [
+            {
+              "text": "Verso 2 da música 11",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *paz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_10_2",
+          "lines": [
+            {
+              "text": "Verso 3 da música 11",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *mar*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_10_3",
+          "lines": [
+            {
+              "text": "Verso 4 da música 11",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *céu*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_10_4",
+          "lines": [
+            {
+              "text": "Verso 5 da música 11",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *flor*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_10_5",
+          "lines": [
+            {
+              "text": "Verso 6 da música 11",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *rio*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        }
+      ]
+    },
+    {
+      "id": "lib_11",
+      "title": "Música de Teste 12",
+      "createdAt": 1764000011000,
+      "defaultAnim": "typewriter",
+      "defaultBoldFont": "bebas",
+      "defaultScriptFont": "greatvibes",
+      "ghostOn": false,
+      "ghostAuto": true,
+      "ghostWord": "",
+      "bgSpeed": "slow",
+      "layoutMode": "reto",
+      "defaultBg": {
+        "type": "colorflow",
+        "value": 4
+      },
+      "slides": [
+        {
+          "id": "lib_11_0",
+          "lines": [
+            {
+              "text": "Verso 1 da música 12",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *paz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_11_1",
+          "lines": [
+            {
+              "text": "Verso 2 da música 12",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *mar*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_11_2",
+          "lines": [
+            {
+              "text": "Verso 3 da música 12",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *céu*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_11_3",
+          "lines": [
+            {
+              "text": "Verso 4 da música 12",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *flor*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_11_4",
+          "lines": [
+            {
+              "text": "Verso 5 da música 12",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *rio*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_11_5",
+          "lines": [
+            {
+              "text": "Verso 6 da música 12",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *sol*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_11_6",
+          "lines": [
+            {
+              "text": "Verso 7 da música 12",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *voz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        }
+      ]
+    },
+    {
+      "id": "lib_12",
+      "title": "Música de Teste 13",
+      "createdAt": 1764000012000,
+      "defaultAnim": "word",
+      "defaultBoldFont": "bebas",
+      "defaultScriptFont": "greatvibes",
+      "ghostOn": false,
+      "ghostAuto": true,
+      "ghostWord": "",
+      "bgSpeed": "slow",
+      "layoutMode": "reto",
+      "defaultBg": {
+        "type": "scene",
+        "value": "fumaca_azul"
+      },
+      "slides": [
+        {
+          "id": "lib_12_0",
+          "lines": [
+            {
+              "text": "Verso 1 da música 13",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *mar*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_12_1",
+          "lines": [
+            {
+              "text": "Verso 2 da música 13",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *céu*",
+              "style": "bold"
+            }
+          ],
+          "bg": {
+            "type": "color",
+            "value": "#203040"
+          },
+          "anim": null
+        }
+      ]
+    },
+    {
+      "id": "lib_13",
+      "title": "Música de Teste 14",
+      "createdAt": 1764000013000,
+      "defaultAnim": "fade",
+      "defaultBoldFont": "bebas",
+      "defaultScriptFont": "greatvibes",
+      "ghostOn": false,
+      "ghostAuto": true,
+      "ghostWord": "",
+      "bgSpeed": "slow",
+      "layoutMode": "reto",
+      "defaultBg": {
+        "type": "scene",
+        "value": "nevoa_azul"
+      },
+      "slides": [
+        {
+          "id": "lib_13_0",
+          "lines": [
+            {
+              "text": "Verso 1 da música 14",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *céu*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_13_1",
+          "lines": [
+            {
+              "text": "Verso 2 da música 14",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *flor*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_13_2",
+          "lines": [
+            {
+              "text": "Verso 3 da música 14",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *rio*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        }
+      ]
+    },
+    {
+      "id": "lib_14",
+      "title": "Música de Teste 15",
+      "createdAt": 1764000014000,
+      "defaultAnim": "slideup",
+      "defaultBoldFont": "bebas",
+      "defaultScriptFont": "greatvibes",
+      "ghostOn": false,
+      "ghostAuto": true,
+      "ghostWord": "",
+      "bgSpeed": "slow",
+      "layoutMode": "reto",
+      "defaultBg": {
+        "type": "scene",
+        "value": "papel_tinta"
+      },
+      "slides": [
+        {
+          "id": "lib_14_0",
+          "lines": [
+            {
+              "text": "Verso 1 da música 15",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *flor*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_14_1",
+          "lines": [
+            {
+              "text": "Verso 2 da música 15",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *rio*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_14_2",
+          "lines": [
+            {
+              "text": "Verso 3 da música 15",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *sol*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_14_3",
+          "lines": [
+            {
+              "text": "Verso 4 da música 15",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *voz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_14_x",
+          "lines": [],
+          "bg": null,
+          "anim": null,
+          "semLetra": true
+        }
+      ]
+    },
+    {
+      "id": "lib_15",
+      "title": "Música de Teste 16",
+      "createdAt": 1764000015000,
+      "defaultAnim": "typewriter",
+      "defaultBoldFont": "bebas",
+      "defaultScriptFont": "greatvibes",
+      "ghostOn": false,
+      "ghostAuto": true,
+      "ghostWord": "",
+      "bgSpeed": "slow",
+      "layoutMode": "reto",
+      "defaultBg": {
+        "type": "colorflow",
+        "value": 4
+      },
+      "slides": [
+        {
+          "id": "lib_15_0",
+          "lines": [
+            {
+              "text": "Verso 1 da música 16",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *rio*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_15_1",
+          "lines": [
+            {
+              "text": "Verso 2 da música 16",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *sol*",
+              "style": "bold"
+            }
+          ],
+          "bg": {
+            "type": "color",
+            "value": "#203040"
+          },
+          "anim": null
+        },
+        {
+          "id": "lib_15_2",
+          "lines": [
+            {
+              "text": "Verso 3 da música 16",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *voz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_15_3",
+          "lines": [
+            {
+              "text": "Verso 4 da música 16",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *pão*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_15_4",
+          "lines": [
+            {
+              "text": "Verso 5 da música 16",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *lar*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        }
+      ]
+    },
+    {
+      "id": "lib_16",
+      "title": "Música de Teste 17",
+      "createdAt": 1764000016000,
+      "defaultAnim": "word",
+      "defaultBoldFont": "bebas",
+      "defaultScriptFont": "greatvibes",
+      "ghostOn": false,
+      "ghostAuto": true,
+      "ghostWord": "",
+      "bgSpeed": "slow",
+      "layoutMode": "reto",
+      "defaultBg": {
+        "type": "scene",
+        "value": "estrelas_a3"
+      },
+      "slides": [
+        {
+          "id": "lib_16_0",
+          "lines": [
+            {
+              "text": "Verso 1 da música 17",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *sol*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_16_1",
+          "lines": [
+            {
+              "text": "Verso 2 da música 17",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *voz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_16_2",
+          "lines": [
+            {
+              "text": "Verso 3 da música 17",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *pão*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_16_3",
+          "lines": [
+            {
+              "text": "Verso 4 da música 17",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *lar*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_16_4",
+          "lines": [
+            {
+              "text": "Verso 5 da música 17",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *luz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_16_5",
+          "lines": [
+            {
+              "text": "Verso 6 da música 17",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *paz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        }
+      ]
+    },
+    {
+      "id": "lib_17",
+      "title": "Música de Teste 18",
+      "createdAt": 1764000017000,
+      "defaultAnim": "fade",
+      "defaultBoldFont": "bebas",
+      "defaultScriptFont": "greatvibes",
+      "ghostOn": false,
+      "ghostAuto": true,
+      "ghostWord": "",
+      "bgSpeed": "slow",
+      "layoutMode": "reto",
+      "defaultBg": {
+        "type": "scene",
+        "value": "amanhecer_a3"
+      },
+      "slides": [
+        {
+          "id": "lib_17_0",
+          "lines": [
+            {
+              "text": "Verso 1 da música 18",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *voz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_17_1",
+          "lines": [
+            {
+              "text": "Verso 2 da música 18",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *pão*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_17_2",
+          "lines": [
+            {
+              "text": "Verso 3 da música 18",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *lar*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_17_3",
+          "lines": [
+            {
+              "text": "Verso 4 da música 18",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *luz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_17_4",
+          "lines": [
+            {
+              "text": "Verso 5 da música 18",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *paz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_17_5",
+          "lines": [
+            {
+              "text": "Verso 6 da música 18",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *mar*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_17_6",
+          "lines": [
+            {
+              "text": "Verso 7 da música 18",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *céu*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        }
+      ]
+    },
+    {
+      "id": "lib_18",
+      "title": "Música de Teste 19",
+      "createdAt": 1764000018000,
+      "defaultAnim": "slideup",
+      "defaultBoldFont": "bebas",
+      "defaultScriptFont": "greatvibes",
+      "ghostOn": false,
+      "ghostAuto": true,
+      "ghostWord": "",
+      "bgSpeed": "slow",
+      "layoutMode": "reto",
+      "defaultBg": {
+        "type": "scene",
+        "value": "fogo_a3"
+      },
+      "slides": [
+        {
+          "id": "lib_18_0",
+          "lines": [
+            {
+              "text": "Verso 1 da música 19",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *pão*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_18_1",
+          "lines": [
+            {
+              "text": "Verso 2 da música 19",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *lar*",
+              "style": "bold"
+            }
+          ],
+          "bg": {
+            "type": "color",
+            "value": "#203040"
+          },
+          "anim": null
+        }
+      ]
+    },
+    {
+      "id": "lib_19",
+      "title": "Música de Teste 20",
+      "createdAt": 1764000019000,
+      "defaultAnim": "typewriter",
+      "defaultBoldFont": "bebas",
+      "defaultScriptFont": "greatvibes",
+      "ghostOn": false,
+      "ghostAuto": true,
+      "ghostWord": "",
+      "bgSpeed": "slow",
+      "layoutMode": "reto",
+      "defaultBg": {
+        "type": "colorflow",
+        "value": 4
+      },
+      "slides": [
+        {
+          "id": "lib_19_0",
+          "lines": [
+            {
+              "text": "Verso 1 da música 20",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *lar*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_19_1",
+          "lines": [
+            {
+              "text": "Verso 2 da música 20",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *luz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_19_2",
+          "lines": [
+            {
+              "text": "Verso 3 da música 20",
+              "style": "bold"
+            },
+            {
+              "text": "com a palavra *paz*",
+              "style": "bold"
+            }
+          ],
+          "bg": null,
+          "anim": null
+        },
+        {
+          "id": "lib_19_x",
+          "lines": [],
+          "bg": null,
+          "anim": null,
+          "semLetra": true
+        }
+      ]
+    }
+  ],
+  "vagalumeApiKey": ""
+}

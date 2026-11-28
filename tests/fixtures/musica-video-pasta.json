@@ -1,0 +1,70 @@
+{
+  "formato": "slides-holyrics-musica",
+  "versao": 1,
+  "app": "v52",
+  "exportadoEm": "2026-11-28T12:00:00.000Z",
+  "musica": {
+    "id": "fx_vp",
+    "title": "Ondas da Tarde (fictícia)",
+    "createdAt": 1764000000000,
+    "defaultAnim": "word",
+    "defaultBoldFont": "bebas",
+    "defaultScriptFont": "greatvibes",
+    "ghostOn": false,
+    "ghostAuto": true,
+    "ghostWord": "",
+    "bgSpeed": "slow",
+    "layoutMode": "reto",
+    "defaultBg": {
+      "type": "pasta",
+      "value": "Fundos/ondas-tarde.mp4"
+    },
+    "slides": [
+      {
+        "id": "fx_vp_s1",
+        "lines": [
+          {
+            "text": "Ondas batem na *areia*",
+            "style": "bold"
+          },
+          {
+            "text": "desenhando um novo dia",
+            "style": "bold"
+          }
+        ],
+        "bg": null,
+        "anim": null
+      },
+      {
+        "id": "fx_vp_s2",
+        "lines": [
+          {
+            "text": "O farol acende ao longe",
+            "style": "bold"
+          },
+          {
+            "text": "guiando o *barco*",
+            "style": "bold"
+          }
+        ],
+        "bg": null,
+        "anim": "fade"
+      },
+      {
+        "id": "fx_vp_s3",
+        "lines": [
+          {
+            "text": "E o céu se pinta de *ouro*",
+            "style": "bold"
+          },
+          {
+            "text": "antes da noite chegar",
+            "style": "bold"
+          }
+        ],
+        "bg": null,
+        "anim": "slideup"
+      }
+    ]
+  }
+}
