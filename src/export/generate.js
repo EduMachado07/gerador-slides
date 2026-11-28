@@ -2,7 +2,6 @@
    Código da v51 (index.html, commit ea122ef), separado em módulos na Etapa 1. */
 import { store } from '../core/store.js';
 import { toast } from '../ui/dom.js';
-import { SceneGL } from '../render/sceneGL.js';
 import { fundosEnsurePerm } from '../storage/fundos.js';
 import { findSong, scheduleSave } from '../storage/library.js';
 import { confirmDialog } from '../ui/dialogs.js';
@@ -14,7 +13,7 @@ import { jobVideoSeconds, timingRecord } from './estimate.js';
 import { renderExportCueList } from '../ui/exportCues.js';
 import { renderSlideToWebM, useDirectMp4 } from './record.js';
 import { pickEncoderConfigs } from './avc.js';
-import { renderSlideMp4 } from './engine.js';
+import { benchScenes, engineLabel as engineName, pickEngine, renderSlideMp4 } from './engine.js';
 import { transcodeToMp4 } from './compat.js';
 import { FS_OK, fsFindStale, fsRender, fsRenderStale, fsSaveVideo, saveDir } from './folder.js';
 import { clearExportResults, exportResults, renderExportResults, setExportProgress } from './results.js';
@@ -76,6 +75,8 @@ export async function runGenerate(opts){
   }
 
   // motor de gravação: H.264 direto (WebCodecs) quando o navegador suporta; senão, modo compatível
+  /* Etapa 3: a geração roda no Web Worker; sem OffscreenCanvas (ou sem WebGL2 no worker, com cena), na thread principal */
+  var engine = await pickEngine(jobs.some(function(j){ return j.bg && j.bg.type === 'scene'; }));
   var directCfg = null, encCfgs = null;
   if(useDirectMp4){      /* Etapa 3: Mediabunny; o encoder pela placa de vídeo e, como reserva, pelo processador */
     encCfgs = await pickEncoderConfigs(width, height, fps, Math.round(width * height * fps * 0.09));
@@ -88,13 +89,8 @@ export async function runGenerate(opts){
   if(sceneKeys.length){
     setExportProgress(0, 1, 'Preparando o fundo animado (na primeira vez pode levar alguns segundos)…');
     await new Promise(function(r){ setTimeout(r, 60); });
-    var slowest = 0, broken = !SceneGL.available();
-    if(!broken){
-      sceneKeys.forEach(function(k){
-        var ms = SceneGL.bench(k, width, height, sceneScale);
-        if(ms < 0) broken = true; else slowest = Math.max(slowest, ms);
-      });
-    }
+    var bm = await benchScenes(directCfg ? engine : 'principal', sceneKeys, width, height, sceneScale);
+    var slowest = bm.slowest, broken = bm.broken;
     var budget = 1000 / fps;
     var perSlideSec = slowest * (durationSec * fps) / 1000;
     var warnMsg = null;
@@ -111,7 +107,7 @@ export async function runGenerate(opts){
       if(!okGo || store.exportCancel){ setExportProgress(0,0,''); genBtn.disabled = false; cancelBtn.style.display = 'none'; store.exportCancel = false; return {cancelled:true}; }
     }
   }
-  var engineLabel = directCfg ? 'H.264 direto' : 'modo compatível';
+  var engineLabel = directCfg ? 'H.264 direto · ' + engineName(engine) : 'modo compatível';
   var myTok = ++store.genTok;
   for(var i=0; i<jobs.length; i++){
     if(store.exportCancel || myTok !== store.genTok) break;
@@ -122,7 +118,7 @@ export async function runGenerate(opts){
     var tJob0 = performance.now();
     if(directCfg){
       try{
-        finalBlob = await renderSlideMp4(item, jobOpts(item), encCfgs, function(frac){
+        finalBlob = await renderSlideMp4(engine, item, jobOpts(item), encCfgs, function(frac){
           setExportProgress(i + frac, jobs.length, baseLabel + ' — ' + Math.round(frac * 100) + '%');
         });
       }catch(err){

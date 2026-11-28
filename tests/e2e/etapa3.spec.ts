@@ -32,6 +32,7 @@ async function baixarZip(page: Page): Promise<Record<string, Buffer>> {
 test('T3.01 nenhuma tarefa da thread da interface passa de 200 ms durante a geração', async ({ page }) => {
   await abrirCom(page, 'musica-6-slides.json', MANHA);
   // Slide com cena WebGL2: o desenho mais pesado. Na v51, ele roda na thread da interface.
+  // No CI (placa de vídeo por software), 1 quadro da cena leva mais de 1 s: o teste observa 8 s de geração e cancela.
   await prepararExport(page, { titulo: MANHA, slides: [0], res: '1280x720' });
   await observarTextos(page);
   await page.evaluate(() => {
@@ -39,7 +40,10 @@ test('T3.01 nenhuma tarefa da thread da interface passa de 200 ms durante a gera
     w.__longas = [];
     new PerformanceObserver((l) => { for (const e of l.getEntries()) w.__longas.push(Math.round(e.duration)); }).observe({ type: 'longtask' });
   });
-  await gerarEEsperar(page, '#btnDownloadZip:not([disabled])', 170_000);
+  await gerarEEsperar(page, '#exportProgressText:has-text("%")', 120_000);
+  await page.waitForTimeout(8000);
+  await page.locator('#btnCancelExport').click();
+  await expect(page.locator('#exportProgressText')).toContainText('Geração cancelada', { timeout: 30_000 });
   const longas: number[] = await page.evaluate(() => (window as any).__longas);
   console.log('long tasks (ms):', longas.join(', ') || 'nenhuma');
   expect(Math.max(0, ...longas)).toBeLessThanOrEqual(200);

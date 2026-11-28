@@ -54,6 +54,8 @@ export default defineConfig({
     outDir: 'dist',
     assetsInlineLimit: 0,
   },
+  // Etapa 3: o worker da geração é um módulo ES (export/genWorker.js).
+  worker: { format: 'es' },
   test: {
     include: ['tests/unit/**/*.test.ts'],
     environment: 'node',
