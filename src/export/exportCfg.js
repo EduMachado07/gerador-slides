@@ -3,6 +3,10 @@
    escrevem neste objeto, e a geração, a fila e as marcas "alterado" leem dele. Os valores ficam como texto,
    como nos campos da v51: o mesmo parseInt/parseFloat dá o mesmo resultado. */
 import { SPEED_LEVELS } from '../core/scenes.js';
+import { PROFILE_RES } from '../core/churchTemplate.js';
+
+/* Resoluções do campo #exportRes da v51 (as mesmas do Perfil do telão). */
+export var RES_OPTIONS = PROFILE_RES.slice();
 
 /* v42 — padrões da aba Exportar (EXPORT_DEFAULTS da v51) + a entrada das linhas (campos #exportLineEntry e #exportLinePause). */
 export var EXPORT_DEFAULTS = {res:'1920x1200', fps:'24', hold:'16', speed:'1.3', loop:false, loopSec:'8', bgOnly:false, blankFirst:true, darken:false, sceneSpeed:'auto', sceneQuality:'1', lineEntry:'junto', linePause:'0.8'};

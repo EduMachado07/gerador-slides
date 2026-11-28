@@ -1,6 +1,7 @@
 /* integrations/claude/request.js — Pedido ao Claude (copiar e colar).
    Código da v51 (index.html, commit ea122ef), separado em módulos na Etapa 1. */
 import { store } from '../../core/store.js';
+import { RES_OPTIONS } from '../../export/exportCfg.js';
 import { BOLD_FONTS, SCRIPT_FONTS } from '../../core/fonts.js';
 import { SCENES } from '../../core/scenes.js';
 import { isBlueDefaultBg } from '../../core/style.js';
@@ -101,7 +102,7 @@ export function buildClaudeRequest(song, userNote){
   L.push('fonteScript: ' + SCRIPT_FONTS.map(function(f){ return f.key; }).join(' | '));
   L.push('corTexto: #RRGGBB');
   L.push('layout: reto | solto');
-  L.push('exportacao.resolucao: ' + [].map.call(document.getElementById('exportRes').options, function(op){ return op.value; }).filter(function(v){ return /^\d+x\d+$/.test(v) && v !== '480x300'; }).join(' | '));
+  L.push('exportacao.resolucao: ' + RES_OPTIONS.filter(function(v){ return /^\d+x\d+$/.test(v) && v !== '480x300'; }).join(' | '));
   L.push('exportacao.fps: 24 | 30');
   L.push('exportacao.duracao: 6 a 60 (segundos)');
   L.push('exportacao.velocidadeAnimacao: lenta | suave | normal | rapida');

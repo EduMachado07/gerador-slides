@@ -125,7 +125,7 @@ export function autoSizesForSlide(sl){
   return n;
 }
 /* "Montar tudo sozinho": tamanhos por palavra SÓ no refrão (nos outros slides ficam todos iguais; à mão dá em qualquer um) */
-function autoSizesForSong(song){
+export function autoSizesForSong(song){
   var n = 0;
   (song.slides || []).forEach(function(sl){ if(sl.refrao) n += autoSizesForSlide(sl); });
   return n;
@@ -167,10 +167,10 @@ export function completeRawLyrics(title, lyricsText, source, opts){
    Regra: tem slide com texto e (campo da letra vazio OU os slides parecem ser dessa letra) → usa os slides e aplica por cima só o que ainda não foi decidido à mão
    (refrão por trecho repetido, fundo pelo tema se ainda é o padrão, palavra desfocada, tamanhos do refrão — linhas com tamanho/destaque à mão ficam como estão).
    Os slides não parecem ser da letra do campo (outra música) → pergunta antes de refazer. Saída de emergência: ↻ Refazer do zero. */
-function slidesHaveWork(song){
+export function slidesHaveWork(song){
   return !!(song && (song.slides || []).some(function(sl){ return !sl.semLetra && (sl.lines || []).some(function(l){ return normKey(l.text); }); }));
 }
-function slidesMatchLyrics(song, raw){
+export function slidesMatchLyrics(song, raw){
   var rawN = normKey(raw), tot = 0, hit = 0;
   (song.slides || []).forEach(function(sl){
     if(sl.semLetra) return;
@@ -178,7 +178,7 @@ function slidesMatchLyrics(song, raw){
   });
   return tot > 0 && hit / tot >= 0.5;
 }
-function bgIsUntouched(song){
+export function bgIsUntouched(song){
   var b = song && song.defaultBg;
   if(!b || (song && song.bgAuto === true)) return true;
   return b.type === 'color' && String(b.value).toUpperCase() === '#0B0C10';       /* o fundo com que a música nasce crua */
@@ -190,7 +190,7 @@ function countOccurrences(hay, needle){
   return n;
 }
 /* marca como refrão (estilo energia + tamanhos + fundo B do preset) os slides cujo texto se repete na letra; respeita quem já tem estilo escolhido à mão */
-function adoptAutoOnSlides(song, rawText){
+export function adoptAutoOnSlides(song, rawText){
   var rawN = normKey(rawText || ''), pr = currentPreset(), n = 0;
   var chorusBg = pr && pr.sceneB ? {type:'scene', value: pr.sceneB} : null;
   (song.slides || []).forEach(function(sl){

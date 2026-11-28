@@ -1,6 +1,7 @@
 /* integrations/claude/apply.js — Aplicação da resposta do Claude.
    Código da v51 (index.html, commit ea122ef), separado em módulos na Etapa 1. */
 import { uid } from '../../core/util.js';
+import { RES_OPTIONS } from '../../export/exportCfg.js';
 import { BOLD_FONTS, SCRIPT_FONTS } from '../../core/fonts.js';
 import { SCENES_BY_KEY } from '../../core/scenes.js';
 import { bgLabelText } from '../../ui/theme.js';
@@ -228,7 +229,7 @@ export function applyClaudeResponse(song, o){
   var ex = o.exportacao;
   if(ex && typeof ex === 'object'){
     var cfg = Object.assign({}, song.exportCfg || {}), got = [];
-    var resOpts = [].map.call(document.getElementById('exportRes').options, function(op){ return op.value; });
+    var resOpts = RES_OPTIONS.slice();      /* Etapa 4: a lista do campo #exportRes da v51, sem ler a tela */
     function boolOf(v){ return (v === true || v === false) ? v : null; }
     if(ex.resolucao != null){
       var rv = String(ex.resolucao).toLowerCase().replace('×', 'x').replace(/\s/g, '');
