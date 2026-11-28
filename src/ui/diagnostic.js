@@ -55,7 +55,7 @@ async function runDiagnostic(setStatus){
   setStatus('Conferindo o gravador de vídeo…'); await wait(20);
   add('--- GRAVADOR DE VÍDEO (H.264) ---');
   var encCfg = null;
-  if(typeof VideoEncoder === 'undefined'){ add('WebCodecs: INDISPONÍVEL (o app usaria o modo compatível, mais lento)'); }
+  if(typeof VideoEncoder === 'undefined'){ add('WebCodecs: INDISPONÍVEL — este navegador não grava os vídeos. Use o Chrome ou o Edge atualizado.'); }
   else{
     var cands = avcCodecCandidates(W, H), bitrate = Math.round(W * H * FPS * 0.09);
     for(var hi = 0; hi < 3; hi++){

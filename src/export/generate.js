@@ -11,15 +11,15 @@ import { jobSignature } from '../core/signature.js';
 import { fsKnown } from '../ui/exportMarks.js';
 import { jobVideoSeconds, timingRecord } from './estimate.js';
 import { renderExportCueList } from '../ui/exportCues.js';
-import { renderSlideToWebM, useDirectMp4 } from './record.js';
 import { pickEncoderConfigs } from './avc.js';
+import { SEM_WEBCODECS_MSG } from './engineChoice.js';
 import { benchScenes, engineLabel as engineName, pickEngine, renderSlideMp4 } from './engine.js';
-import { transcodeToMp4 } from './compat.js';
 import { FS_OK, fsDropVideo, fsFindStale, fsMarkWritten, fsOpenVideo, fsRender, fsRenderStale, fsSaveVideo, saveDir } from './folder.js';
 import { clearExportResults, exportResults, renderExportResults, setExportProgress } from './results.js';
 import { queueRun } from './queue.js';
 
 store.genTok = 0;
+store.exportCancel = false;
 export async function runGenerate(opts){
   opts = opts || {};
   var Q = !!opts.queue;      /* v51: dentro da fila não há diálogos nem toasts de "nada pra gerar"; quem controla botões e cancelar é a fila */
@@ -74,13 +74,20 @@ export async function runGenerate(opts){
     return {width:width, height:height, fps:fps, durationSec:durationSec, speedMult:speedMult, lineSeq:l.seq, linePauseMs:Math.round(l.pauseSec * 1000)};
   }
 
-  // motor de gravação: H.264 direto (WebCodecs) quando o navegador suporta; senão, modo compatível
+  // motor de gravação: H.264 direto (WebCodecs + Mediabunny). Etapa 3: o modo compatível saiu (D-012).
   /* Etapa 3: a geração roda no Web Worker; sem OffscreenCanvas (ou sem WebGL2 no worker, com cena), na thread principal */
   var engine = await pickEngine(jobs.some(function(j){ return j.bg && j.bg.type === 'scene'; }));
   var directCfg = null, encCfgs = null;
-  if(useDirectMp4){      /* Etapa 3: Mediabunny; o encoder pela placa de vídeo e, como reserva, pelo processador */
+  if(engine !== 'sem-webcodecs'){      /* o encoder pela placa de vídeo e, como reserva, pelo processador */
     encCfgs = await pickEncoderConfigs(width, height, fps, Math.round(width * height * fps * 0.09));
     directCfg = encCfgs.hardware || encCfgs.software;
+  }
+  if(!directCfg){      /* sem WebCodecs ou sem encoder H.264: nada a gerar */
+    if(!Q) toast(SEM_WEBCODECS_MSG);
+    setExportProgress(0, 0, '');
+    document.getElementById('exportProgressText').textContent = SEM_WEBCODECS_MSG;
+    if(!Q){ genBtn.disabled = false; cancelBtn.style.display = 'none'; store.exportCancel = false; }
+    return {skip: SEM_WEBCODECS_MSG};
   }
 
   // fundos animados: prepara a placa de vídeo e confere se o PC dá conta
@@ -89,17 +96,14 @@ export async function runGenerate(opts){
   if(sceneKeys.length){
     setExportProgress(0, 1, 'Preparando o fundo animado (na primeira vez pode levar alguns segundos)…');
     await new Promise(function(r){ setTimeout(r, 60); });
-    var bm = await benchScenes(directCfg ? engine : 'principal', sceneKeys, width, height, sceneScale);
+    var bm = await benchScenes(engine, sceneKeys, width, height, sceneScale);
     var slowest = bm.slowest, broken = bm.broken;
-    var budget = 1000 / fps;
     var perSlideSec = slowest * (durationSec * fps) / 1000;
     var warnMsg = null;
     if(broken){
       warnMsg = 'Este computador/navegador não conseguiu preparar o fundo animado (WebGL2). Os slides sairiam com um degradê escuro no lugar da cena. Continuar mesmo assim?';
-    } else if(directCfg && perSlideSec > 90){
+    } else if(perSlideSec > 90){
       warnMsg = 'Neste PC, cada slide com fundo animado deve levar cerca de ' + (Math.round(perSlideSec / 6) / 10) + ' min para gerar (o vídeo sai perfeito, só demora). Para acelerar: troque "Qualidade do fundo animado" para Média/Econômica ou use 1280×800. Continuar?';
-    } else if(!directCfg && slowest > budget * 1.1){
-      warnMsg = 'Desenhar o fundo animado está levando cerca de ' + Math.round(slowest) + ' ms por quadro (o ideal é abaixo de ' + Math.round(budget) + ' ms). No modo compatível o vídeo pode sair com travadas. Dica: use o Chrome/Edge (gravação direta), troque "Qualidade do fundo animado" para Média/Econômica ou use 1280×800. Continuar mesmo assim?';
     }
     if(warnMsg && Q){ opts.warn = warnMsg; }      /* v51: na fila ninguém está olhando pra responder — segue (o vigia cuida de travamento) */
     else if(warnMsg){
@@ -107,7 +111,7 @@ export async function runGenerate(opts){
       if(!okGo || store.exportCancel){ setExportProgress(0,0,''); genBtn.disabled = false; cancelBtn.style.display = 'none'; store.exportCancel = false; return {cancelled:true}; }
     }
   }
-  var engineLabel = directCfg ? 'H.264 direto · ' + engineName(engine) : 'modo compatível';
+  var engineLabel = 'H.264 direto · ' + engineName(engine);
   function folderFail(err){
     useFolder = false;
     toast('Não consegui gravar na pasta (' + (err && err.message ? err.message : err) + ') — este e os próximos vídeos ficam na lista, pra baixar.');
@@ -137,44 +141,21 @@ export async function runGenerate(opts){
     var item = jobs[i];
     var baseLabel = (opts.labelPrefix || '') + 'Renderizando ' + (i+1) + ' de ' + jobs.length + ' — ' + item.songTitle + (item.blankIntro ? ' (slide sem letra)' : '') + ' · ' + engineLabel;
     setExportProgress(i, jobs.length, baseLabel);
-    var finalBlob = null, ext = 'mp4', done = null;
+    var finalBlob = null, ext = 'mp4', done = null;      /* ext: sempre mp4 (a v51 gravava .webm no modo compatível) */
     var tJob0 = performance.now();
     var folderName = folderNameFromTitle(bgOnly ? ('Fundos - ' + (item.songTitle || '')) : item.songTitle);
-    if(directCfg){
-      try{
-        done = await renderDirect(item, folderName, exportFileName(item, 'mp4', numOffset), function(frac){
-          setExportProgress(i + frac, jobs.length, baseLabel + ' — ' + Math.round(frac * 100) + '%');
-        });
-        finalBlob = done.blob || null;
-      }catch(err){
-        if(err && err.cancelled) break;
-        console.warn('Falha na gravação direta, usando o modo compatível:', err);
-        toast('Slide ' + (i+1) + ': a gravação direta falhou (' + (err && err.message ? err.message : err) + ') — usando o modo compatível.');
-        done = null; finalBlob = null;
-      }
+    try{
+      done = await renderDirect(item, folderName, exportFileName(item, 'mp4', numOffset), function(frac){
+        setExportProgress(i + frac, jobs.length, baseLabel + ' — ' + Math.round(frac * 100) + '%');
+      });
+      finalBlob = done.blob || null;
+    }catch(err){
+      if(err && err.cancelled) break;
+      console.warn('Falha na gravação do slide:', err);
+      toast('Erro no slide ' + (i+1) + ': ' + (err && err.message ? err.message : err));      /* v51: o slide com erro é pulado */
+      continue;
     }
-    if(done && directCfg){
-      timingRecord(rp.res, rp.fps, item.sceneScale || rp.scale, !!(item.bg && item.bg.type === 'scene'), (performance.now() - tJob0) / Math.max(1, jobVideoSeconds(item, rp, leBase) * rp.fps));
-    }
-    if(!done){
-      var webmBlob;
-      try{
-        webmBlob = await renderSlideToWebM(item, jobOpts(item));
-      }catch(err){
-        if(err && err.cancelled) break;
-        toast('Erro no slide ' + (i+1) + ': ' + err.message);
-        continue;
-      }
-      finalBlob = webmBlob; ext = 'webm';
-      setExportProgress(i, jobs.length, 'Convertendo para MP4 ' + (i+1) + ' de ' + jobs.length + '…');
-      try{
-        finalBlob = await transcodeToMp4(webmBlob, fps, !!(item.bg && item.bg.type === 'scene'));
-        ext = 'mp4';
-      }catch(err){
-        console.warn('Falha ao converter para mp4, mantendo webm:', err);
-        toast('Não foi possível converter o slide ' + (i+1) + ' para MP4 — salvo em WebM.');
-      }
-    }
+    timingRecord(rp.res, rp.fps, item.sceneScale || rp.scale, !!(item.bg && item.bg.type === 'scene'), (performance.now() - tJob0) / Math.max(1, jobVideoSeconds(item, rp, leBase) * rp.fps));
     if(myTok !== store.genTok) break;
     if(store.exportCancel && !(done && done.saved)) break;      /* um vídeo já gravado na pasta fica na lista */
     var name = exportFileName(item, ext, numOffset);

@@ -14,7 +14,6 @@ import { makeDitherCanvas } from '../render/colorflow.js';
 import { drawTexture, fontStringFor } from '../render/background.js';
 import { drawFrame } from '../render/drawFrame.js';
 import { ensureFontsForItems } from '../render/fontLoader.js';
-import { seekVideo } from '../export/record.js';
 
 /* =========================================================================
    v48 — PRÉVIA DO SLIDE no editor. Usa o MESMO desenho da exportação (drawFrame + o mesmo layout),
@@ -23,6 +22,16 @@ import { seekVideo } from '../export/record.js';
    Qualquer mudança no editor redesenha as prévias abertas — assim dá pra testar, desfazer e testar de novo.
    ========================================================================= */
 export var prevOpen = new Set(), prevAnimId = {}, prevMedia = {}, prevTimer = null;
+/* Busca de quadro no <video> da prévia (antes em export/record.js, junto do modo compatível da v51). */
+function seekVideo(v, t){
+  return new Promise(function(res){
+    var done = false;
+    function fin(){ if(done) return; done = true; v.removeEventListener('seeked', fin); res(); }
+    v.addEventListener('seeked', fin);
+    try{ v.currentTime = t; }catch(e){ fin(); return; }
+    setTimeout(fin, 700);
+  });
+}
 export function prevReset(){ prevStopAll(); prevOpen = new Set(); prevMedia = {}; }
 function prevStopAll(){ Object.keys(prevAnimId).forEach(function(k){ cancelAnimationFrame(prevAnimId[k]); }); prevAnimId = {}; }
 function prevSize(){

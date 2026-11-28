@@ -11,7 +11,6 @@ import { buildProgramFromSong } from '../core/program.js';
 import { folderNameFromTitle } from '../core/filenames.js';
 import { fsKnown } from '../ui/exportMarks.js';
 import { renderExportCueList } from '../ui/exportCues.js';
-import { useDirectMp4 } from './record.js';
 import { ensureJSZipLoaded } from './compat.js';
 import { FS_OK, fsRender, saveDir } from './folder.js';
 import { clearExportResults, exportResults, setExportProgress } from './results.js';
@@ -28,8 +27,7 @@ export var queueRun = { active:false };
 var queueChecked = {};
 var queueStatus = {};
 store.queueStop = false;
-var QUEUE_STALL_DIRECT = 3 * 60 * 1000;     /* sem nenhum progresso por tanto tempo = travou (gravação direta manda progresso a cada ~40 ms) */
-var QUEUE_STALL_COMPAT = 10 * 60 * 1000;    /* modo compatível: gravação em tempo real + conversão, sem progresso fino */
+var QUEUE_STALL_DIRECT = 3 * 60 * 1000;     /* sem nenhum progresso por tanto tempo = travou (a gravação manda progresso a cada ~25 ms). Etapa 3: o modo compatível saiu */
 function queueSongSlides(s){ return (s.slides || []).filter(function(sl){ return !sl.semLetra && (sl.lines || []).some(function(l){ return normKey(l.text); }); }).length; }
 function queueSelected(){ return (store.state.songs || []).filter(function(s){ return queueChecked[s.id] && queueSongSlides(s) > 0; }); }
 function songUsesPasta(song){ return !!((song.defaultBg && song.defaultBg.type === 'pasta') || (song.slides || []).some(function(sl){ return sl.bg && sl.bg.type === 'pasta'; })); }
@@ -71,7 +69,7 @@ function runGenerateGuarded(opts){
     store.exportBeat = Date.now();
     runGenerate(opts).then(fin, function(err){ fin({error: (err && err.message) ? err.message : String(err)}); });
     timer = setInterval(function(){
-      var lim = useDirectMp4 ? QUEUE_STALL_DIRECT : QUEUE_STALL_COMPAT;
+      var lim = QUEUE_STALL_DIRECT;
       if(Date.now() - store.exportBeat > lim){ store.exportCancel = true; store.genTok++; fin({stalled:true, stalledMin: Math.max(1, Math.round(lim / 60000))}); }
     }, 1000);
   });
