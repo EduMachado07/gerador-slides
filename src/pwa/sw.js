@@ -1,12 +1,13 @@
 /* Service worker do Gerador de Slides Animados.
    - Abre sempre a versão mais nova quando há internet (rede primeiro, com limite de tempo).
    - Sem internet (ou rede lenta demais), abre a última cópia guardada.
-   - A VERSÃO abaixo muda a cada publicação: é isso que faz o app avisar "Nova versão disponível". */
-const VERSAO = 'v52';
+   - A VERSÃO abaixo muda a cada publicação: é isso que faz o app avisar "Nova versão disponível".
+   Etapa 1: o build (vite.config.ts, plugin serviceWorker) gera o dist/sw.js a partir deste arquivo.
+   O build troca a VERSÃO por um hash do conteúdo e a lista ESSENCIAIS por todos os arquivos do site. */
+const VERSAO = '__VERSAO__';
 const CACHE = 'slides-' + VERSAO;
 const LIMITE_REDE_MS = 4000;
-const ESSENCIAIS = ['./', './index.html', './manifest.webmanifest',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-64.png'];
+const ESSENCIAIS = ['./', /* __ARQUIVOS__ */];
 
 self.addEventListener('install', function(e){
   e.waitUntil((async function(){

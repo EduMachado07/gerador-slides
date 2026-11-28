@@ -15,7 +15,7 @@ function walk(dir: string): string[] {
 
 describe('estrutura do código', () => {
   it('cada arquivo de src/, tests/ e o index.html tem 600 linhas ou menos', () => {
-    const files = [...walk(path.join(ROOT, 'src')), ...walk(path.join(ROOT, 'tests')), path.join(ROOT, 'index.html'), path.join(ROOT, 'public', 'sw.js')];
+    const files = [...walk(path.join(ROOT, 'src')), ...walk(path.join(ROOT, 'tests')), path.join(ROOT, 'index.html')];
     const big = files
       .map((f) => [path.relative(ROOT, f), fs.readFileSync(f, 'utf8').split('\n').length] as const)
       .filter(([, n]) => n > 600);
