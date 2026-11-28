@@ -1,0 +1,217 @@
+  <!-- ---------- HELP / MANUAL VIEW ---------- -->
+  <section class="view" id="view-help">
+    <h1 class="viewTitle">Manual</h1>
+    <p class="viewHint">Guia rápido de tudo que o Gerador de Slides Animados faz. Toque em cada tópico para abrir.</p>
+
+    <details class="helpSection" open>
+      <summary>Visão geral</summary>
+      <div class="helpBody">
+        <p>Este app cria vídeos curtos (.mp4) com a letra de uma música animada, um vídeo por slide/verso. Você gera os vídeos aqui e importa como mídia no Holyrics — a apresentação ao vivo (avançar slides durante o culto) é feita lá, não aqui.</p>
+        <p>O fluxo é: <b>Músicas</b> (criar e editar) → <b>Exportar</b> (gerar e baixar os .mp4) → importar no Holyrics.</p>
+      </div>
+    </details>
+
+    <details class="helpSection">
+      <summary>Dicas do Holyrics</summary>
+      <div class="helpBody">
+        <p><b>Tirar a barra que aparece no topo da tela</b> (com o nome do arquivo): no Holyrics, abra o <b>tema</b> usado na projeção, edite o texto dessa barra e coloque o <b>tamanho da fonte em 0</b>. A barra deixa de aparecer, sem precisar apertar F9. (Dica descoberta na prática pelo Dulirio; o caminho exato dos menus pode variar de uma versão do Holyrics pra outra.)</p>
+        <p><b>Slide sem letra antes de cada música</b>: a exportação sempre gera um arquivo <code>00_SEM_LETRA.mp4</code> com só o fundo da primeira tela — é o que fica na tela enquanto ninguém está cantando. Se não quiser, desmarque <b>"Incluir slide sem letra no início"</b> na aba Exportar.</p>
+        <p><b>Legibilidade da letra</b>: o Holyrics já trata a letra no tema de um jeito que aparece bem sobre o fundo, então o app <b>não escurece o fundo por padrão</b> e exporta em HD (1920×1200). Se um fundo muito claro atrapalhar, marque <b>"Escurecer o fundo"</b> na aba Exportar.</p>
+        <p><b>Notebook antigo</b>: 1920×1200 em H.264 exige um nível de decodificação alto (5.0). Se o notebook da igreja engasgar, gere em <b>1728×1080</b> (mesma proporção 16:10, compatível com decodificadores antigos) ou 1280×800. Vale testar um arquivo no notebook antes de gerar a música toda.</p>
+        <div class="tip">Cada slide é um arquivo que o Holyrics repete em loop, e a animação de entrada das palavras volta a cada repetição. Por isso o fundo é gravado em ciclo fechado (sem emenda), mas a entrada da letra recomeça junto com o arquivo.</div>
+      </div>
+    </details>
+
+    <details class="helpSection">
+      <summary>Como criar uma música</summary>
+      <div class="helpBody">
+        <ol>
+          <li>Na aba <b>Músicas</b>, toque em <b>+ Nova música</b>.</li>
+          <li>Dê um título, ou deixe em branco (a busca de letra preenche sozinha).</li>
+          <li>Traga a letra de três jeitos: busque em <b>"Buscar letra"</b> (puxa de sites de letras), toque em <b>🌐 Google</b> pra abrir a busca numa aba e copiar de lá, ou cole manualmente em <b>"Colar letra completa"</b> — o botão <b>📋 Colar da área de transferência</b> cola automaticamente o que você copiou por último.</li>
+          <li>Use <b>Buscar letra</b>: as letras achadas aparecem numa <b>lista</b> na hora, cada uma marcada com <b>✓ letra pronta</b>. Toque na certa — a busca para e a letra vem <b>crua</b> no campo da letra, sem nada aplicado. Aí você escolhe: <b>⚡ Montar tudo sozinho</b> (o app divide em slides, acha o refrão, escolhe fundo, estilo e tamanhos — o ↶ Desfazer volta; se você já dividiu e editou os slides, ele <b>usa os seus slides</b> e só aplica por cima o fundo, o refrão e os tamanhos; <b>↻ Refazer do zero</b> refaz tudo pela letra), <b>Dividir em slides</b> (só separa os versos; 1, 2 ou 3 por slide; o resto é com você) ou <b>🤝 Copiar pedido pro Claude</b>. Se nenhuma letra servir, toque em <b>🔎 Continuar pesquisando</b>. Música nova também nasce crua: fundo liso escuro e sem palavra desfocada.</li>
+          <li>Toque em <b>Salvar música</b>.</li>
+        </ol>
+        <div class="tip">A letra buscada pode trazer marcações como "[Refrão]" ou notas extras de quem transcreveu — dá uma olhada antes de dividir em slides, senão isso também vira um slide.</div>
+        <div class="tip">Se a letra não for encontrada pra um resultado específico, o software tenta de novo com um título "limpo" (sem "(Ao Vivo)", "(Live)" etc.). Se ainda assim falhar, aparece um link pra buscar no Google — cole manualmente o que encontrar.</div>
+        <div class="tip">Pra melhorar a cobertura de música nacional/gospel, dá pra ativar a busca também na Vagalume: toque em "🔑 Usar também a Vagalume", cole uma chave de API grátis (cadastro em vagalume.com.br) — ela é usada como reforço só quando a busca principal não encontra nada.</div>
+      </div>
+    </details>
+
+    <details class="helpSection">
+      <summary>Estilo Meia Noite (desenho da letra)</summary>
+      <div class="helpBody">
+        <p>O padrão das músicas novas é o estilo aprovado na música <b>Meia Noite</b>: letra <b>reta e centralizada</b>, uma linha embaixo da outra, fonte <b>Bebas Neue</b> com <b>Great Vibes</b> (cursiva), cor <b>creme</b> e entrada <b>palavra por palavra</b>.</p>
+        <ul>
+          <li>O <b>tamanho-base</b> é automático pela quantidade de linhas do slide (1 linha maior, 4 linhas menor). Sem mais nada, todas as palavras saem do mesmo tamanho. O <b>contraste</b> (palavra-chave grande, "a", "e", "de" pequenas, até "enorme") vem do <b>pedido ao Claude</b>: o Claude escolhe pelo sentido, e o botão <b>⇕</b> na linha limpa isso se você não gostar.</li>
+          <li><b>Refrão = estilo Energia</b>: nos slides de estrofe repetida a letra fica levemente inclinada (zigue-zague de ±2,2°) e as palavras entram mais rápido, como nos slides 5 e 6 da Meia Noite. Aparece como "⚡ energia" no slide; no ⚙ você troca para Calmo (ou põe Energia em qualquer outro slide).</li>
+          <li>⚙ do slide: <b>Tamanho do texto</b> (130–150% em slide curto, 70–85% em slide longo) e <b>Posição do texto</b> (suba o texto quando o fundo tem chama ou luz embaixo).</li>
+          <li>Cursiva só onde há <code>*palavra*</code> (ou onde o Claude indicar em "destacar").</li>
+                    <li><b>↺ Estilo Meia Noite</b> (no card "Fonte e efeito") converte qualquer música para esse estilo. <b>Desenho da letra → Solto</b> volta ao jeito antigo (giros e tamanhos sorteados).</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="helpSection">
+      <summary>Destacar uma palavra em script (o *)</summary>
+      <div class="helpBody">
+        <p>Envolva com <code>*</code> a palavra ou trecho que deve aparecer na fonte script (cursiva), em qualquer posição do verso:</p>
+        <ul>
+          <li><code>Com a chama *acesa*</code> → "Com a chama" negrito + "acesa" script</li>
+          <li><code>*Ele* me chama para andar</code> → "Ele" script + resto negrito</li>
+          <li><code>A minha *Fé* firmada está</code> → destaque no meio da frase</li>
+        </ul>
+        <p>Sem nenhum <code>*</code> no verso, ele fica inteiro em negrito — o software nunca tenta adivinhar sozinho onde destacar.</p>
+        <p>Depois de dividir, você ainda pode ajustar cada linha manualmente: editar o texto, trocar negrito↔script no botão da linha, adicionar linha (<b>+ linha</b>) ou apagar uma. Pra dividir uma linha no meio, coloque o cursor no ponto certo e aperte <b>Enter</b> — o texto depois do cursor vira uma linha nova logo abaixo. Se um slide ficou com mais de uma linha e você preferir juntar tudo de volta, use o botão <b>🔗</b> no cabeçalho do slide.</p>
+      </div>
+    </details>
+
+    <details class="helpSection">
+      <summary>Fundo de cada slide</summary>
+      <div class="helpBody">
+        <p>O fundo padrão da música é escolhido no card <b>"Fundo"</b> do editor, com 6 opções:</p>
+        <ul>
+          <li><b>Cor</b> — uma cor sólida.</li>
+          <li><b>Imagem</b> ou <b>Vídeo</b> — envie um arquivo do seu computador.</li>
+          <li><b>Textura</b> — três estilos prontos (Papel, Grão, Gradiente), gerados na hora, sem precisar subir nada.</li>
+          <li><b>Fluxo de cor</b> — fundo animado sutil que muda de paleta a cada N slides (você define o N), com transição suave entre uma paleta e outra.</li>
+          <li><b>Cena animada</b> — 17 fundos em movimento: 9 de natureza (céu estrelado, amanhecer, fogo, mar, lago, profundezas) e 8 de textura (fumaça/névoa/redemoinho em azul, fumaça vermelha, fumaça cinza, papel claro com tinta vermelha, papel com respingos laranja, vermelho com riscos e poeira). Já vêm dentro do app: é só tocar na miniatura. Nos <b>papéis claros</b> a letra creme troca sozinha para escura; se você escolher outra cor da letra, o app respeita.</li>
+          <li><b>Fundo padrão azul</b> — música sem tema reconhecido ganha um dos azuis novos (sorteado entre fumaça, névoa e redemoinho). Troque quando quiser.</li>
+          <li><b>Palavra desfocada</b> — o app põe uma palavra grande do título (ex.: JESUS) bem desfocada e apagada atrás da letra, como nos vídeos de referência. No editor, em <b>🔤 Palavra grande desfocada</b>, você liga/desliga, troca a palavra ou toca em ↺ para sugerir de novo. Músicas antigas ficam como estavam (desligada). Nos arquivos "só fundo" ela não aparece.</li>
+          <li><b>Fundo sugerido pelo tema</b> — ao montar uma música nova, o app lê o título e a letra: se aparecer palavra clara de fogo, água, noite/estrelas ou amanhecer/montanha, ele sugere a cena do tema e diz qual palavra achou. Se não reconhecer nenhum tema, usa o <b>fundo padrão azul</b> (nada de cena de outro tema sorteada). Em qualquer caso você pode trocar (Músicas → Editar → Fundo) ou tocar em <b>🎨 Sugerir pelo tema</b>. Quando você escolhe o fundo à mão, o app para de sugerir.</li>
+        </ul>
+        <p>Qualquer slide pode ter um fundo próprio, diferente do padrão da música: abra o slide e toque na engrenagem <b>⚙</b> pra revelar o seletor de fundo daquele slide específico.</p>
+      </div>
+    </details>
+
+    <details class="helpSection">
+      <summary>Buscar imagem de fundo automaticamente</summary>
+      <div class="helpBody">
+        <p>Marque o checkbox ao lado do número (Q1, Q2...) dos slides que quer agrupar sob a mesma imagem, e toque em <b>"🔍 Buscar imagem"</b>. O software sugere um termo de busca (em inglês, com viés cristão) a partir do texto desses slides — você pode editar antes de buscar. Os resultados são imagens de licença aberta (Creative Commons via Openverse); toque em uma pra aplicar a todos os slides selecionados de uma vez.</p>
+      </div>
+    </details>
+
+    <details class="helpSection">
+      <summary>Fonte e efeito de animação</summary>
+      <div class="helpBody">
+        <p>Toda música nova já recebe uma combinação sorteada de fonte negrito + fonte script + efeito de animação (fade, deslizar, máquina de escrever, palavra por palavra). Cada palavra de um verso sai com tamanho, leve inclinação e posição vertical variados — igual aos vídeos de referência, nada de texto plano em linha reta. Você não precisa escolher nada — mas pode, se quiser:</p>
+        <ul>
+          <li><b>🎲 Sortear de novo</b> — troca a combinação por outra aleatória.</li>
+          <li><b>⚙ Personalizar</b> — abre os três seletores (fonte negrito, fonte script, animação) pra você escolher manualmente.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="helpSection">
+      <summary>Exportando os vídeos</summary>
+      <div class="helpBody">
+        <ol>
+          <li>Na aba <b>Exportar</b>, escolha a música e toque em <b>Carregar</b>.</li>
+          <li>Ajuste resolução (padrão 1920×1200), quadros por segundo, a <b>duração de cada slide</b> (padrão 16 s) e a <b>velocidade da animação</b> (Lenta/Normal/Rápida — controla o ritmo de cada palavra/frase aparecendo, não o tempo parado no final).</li>
+          <li>Toque em <b>▶ Gerar vídeos</b>. No Chrome/Edge o vídeo sai direto em .mp4 (H.264), quadro a quadro. No modo compatível (outros navegadores) a primeira vez demora mais, porque carrega um conversor de vídeo.</li>
+          <li>Com a <b>pasta dos vídeos prontos</b> escolhida (Chrome/Edge no computador), cada vídeo é gravado direto nela, numa <b>subpasta com o nome da música</b>, assim que fica pronto. Sem pasta (ou no celular), os vídeos ficam na lista: baixe um a um ou tudo em <b>⭳ Baixar tudo (.zip)</b>.</li>
+        </ol>
+        <div class="tip">Se aparecer "não foi possível converter para MP4", o vídeo é salvo em .webm — teste se o Holyrics aceita esse arquivo antes de se preocupar; muitas vezes funciona normalmente.</div>
+      </div>
+    </details>
+
+    <details class="helpSection">
+      <summary>Importando no Holyrics</summary>
+      <div class="helpBody">
+        <p><b>Várias músicas de uma vez:</b> na aba <b>Exportar</b>, no cartão <b>📋 Gerar várias músicas de uma vez</b>, marque as músicas e toque em <b>▶ Gerar as marcadas</b>. O app gera uma depois da outra, cada uma na sua subpasta de <b>Slides prontos</b>, com os ajustes de cada música (velocidade, duração, fundo). Precisa da pasta Slides prontos escolhida (assim os vídeos vão direto pro disco). Se uma música der erro ou ficar parada sem nenhum progresso por alguns minutos, o app <b>pula para a próxima</b> e mostra o que aconteceu embaixo do nome dela; depois é só gerar aquela de novo, sozinha. <b>✖ Cancelar</b> para a fila toda (os vídeos já prontos ficam). O computador não dorme durante a fila.</p>
+        <p><b>Nome dos arquivos:</b> número + a <b>frase inteira</b> do slide (sem o nome da música), por exemplo <code>03_Teu_amor_me_alcancou_aqui.mp4</code>. O título da música vira o nome da <b>subpasta</b>. Letras que você cola precisam de título; as achadas na busca preenchem o título sozinhas (se você já digitou um, vale o seu).</p>
+        <p>No Holyrics, na tela de edição da música, vá em <b>Tema</b> → selecione os arquivos de vídeo → marque <b>"Todos os Slides"</b> e selecione todos os arquivos de uma vez (Ctrl+A). O Holyrics aplica um vídeo por slide, seguindo a ordem numérica dos nomes dos arquivos — por isso os nomes já saem numerados (01, 02, 03...) na exportação.</p>
+      </div>
+    </details>
+
+    <details class="helpSection">
+      <summary>Slide sem letra no meio da música</summary>
+      <div class="helpBody">
+        <p>No cabeçalho de cada slide, o botão <b>＋ sem letra</b> insere um slide só com o fundo logo depois dele. Esse slide <b>fica no fundo antigo</b> (o do slide anterior, com a mesma velocidade): a troca de fundo só vem junto com a próxima letra. Assim, se você voltar na música, o fundo não troca duas vezes. Na exportação ele sai como <code>NN_INSTRUMENTAL_SEM_LETRA.mp4</code> (NN = a posição dele na música), na ordem certa. Se quiser, o ⚙ do slide permite dar um fundo próprio a ele.</p>
+      </div>
+    </details>
+
+    <details class="helpSection">
+      <summary>Pedir ajuda ao Claude (sem custo)</summary>
+      <div class="helpBody">
+        <p>Prepare a música aqui. O que o app não conseguir decidir sozinho (estilo pelo sentido da letra, velocidade conforme a melodia, palavras de destaque, onde entram slides sem letra), você leva ao Claude pelo chat — sem custo extra, sem chave de API.</p>
+        <ul>
+          <li>Depois da busca, toque em <b>🤝 Copiar e abrir o Claude</b> (ou, no editor, abra <b>🤝 Pedir ajuda ao Claude</b>): o app copia o pedido e abre o Claude (no projeto dos pedidos; o endereço dá pra trocar em <b>⚙</b>). <b>📋 Só copiar o pedido</b> e <b>⬇ Baixar pedido</b> também existem. <b>Não precisa escrever nada</b>: o pedido já é completo. Se a letra ainda não tiver sido dividida, o app só separa os versos (sem efeitos) — quem decide o resto é o Claude. Ao voltar pro app com a resposta dele copiada, o app confere sozinho e mostra <b>Aplicar agora</b> (nunca aplica sem você tocar).</li>
+          <li>Na aba <b>Músicas</b>, a caixa <b>🔎</b> filtra a lista pelo título ou por um trecho da letra.</li>
+          <li>Cole no chat. O Claude lê a letra e faz <b>2–3 perguntas com opções</b> (ritmo da música, onde entra instrumental, se o refrão muda de fundo); você responde e ele devolve um bloco JSON. O pedido explica o formato sozinho, então vale em qualquer conversa nova.</li>
+          <li>Copie a resposta do Claude e toque em <b>📋 Colar e aplicar</b> (ou cole em <b>Resposta do Claude</b> e toque em <b>✔ Aplicar resposta</b>; <b>📂 Escolher arquivo</b> também serve). O app aplica só o que for válido, mostra um relatório do que foi aplicado e do que foi ignorado, e <b>não salva sozinho</b>. <b>↶ Desfazer</b> volta ao que estava antes.</li>
+          <li><b>O Claude só dita parâmetros — quem gera os vídeos é o app.</b> A resposta traz tudo: fundo, velocidade, efeito de entrada, fontes, cor, palavra desfocada, tamanho de cada palavra, destaques, slides sem letra e também a <b>exportação</b> (resolução, quadros por segundo, duração de cada vídeo, velocidade da animação, qualidade do fundo, loop, slide sem letra no início). Depois de aplicar e <b>salvar a música</b>, a aba <b>Exportar</b> já abre com tudo preenchido (aparece o aviso "⚙ Parâmetros ditados pelo Claude"): é só tocar em <b>▶ Gerar vídeos</b>. Dá pra mudar qualquer campo à mão, e <b>↺ Voltar ao padrão do app</b> desfaz o que o Claude ditou.</li>
+          <li>O Claude não ouve a melodia e não escreve a letra: o andamento você diz em palavras (ou marca no app) e a resposta traz só estilo, referindo slides e linhas por número.</li>
+          <li>Se você mudar os slides depois de gerar o pedido, a resposta antiga é recusada (o pedido tem um código de conferência): gere um pedido novo.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="helpSection">
+      <summary>Cenas animadas: velocidade, qualidade e PC fraco</summary>
+      <div class="helpBody">
+        <p>As cenas são desenhadas pela placa de vídeo do computador (WebGL2), quadro a quadro, durante a gravação — por isso <b>a geração roda no seu PC de casa</b>, não no notebook da igreja. O vídeo final é um .mp4 comum. Se o PC for lento, o vídeo continua perfeito: só demora mais.</p>
+        <p><b>Proteção contra travar (v42):</b> o app mede quanto custa desenhar cada cena e, se o quadro for pesado para o seu computador, desenha o <b>mesmo quadro, com a mesma qualidade</b>, em faixas pequenas e deixa o Chrome respirar entre os quadros. Nada é reduzido. Se mesmo assim travar num PC, abra a aba Exportar nele, toque em <b>🩺 Diagnóstico deste PC</b>, copie o relatório e cole no chat com o Claude: ele mostra a placa de vídeo, o gravador de vídeo e o tempo de cada cena, e dá pra acertar sem baixar a qualidade.</p>
+        <ul>
+          <li><b>Velocidade do fundo</b> — escolha por música (e, no ⚙ de um slide, só naquele slide): <i>Devagar</i> (1 volta por slide de 16 s; fica perto da velocidade que você aprovou nos testes), <i>Médio</i> (2 voltas) ou <i>Rápido</i> (3 voltas). Em todas o fundo fecha o ciclo, então quando o Holyrics repete o arquivo não há salto. Na aba Exportar dá pra forçar uma velocidade em tudo.</li>
+          <li><b>Qualidade do fundo animado</b> — se o PC for fraco, escolha Média ou Econômica; o fundo é desenhado menor e ampliado (a letra continua nítida).</li>
+          <li>Para parar no meio da geração, toque em <b>✖ Cancelar geração</b> (embaixo da barra de progresso): os vídeos já prontos continuam na lista e o app para ao fim do quadro atual.</li>
+          <li>Antes de gerar, o app mede a velocidade do seu PC e avisa se vai demorar muito (ou, no modo compatível, se o vídeo pode travar). Para acelerar: reduza a qualidade do fundo, use 1280×800 ou troque para um fundo em <b>Vídeo</b>/<b>Imagem</b>.</li>
+          <li>Se o navegador não liberar WebGL2, a cena sai como um degradê escuro — use outro tipo de fundo.</li>
+          <li>HD demora mais para converter para MP4 do que 1280×800; a primeira exportação ainda baixa o conversor.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="helpSection">
+      <summary>Slides de 2 versos: juntar e separar</summary>
+      <div class="helpBody">
+        <p>Ao dividir a letra, cada slide recebe <b>2 versos</b> (escolha 1 ou 3 ao lado do botão <b>Dividir em slides</b>). Estrofes diferentes nunca se misturam: se uma estrofe tem 3 versos, sobra 1 sozinho. Estrofes repetidas (refrão) entram só uma vez — no Holyrics você volta ao slide anterior; desmarque a opção se quiser todas as repetições.</p>
+        <p>Para ajustar à mão: o botão <b>⤓</b> no cabeçalho do slide junta ele com o próximo; o botão <b>✂</b> numa linha começa um novo slide a partir dela (o slide novo herda fundo, estilo Energia/Calmo, tamanho e posição do original). Se errar, o botão <b>↶ Desfazer</b> (flutuante: fica fixo no canto de baixo da tela enquanto você edita a música, sem precisar rolar; no PC também Ctrl+Z fora dos campos de texto) volta um passo de cada vez, até você salvar ou cancelar; o <b>↷ Refazer</b> ao lado traz de volta o que você desfez (no PC, Ctrl+Y). O botão <b>👁</b> no cabeçalho do slide abre a <b>prévia</b> daquele slide (o mesmo desenho do vídeo, menor; ▶ toca a entrada) e <b>👁 Prévias</b> abre todas; qualquer mudança redesenha as prévias abertas — dá pra testar, desfazer e testar de novo. O botão <b>A</b> ao lado de um verso (em slide de 2+ versos) deixa o verso inteiro maior que o outro (A+, A++, A+++). No <b>⚙</b> do slide: <b>palavra gigante com o resto por cima</b> (1 verso só: a palavra gigante translúcida e as outras entram por cima, uma de cada vez, na ordem que você escolher) e <b>🔠 Palpite de tamanhos</b> (palavras-chave maiores e conectivos menores). Tamanhos por palavra só vêm sozinhos no refrão. Linhas de marcação como "[Refrão]" ou "Verso 1" sozinhas são descartadas automaticamente.</p>
+        <p><b>Fontes e efeitos:</b> em <b>⚙ Personalizar</b> há 20 fontes de título e 12 cursivas (todas embutidas, funcionam sem internet), o <b>efeito da letra</b> (contorno escuro, neon, dourado, relevo 3D ou vazado) e <b>como aparece</b>: uma palavra de cada vez, uma linha de cada vez ou tudo de uma vez. As animações novas (Zoom, Foco, Impacto, Deslizar da esquerda e Letra por letra) entram aos poucos por padrão; "tudo de uma vez" é só uma opção. Também em ⚙ Personalizar: <b>Tamanho da letra</b> da música toda (Normal, Grande, Bem grande…), que soma com o tamanho de cada slide (linhas que já ocupam a largura da tela não crescem mais; o efeito aparece nos versos curtos). Cada slide pode ter animação, efeito e modo de aparecer próprios no <b>⚙</b> do slide (vazio = igual à música). Fade e Deslizar de baixo continuam como sempre foram, a não ser que você escolha outro modo. Na palavra gigante, o padrão agora é o resto <b>no meio</b>, com a gigante <b>suave (35%)</b>; dá para trocar para só o contorno.</p>
+      </div>
+    </details>
+
+    <details class="helpSection">
+      <summary>Sugestões: gospel mais tocadas de 2026</summary>
+      <div class="helpBody">
+        <p>Na aba Músicas, o bloco <b>⭐ Gospel mais tocadas</b> traz uma lista pronta. <b>⚡ Montar</b> busca a letra, divide em slides e aplica um estilo sugerido (cena de fundo, fontes, animação e cor). O refrão (verso repetido) usa a segunda cena sugerida, para mudar o clima sem salto brusco. O app não traz letras prontas: elas vêm da busca na hora; se a busca não achar, o editor abre com o estilo já aplicado e você cola a letra.</p>
+        <div class="tip">Os fundos e estilos são sugestões pelo tema geral da música — troque à vontade no editor.</div>
+      </div>
+    </details>
+
+    <details class="helpSection">
+      <summary>Backup da biblioteca</summary>
+      <div class="helpBody">
+        <p>Os botões <b>"Exportar biblioteca"</b> e <b>"Importar"</b>, no topo do app, salvam/carregam todas as suas músicas num arquivo .json — útil pra backup ou pra levar sua biblioteca pra outro computador. Importar uma <b>biblioteca inteira</b> substitui tudo que está salvo no momento; importar o arquivo de <b>uma música</b> (veja a seção abaixo) só soma a música à sua lista.</p>
+      </div>
+    </details>
+
+    <details class="helpSection">
+      <summary>Fundos em vídeo da sua pasta (o pacote que você comprou)</summary>
+      <div class="helpBody">
+        <p><b>Como ligar:</b> na aba <b>Músicas</b>, no cartão <b>🎬 Fundos em vídeo (pasta)</b>, toque em <b>Escolher pasta dos fundos</b> e escolha a subpasta onde estão os vídeos (uma vez só; o Chrome não deixa escolher <i>Downloads</i>, <i>Documentos</i> ou <i>Área de Trabalho</i> direto — ponha os vídeos numa subpasta). O app guarda só o <b>endereço</b> da pasta e miniaturas pequenas: os vídeos não entram no app nem vão pra internet.</p>
+        <p><b>Escolher à mão:</b> Editar música → Fundo → <b>Vídeos da pasta</b>. Filtre por tema (cruz, mar, luz…) ou energia, digite parte do nome, toque num vídeo ou use <b>🎲 Sortear destes</b>. Vale também no ⚙ de cada slide.</p>
+        <p><b>Automático (e dá pra desligar):</b> o <b>⚡ Montar tudo sozinho</b> e o <b>🎨 Sugerir pelo tema</b> escolhem um vídeo da pasta quando o título ou a letra tem um tema conhecido (cruz, ressurreição, Natal, mar, montanha, luz…). Sem tema reconhecido continua o azul padrão. Pra voltar às cenas animadas, desmarque <i>Usar vídeos da pasta nas sugestões automáticas</i> no cartão 🎬.</p>
+        <p><b>Loop sem emenda:</b> o vídeo de fundo toca por cima dos 16 s do slide; nos <b>2 primeiros segundos</b> o app faz uma dissolução suave com o trecho que viria depois do fim, para o Holyrics repetir o arquivo sem “pulo”. A velocidade/voltas do fundo (Devagar/Médio/Rápido) <b>não se aplicam</b> a vídeos.</p>
+        <p><b>Pedir ajuda ao Claude:</b> com a pasta ligada, o pedido inclui a lista dos vídeos com os temas, e a resposta do Claude pode trazer <code>"fundo": "pasta:NomeDoVideo"</code>.</p>
+        <p><b>Cuidados:</b> se mover ou renomear um vídeo, o app avisa ao gerar — toque em <b>🔄 Reler pasta</b> e troque o fundo. Cada computador guarda a sua pasta (no PC da igreja, escolha de novo). Vídeos de 1080p pedem um pouco mais de tempo pra gerar que as cenas.</p>
+      </div>
+    </details>
+    <details class="helpSection">
+      <summary>Instalar o app, usar sem internet e levar músicas pra outro aparelho</summary>
+      <div class="helpBody">
+        <p><b>Instalar:</b> no fim da lista de músicas aparece o botão <b>📲 Instalar app</b> (quando o navegador permite). Se não aparecer, no Chrome do computador procure <b>Instalar página como app</b> no menu ⋮ (fica em <i>Salvar e compartilhar</i>); no celular, <b>Adicionar à tela inicial</b>. O app instalado abre numa janela própria e o Chrome passa a lembrar a pasta dos vídeos.</p>
+        <p><b>Sem internet:</b> depois de aberto uma vez com internet, o app abre mesmo offline (as fontes vão dentro dele). Com internet, ele sempre abre a versão mais nova; quando sai uma, aparece o aviso <b>"Nova versão disponível"</b> com o botão <b>Atualizar</b> — nada recarrega sozinho no meio do seu trabalho. Só precisam de internet: buscar letra, buscar imagem de fundo, o conversor de reserva e o .zip.</p>
+        <p><b>Cada aparelho guarda as suas músicas</b>, no próprio navegador (o endereço é aberto, mas ninguém vê o que você salvou). Pra levar <b>uma música</b>: na lista, toque em <b>📤 Enviar</b> — sai um arquivo pequeno pra mandar por WhatsApp ou e-mail; no outro aparelho, toque em <b>⭱ Importar</b> e escolha o arquivo: a música entra na lista como nova, sem apagar nada. Pra levar <b>várias de uma vez</b>: marque as caixinhas na lista e toque em <b>📤 Enviar marcadas</b> — vai tudo num arquivo só; no outro computador é o mesmo <b>⭱ Importar</b> (soma as músicas, não apaga nada). Pra levar <b>tudo</b>: <b>⭳ Exportar biblioteca</b> (topo) e, no outro aparelho, <b>⭱ Importar</b>.</p>
+        <div class="tip">No primeiro uso em um aparelho novo a lista começa só com a música de exemplo: importe a biblioteca (ou as músicas enviadas) pra trazer as suas.</div>
+      </div>
+    </details>
+
+    <details class="helpSection">
+      <summary>Ordenar a lista de músicas</summary>
+      <div class="helpBody">
+        <p>Na aba Músicas, o seletor no topo da lista alterna entre "Mais recente primeiro" e "Mais antiga primeiro".</p>
+      </div>
+    </details>
+  </section>

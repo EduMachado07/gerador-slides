@@ -1,0 +1,157 @@
+  <!-- ---------- EXPORT VIEW ---------- -->
+  <section class="view" id="view-export">
+    <h1 class="viewTitle">Exportar vídeos</h1>
+    <p class="viewHint">Gera um arquivo de vídeo (.mp4) para cada slide, pronto para importar no Holyrics como mídia. Isso roda aqui no navegador: no Chrome ou Edge o vídeo é gravado direto em H.264 (.mp4), quadro a quadro. Em outros navegadores o app usa um modo compatível, mais lento.</p>
+
+    <div class="card row wrap" style="margin-bottom:1rem;">
+      <label class="field grow">Música
+        <select id="exportSourcePick"></select>
+      </label>
+      <button class="btn" id="btnLoadProgram" style="align-self:flex-end;">Carregar</button>
+    </div>
+
+    <div class="card stack" id="queueCard" style="margin-bottom:1rem;">
+      <b style="font-size:.95rem;">📋 Gerar várias músicas de uma vez</b>
+      <span class="statusLine" style="margin:0;">Marque as músicas e toque em <b>▶ Gerar as marcadas</b>. Elas são geradas <b>uma depois da outra</b>, cada uma na sua subpasta de <b>Slides prontos</b>, com os ajustes de cada música (velocidade, duração, fundo, entrada das linhas). As opções de resolução e quadros são as que estão abaixo. <b>Se uma falhar ou ficar parada, o app pula para a próxima</b> e te conta no fim. Precisa da pasta Slides prontos escolhida (Chrome/Edge no computador).</span>
+      <div class="row wrap"><button class="btn" id="btnQueueAll" type="button">Marcar todas</button><button class="btn" id="btnQueueNone" type="button">Nenhuma</button></div>
+      <div id="queueList"></div>
+      <button class="btn btn-primary" id="btnQueueRun" type="button" disabled>▶ Gerar as marcadas</button>
+      <div class="statusLine" id="queueNow" style="margin:0;"></div>
+    </div>
+
+    <div class="card row wrap" id="exportCfgCard" style="margin-bottom:1rem;align-items:flex-start;display:none;">
+      <span class="statusLine" id="exportCfgNote" style="margin:0;flex:1 1 14rem;"></span>
+      <button class="btn" id="btnExportCfgReset" type="button">↺ Voltar ao padrão do app</button>
+    </div>
+
+    <div class="card row wrap" style="margin-bottom:1rem;align-items:flex-start;">
+      <span class="statusLine" id="exportBgNote" style="margin:0;flex:1 1 14rem;"></span>
+      <button class="btn" id="btnExportSuggestBg" type="button">🎨 Sugerir fundo pelo tema</button>
+    </div>
+
+    <div class="card row wrap" style="margin-bottom:1rem;">
+      <label class="field">Resolução
+        <select id="exportRes">
+          <option value="1920x1200" selected>1920×1200 (telão 16:10)</option>
+          <option value="1728x1080">1728×1080 (16:10, compatível com PC antigo)</option>
+          <option value="1280x800">1280×800 (telão 16:10, mais rápido)</option>
+          <option value="1920x1080">1920×1080 (16:9)</option>
+          <option value="1280x720">1280×720 (16:9, mais rápido)</option>
+        </select>
+      </label>
+      <label class="field">Quadros/seg
+        <select id="exportFps">
+          <option value="24" selected>24 (mais leve)</option>
+          <option value="30">30</option>
+        </select>
+      </label>
+      <label class="field">Duração de cada slide (s)
+        <input type="number" id="exportHold" value="16" min="6" max="60" step="1">
+      </label>
+      <label class="field">Velocidade da animação
+        <select id="exportSpeed">
+          <option value="1.5">Lenta</option>
+          <option value="1.3" selected>Suave (padrão Meia Noite)</option>
+          <option value="1">Normal</option>
+          <option value="0.65">Rápida</option>
+        </select>
+      </label>
+      <label class="field">Entrada das linhas
+        <select id="exportLineEntry">
+          <option value="junto" selected>Junto (como sempre foi)</option>
+          <option value="seq">Em seguida (uma depois da outra)</option>
+        </select>
+      </label>
+      <label class="field" id="exportLinePauseField" style="display:none;">Pausa entre as linhas (s)
+        <input type="number" id="exportLinePause" value="0.8" min="0" max="10" step="0.1">
+      </label>
+      <label class="field" style="flex-direction:row;align-items:center;gap:.4rem;">
+        <input type="checkbox" id="exportLoop">
+        Loop contínuo (sem entrada, repete sem emenda)
+      </label>
+      <label class="field">Duração do loop (s)
+        <input type="number" id="exportLoopSec" value="8" min="4" max="20" step="1">
+      </label>
+      <label class="field" style="flex-direction:row;align-items:center;gap:.4rem;">
+        <input type="checkbox" id="exportBgOnly">
+        Só fundo (sem letra), 1 arquivo por fundo
+      </label>
+      <label class="field" style="flex-direction:row;align-items:center;gap:.4rem;">
+        <input type="checkbox" id="exportBlankFirst" checked>
+        Incluir slide sem letra no início (fundo da 1ª tela)
+      </label>
+      <label class="field" style="flex-direction:row;align-items:center;gap:.4rem;">
+        <input type="checkbox" id="exportDarken">
+        Escurecer o fundo (ajuda a ler a letra)
+      </label>
+      <label class="field">Velocidade do fundo animado
+        <select id="exportSceneSpeed">
+          <option value="auto" selected>A de cada música/slide (padrão)</option>
+          <option value="slow">Forçar Devagar em tudo (1 volta)</option>
+          <option value="mid">Forçar Médio em tudo (2 voltas)</option>
+          <option value="fast">Forçar Rápido em tudo (3 voltas)</option>
+        </select>
+      </label>
+      <label class="field">Qualidade do fundo animado
+        <select id="exportSceneQuality">
+          <option value="1" selected>Total</option>
+          <option value="0.75">Média (mais leve)</option>
+          <option value="0.5">Econômica (PC fraco)</option>
+        </select>
+      </label>
+      <button class="btn btn-primary btn-lg" id="btnGenerate" style="align-self:flex-end;">▶ Gerar vídeos</button>
+      <span class="statusLine" id="exportEstimate" style="margin:0;flex:1 1 100%;"></span>
+      <span class="statusLine" id="exportLineEntryNote" style="margin:0;flex:1 1 100%;display:none;"></span>
+    </div>
+
+    <div class="card" id="exportFolderCard" style="margin-bottom:1rem;">
+      <div class="row" style="justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;">
+        <div style="min-width:0;flex:1 1 14rem;">
+          <b style="font-size:.9rem;">📁 Pasta dos vídeos prontos</b>
+          <div class="statusLine" id="exportFolderStatus" style="margin:.25rem 0 0;"></div>
+        </div>
+        <button class="btn" id="btnPickExportFolder" type="button">📁 Escolher pasta</button>
+      </div>
+      <div class="statusLine" id="exportFolderHint" style="margin:.45rem 0 0;font-size:.76rem;"></div>
+    </div>
+
+    <details class="card" id="diagBox" style="margin-bottom:1rem;">
+      <summary style="cursor:pointer;font-weight:600;">🩺 Diagnóstico deste PC</summary>
+      <p class="statusLine" style="margin:.6rem 0;">Mede a placa de vídeo, o gravador de vídeo e o tempo de cada fundo animado em tela cheia (1920×1200). Leva cerca de 30 segundos e não grava nada. Depois é só copiar o relatório e colar no chat com o Claude.</p>
+      <div class="row wrap" style="gap:.5rem;">
+        <button class="btn btn-primary" id="btnDiag" type="button">🩺 Rodar diagnóstico</button>
+        <button class="btn" id="btnDiagCopy" type="button" disabled>📋 Copiar relatório</button>
+      </div>
+      <div class="statusLine" id="diagStatus" style="margin-top:.5rem;"></div>
+      <textarea id="diagOut" readonly rows="10" style="width:100%;margin-top:.5rem;font-family:ui-monospace,Consolas,monospace;font-size:.76rem;display:none;"></textarea>
+    </details>
+
+    <div class="exportGrid">
+      <div class="stack">
+        <div>
+          <b style="font-size:.85rem;">Prévia da renderização</b>
+          <div class="previewCanvasWrap" id="exportPreviewCanvasWrap">
+            <span style="color:var(--muted);font-size:.85rem;">Aparece aqui durante a geração</span>
+          </div>
+          <div class="progressOuter"><div class="progressInner" id="exportProgressBar"></div></div>
+          <div class="statusLine" id="exportProgressText">Nenhuma exportação em andamento.</div>
+          <button class="btn btn-danger" id="btnCancelExport" style="display:none;margin-top:.5rem;width:100%;justify-content:center;">✖ Cancelar geração (os vídeos já prontos ficam)</button>
+        </div>
+
+        <div>
+          <div class="row" style="justify-content:space-between;align-items:center;">
+            <b style="font-size:.85rem;">Vídeos gerados</b>
+            <button class="btn" id="btnDownloadZip" disabled>⭳ Baixar tudo (.zip)</button>
+          </div>
+          <div class="card" id="exportStaleBox" style="display:none;margin-top:.6rem;border-color:#c9a14a;"></div>
+          <div class="stack" id="exportResults" style="margin-top:.6rem;">
+            <div class="emptyState">Nenhum vídeo gerado ainda.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cueList" id="exportCueList">
+        <div class="emptyState">Carregue uma música para ver os slides aqui.</div>
+      </div>
+    </div>
+  </section>

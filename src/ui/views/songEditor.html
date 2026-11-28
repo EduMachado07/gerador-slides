@@ -1,0 +1,197 @@
+  <!-- ---------- SONG EDITOR ---------- -->
+  <section class="view" id="view-songEditor">
+    <h1 class="viewTitle" id="songEditorTitle">Nova música</h1>
+    <div class="stack">
+      <label class="field">Título da música
+        <input type="text" id="songTitleInput" placeholder="Ex: Grande é o Senhor">
+      </label>
+
+      <div class="card stack">
+        <label class="field">Busca automática de letra (lyrics.ovh + LRCLIB; Vagalume opcional)
+          <div class="row wrap">
+            <input type="text" id="lyricsSearchQuery" style="flex:1 1 13rem;min-width:0;" placeholder="Música e artista (vazio: usa o título)">
+            <button class="btn btn-primary" id="btnSearchLyrics">🔎 Buscar letra</button>
+            <button class="btn btn-ghost" id="btnOpenGoogleLyrics" title="Abre o Google numa aba nova com essa busca">🌐 Google</button>
+          </div>
+        </label>
+        <button class="btn btn-ghost" id="btnToggleVagalumeKey" style="align-self:flex-start;">🔑 Usar também a Vagalume (opcional)</button>
+        <div class="row wrap" id="vagalumeKeyBox" style="display:none;">
+          <label class="field grow">
+            <span style="font-size:.78rem;color:var(--muted);">Chave de API da Vagalume (grátis) — crie em <a href="https://vagalume.com.br" target="_blank" rel="noopener" style="color:var(--gold);">vagalume.com.br</a>. Usada como reforço quando a busca acima não encontra.</span>
+            <input type="text" id="vagalumeApiKeyInput" placeholder="Cole sua chave aqui">
+          </label>
+        </div>
+        <div class="statusLine" id="lyricsSearchStatus" style="margin:0;"></div>
+        <div class="stack" id="lyricsSearchResults"></div>
+        <div class="row wrap" id="lyricsMoreRow" style="display:none;align-items:center;">
+          <button class="btn" id="btnLyricsMore" type="button" style="max-width:100%;white-space:normal;">🔎 Continuar pesquisando</button>
+          <a id="lyricsGoogleLink" href="#" target="_blank" rel="noopener" style="display:none;color:var(--gold);font-size:.85rem;">Não achou? Buscar no Google ↗ (copie a letra e toque em 📋 Colar)</a>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <label class="field">Colar letra completa (ou revise a letra buscada acima)
+          <textarea id="rawLyrics" rows="6" placeholder="Verso 1&#10;Com a chama *acesa*&#10;Andando *sobre* o alto mar&#10;Verso 4"></textarea>
+        </label>
+        <button class="btn btn-ghost" id="btnPasteClipboard" style="align-self:flex-start;">📋 Colar da área de transferência</button>
+        <div class="row wrap">
+          <button class="btn btn-primary" id="btnAutoBuild" type="button" title="O app decide o que falta: acha o refrão, escolhe o fundo pelo tema, a palavra desfocada e os tamanhos. Se você já dividiu e editou os slides, ele USA os seus slides (nada é refeito); se ainda não tem slides, divide a letra também. O ↶ Desfazer volta.">⚡ Montar tudo sozinho</button>
+          <button class="btn btn-ghost" id="btnAutoRebuild" type="button" title="Joga fora os slides atuais e refaz tudo a partir da letra do campo (como o ⚡ fazia antes). O ↶ Desfazer volta.">↻ Refazer do zero</button>
+          <button class="btn" id="btnSplitLyrics" title="Só separa a letra em slides — sem fundo, sem estilo, sem refrão automático.">Dividir em slides</button>
+          <label class="field" style="flex-direction:row;align-items:center;gap:.4rem;">Versos por slide
+            <select id="splitPerSlide">
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+            </select>
+          </label>
+          <label class="field" style="flex-direction:row;align-items:center;gap:.4rem;">
+            <input type="checkbox" id="splitDedupe" checked>
+            Repetições (refrão) entram só uma vez
+          </label>
+        </div>
+        <span class="statusLine" style="margin:0;">Por padrão cada slide leva 2 versos, sem misturar estrofes (sobra 1 verso quando a estrofe é ímpar). Depois dá pra juntar ou separar slides à mão. Envolva com <b>*</b> a palavra ou trecho que deve ficar em script (ex: "Com a chama *acesa*") — em qualquer posição da frase. Sem <b>*</b>, o verso fica inteiro em negrito, sem adivinhação.</span>
+      </div>
+
+      <div class="card stack">
+        <b style="font-size:.9rem;">Fundo (usado quando o slide não tem um fundo próprio)</b>
+        <div class="row wrap">
+          <div class="field">
+            <div class="bgControl" id="songBgControl"></div>
+          </div>
+        </div>
+        <div class="row wrap" style="align-items:flex-start;">
+          <span class="statusLine" id="songBgNote" style="margin:0;flex:1 1 14rem;"></span>
+          <button class="btn btn-ghost" id="btnSongSuggestBg" type="button" title="Lê o título e a letra e sugere uma cena animada do tema">🎨 Sugerir pelo tema</button>
+        </div>
+        <div class="field">
+          <span style="font-size:.8rem;color:var(--muted);font-weight:600;">Velocidade do fundo animado (conforme a melodia)</span>
+          <div class="bgControl"><div class="row" id="songSpeedControl"></div></div>
+          <span class="statusLine" id="songSpeedHint" style="margin:0;"></span>
+        </div>
+        <div class="field">
+          <label class="row" style="gap:.5rem;align-items:flex-start;flex-wrap:nowrap;font-size:.85rem;font-weight:600;"><input type="checkbox" id="songGhostOn" style="margin-top:.15rem;flex:none;"> <span style="flex:1 1 0;min-width:0;">🔤 Palavra grande desfocada atrás da letra</span></label>
+          <div class="row wrap" style="gap:.5rem;align-items:center;">
+            <input type="text" id="songGhostWord" placeholder="ex.: JESUS" maxlength="24" style="flex:1 1 9rem;text-transform:uppercase;">
+            <button class="btn btn-ghost" id="btnGhostAuto" type="button">↺ Sugerir do título</button>
+          </div>
+          <span class="statusLine" id="songGhostHint" style="margin:0;"></span>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <div class="row" style="justify-content:space-between;align-items:center;">
+          <b style="font-size:.9rem;">Fonte e efeito (padrão: estilo Meia Noite)</b>
+          <div class="row">
+            <button class="btn" id="btnMeiaNoite" title="Volta fonte, cor, animação e desenho da letra para o estilo aprovado na Meia Noite">↺ Estilo Meia Noite</button>
+            <button class="btn" id="btnRerollStyle">🎲 Sortear de novo</button>
+            <button class="btn" id="btnTogglePersonalizar">⚙ Personalizar</button>
+          </div>
+        </div>
+        <div class="row wrap" id="personalizarBox" style="display:none;">
+          <div class="field">
+            <span style="font-size:.8rem;color:var(--muted);font-weight:600;">Fonte negrito</span>
+            <select id="songBoldFontSelect"></select>
+          </div>
+          <div class="field">
+            <span style="font-size:.8rem;color:var(--muted);font-weight:600;">Fonte script</span>
+            <select id="songScriptFontSelect"></select>
+          </div>
+          <div class="field">
+            <span style="font-size:.8rem;color:var(--muted);font-weight:600;">Animação do texto</span>
+            <select id="songAnimSelect">
+              <option value="fade">Fade (surgir suave)</option>
+              <option value="slideup">Deslizar de baixo</option>
+              <option value="typewriter">Máquina de escrever</option>
+              <option value="word">Palavra por palavra</option>
+            </select>
+          </div>
+          <div class="field">
+            <span style="font-size:.8rem;color:var(--muted);font-weight:600;">Efeito da letra</span>
+            <select id="songFxSelect"></select>
+          </div>
+          <div class="field">
+            <span style="font-size:.8rem;color:var(--muted);font-weight:600;">Como aparece (Fade, Deslizar, Zoom, Foco, Impacto, Esquerda)</span>
+            <select id="songRevealSelect">
+              <option value="">Automático (as animações novas entram uma palavra de cada vez)</option>
+              <option value="palavra">Uma palavra de cada vez</option>
+              <option value="linha">Uma linha de cada vez</option>
+              <option value="tudo">Tudo de uma vez</option>
+            </select>
+          </div>
+          <div class="field">
+            <span style="font-size:.8rem;color:var(--muted);font-weight:600;">Tamanho da letra (música toda)</span>
+            <select id="songScaleSelect">
+              <option value="">Normal (automático)</option>
+              <option value="0.85">Menor (85%)</option>
+              <option value="1.15">Grande (115%)</option>
+              <option value="1.3">Bem grande (130%)</option>
+              <option value="1.5">Enorme (150%)</option>
+            </select>
+          </div>
+          <div class="field">
+            <span style="font-size:.8rem;color:var(--muted);font-weight:600;">Desenho da letra</span>
+            <select id="songLayoutSelect">
+              <option value="reto">Reto e limpo (Meia Noite)</option>
+              <option value="solto">Solto (antigo: tamanhos e giros sorteados)</option>
+            </select>
+          </div>
+          <div class="field">
+            <span style="font-size:.8rem;color:var(--muted);font-weight:600;">Cor do texto</span>
+            <input type="color" id="songTextColorInput" value="#ffffff">
+          </div>
+        </div>
+      </div>
+
+      <details class="card stack" id="claudeBox">
+        <summary style="cursor:pointer;font-weight:700;font-size:.9rem;">🤝 Pedir ajuda ao Claude — o pedido já vai pronto, sem escrever nada</summary>
+        <div class="stack" style="margin-top:.6rem;">
+          <span class="statusLine" style="margin:0;"><b>1)</b> Toque em <b>Copiar e abrir o Claude</b> (copia o pedido e abre o Claude em outra aba). <b>2)</b> Cole no chat do Claude: ele lê a letra, te faz 2–3 perguntas com opções (ritmo, instrumental, refrão) e devolve um bloco. <b>3)</b> Copie a resposta dele e volte aqui: o app confere sozinho e oferece <b>Aplicar agora</b> (ou toque em <b>Colar e aplicar</b>). Nada é salvo até você tocar em <b>Salvar música</b>, e dá pra desfazer.</span>
+          <label class="field">Quer acrescentar algo? (opcional — pode deixar em branco)
+            <textarea id="claudeNote" rows="2" placeholder="Ex.: verso devagar, refrão rápido; música alegre; marque palavras de destaque"></textarea>
+          </label>
+          <div class="row wrap">
+            <button class="btn btn-primary" id="btnClaudeOpen" type="button" title="Copia o pedido e abre o Claude (no projeto dos pedidos) em outra aba. Quando você voltar com a resposta copiada, o app confere sozinho.">🤝 Copiar e abrir o Claude</button>
+            <button class="btn" id="btnClaudeCopy" type="button">📋 Só copiar o pedido</button>
+            <button class="btn" id="btnClaudeDownload" type="button">⬇ Baixar pedido (.txt)</button>
+          </div>
+          <details style="margin:0;"><summary style="cursor:pointer;font-size:.78rem;color:var(--muted);">⚙ Endereço que o botão abre</summary>
+            <label class="field" style="margin-top:.4rem;">Endereço (precisa começar com https://claude.ai/)
+              <input type="text" id="claudeUrlInput" placeholder="https://claude.ai/project/...">
+            </label>
+          </details>
+          <div class="card stack" id="claudeFound" style="display:none;border-color:var(--gold);"></div>
+          <textarea id="claudeRequestText" rows="6" readonly style="display:none;"></textarea>
+          <label class="field">Resposta do Claude
+            <textarea id="claudeReply" rows="4" placeholder="Ou cole aqui o bloco JSON que o Claude devolveu e toque em Aplicar resposta"></textarea>
+          </label>
+          <div class="row wrap">
+            <button class="btn btn-primary" id="btnClaudePasteApply" type="button">📋 Colar e aplicar</button>
+            <button class="btn" id="btnClaudeApply" type="button">✔ Aplicar resposta</button>
+            <label class="btn" style="cursor:pointer;">📂 Escolher arquivo<input type="file" id="claudeReplyFile" accept=".json,.txt,text/plain,application/json" style="display:none;"></label>
+            <button class="btn btn-ghost" id="btnClaudeUndo" type="button" style="display:none;">↶ Desfazer</button>
+          </div>
+          <div id="claudeStatus" class="statusLine" style="margin:0;"></div>
+        </div>
+      </details>
+
+      <div class="row" style="justify-content:space-between;align-items:center;">
+        <b style="font-size:.9rem;">Slides (<span id="slideCount">0</span>)</b>
+        <div class="row">
+          <button class="btn" id="btnPrevAll" type="button" title="Abre ou fecha a prévia de todos os slides">👁 Prévias</button>
+          <button class="btn" id="btnSearchImageForSelected">🔍 Buscar imagem (<span id="selectedSlideCount">0</span> selecionado(s))</button>
+          <button class="btn" id="btnAddSlide">+ Adicionar slide</button>
+        </div>
+      </div>
+      <div class="stack" id="slidesEditorList"></div>
+
+      <div class="row" style="justify-content:flex-end;border-top:1px solid var(--line);padding-top:1rem;">
+        <button class="btn btn-ghost" id="btnCancelSong">Cancelar</button>
+        <button class="btn btn-primary" id="btnSaveSong">Salvar música</button>
+      </div>
+    </div>
+    <div class="undoDock">
+      <button class="btn undoBtn undoFab" id="btnUndoFab" type="button" disabled title="Desfaz o último passo (volta um de cada vez) — fica sempre aqui, acompanha a tela">↶ Desfazer</button>
+      <button class="btn redoBtn undoFab" id="btnRedoFab" type="button" disabled title="Refaz o que você acabou de desfazer (Ctrl+Y)">↷ Refazer</button>
+    </div>
+  </section>
