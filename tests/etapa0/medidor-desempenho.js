@@ -1,3 +1,4 @@
+/* global copy */
 /* Medidor de desempenho da v51 (testes T0.01 e T0.02).
  *
  * O medidor NÃO altera o index.html. O código da v51 fica dentro de uma função fechada
