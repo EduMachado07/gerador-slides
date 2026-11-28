@@ -4,6 +4,11 @@ import { pickRandom } from '../core/util.js';
 import { SCENES } from '../core/scenes.js';
 import { BLUE_DEFAULTS } from '../core/style.js';
 
+/* Shaders das cenas (antes, blocos <script type="text/x-glsl"> no index.html): nome do arquivo -> código. */
+var SHADERS = {};
+var shaderFiles = import.meta.glob('./shaders/*.glsl', { query: '?raw', import: 'default', eager: true });
+Object.keys(shaderFiles).forEach(function(f){ SHADERS[f.replace(/^.*\/|\.glsl$/g, '')] = shaderFiles[f]; });
+
 export var SceneGL = (function(){
   var canvas = null, gl = null, progs = {}, bad = {}, curKey = null, ready = false, failed = false, lost = false;
   /* v42 — PC fraco travava o navegador: um desenho único e enorme demora tanto que o sistema desiste da placa de vídeo.
@@ -53,9 +58,9 @@ export var SceneGL = (function(){
   function program(key){
     if(progs[key]) return progs[key];
     if(bad[key]) return null;
-    var libEl = document.getElementById('glsl-lib'), scEl = document.getElementById('glsl-' + key);
-    if(!libEl || !scEl){ bad[key] = true; return null; }
-    var src = (libEl.textContent + '\n' + scEl.textContent).trim();
+    var libSrc = SHADERS.lib, scSrc = SHADERS[key];
+    if(libSrc == null || scSrc == null){ bad[key] = true; return null; }
+    var src = (libSrc + '\n' + scSrc).trim();
     try{
       var sh = function(type, code){
         var o = gl.createShader(type);

@@ -13,16 +13,16 @@ import { drawFrame } from '/src/render/drawFrame.js';
 import { ensureFontsReady } from '/src/render/prepare.js';
 import { lineEntryOfItem } from '/src/export/jobs.js';
 
-/* Passo intermediário: enquanto as fontes e os shaders ficam no index.html, a página copia esses elementos. */
+/* Passo intermediário: enquanto as fontes ficam no index.html, a página copia esse elemento. */
 async function copyFromIndex() {
-  if (document.getElementById('glsl-lib')) return;
+  if (document.getElementById('fontesEmbutidas')) return;
   const html = await (await fetch('/index.html')).text();
   const doc = new DOMParser().parseFromString(html, 'text/html');
-  doc.querySelectorAll('style#fontesEmbutidas, script[type="text/x-glsl"]').forEach((el) => {
+  doc.querySelectorAll('style#fontesEmbutidas').forEach((el) => {
     const copy = document.createElement(el.tagName);
     for (const a of el.attributes) copy.setAttribute(a.name, a.value);
     copy.textContent = el.textContent;
-    (el.tagName === 'STYLE' ? document.head : document.body).appendChild(copy);
+    document.head.appendChild(copy);
   });
 }
 
