@@ -129,6 +129,7 @@ async function renderOnMain(item, opts, enc, media, onProgress, file){
 /* Mídia de fundo do slide como Blob: imagem ou vídeo enviado (data URL) ou vídeo da pasta dos fundos (arquivo do disco). */
 export async function slideMedia(item){
   var bg = item.bg, out = {};
+  if(item.logo){ try{ out.logo = await (await fetch(item.logo)).blob(); }catch(e){} }      /* Etapa 4: logo do modelo (D-055) */
   if(!bg || !bg.value) return out;
   try{
     if(bg.type === 'image') out.image = await (await fetch(bg.value)).blob();

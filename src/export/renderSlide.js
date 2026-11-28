@@ -59,6 +59,7 @@ export async function renderSlide(job, ctl){
 
   var imgEl = null;
   if(bg && bg.type === 'image' && bg.value) imgEl = await loadImage(media.image);
+  var logoImg = (item.logo && media.logo) ? await loadImage(media.logo).catch(function(){ return null; }) : null;      /* Etapa 4: logo do modelo (D-055) */
   if(bg && bg.type === 'pasta' && !bg.value) throw new Error('Esta música usa "Vídeos da pasta" como fundo, mas nenhum vídeo foi escolhido. Escolha um em Editar música → Fundo.');
 
   function measureAt(text, style, size){
@@ -104,7 +105,7 @@ export async function renderSlide(job, ctl){
       if(ctl.isCancelled()) throw makeCancelError();
       var elapsed = k * 1000 / fps;
       if(video) await video.advance();
-      drawFrame(ctx, W, H, item, plan.layout, elapsed, video ? video.media() : null, imgEl, plan.lineStarts, textureCanvas, plan.totalMs, plan.speedMult);
+      drawFrame(ctx, W, H, item, plan.layout, elapsed, video ? video.media() : null, imgEl, plan.lineStarts, textureCanvas, plan.totalMs, plan.speedMult, logoImg);
       var added = source.add(k / fps, 1 / fps);
       if(ctl.cancelSignal){
         added.catch(function(){});
@@ -127,6 +128,7 @@ export async function renderSlide(job, ctl){
   }finally{
     if(video) await video.close();
     if(imgEl && imgEl.close) imgEl.close();
+    if(logoImg && logoImg.close) logoImg.close();
   }
   if(ctl.onProgress) ctl.onProgress(1);
   return { frames: N, buffer: stream ? null : target.buffer };

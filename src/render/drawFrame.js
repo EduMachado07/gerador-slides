@@ -1,6 +1,7 @@
 /* render/drawFrame.js — Desenho de 1 quadro do slide.
    Código da v51 (index.html, commit ea122ef), separado em módulos na Etapa 1. */
 import { boldFontDef, scriptFontDef } from '../core/fonts.js';
+import { logoRect } from '../core/churchTemplate.js';
 import { drawGhostWord } from './ghost.js';
 import { OV_DUR_MS } from '../core/straightLayout.js';
 import { BLOCK_DUR, LETRAS_FADE_MS, LETRAS_MS, REVEAL_WORD_MS, revealMode } from '../core/timing.js';
@@ -8,7 +9,7 @@ import { drawColorFlowBackground } from './colorflow.js';
 import { drawCover, drawSceneBg, fontStringFor } from './background.js';
 import { fxText } from './textFx.js';
 
-export function drawFrame(ctx, w, h, item, layout, elapsedMs, videoEl, imgEl, staggerMs, textureCanvas, totalMs, speedMult){
+export function drawFrame(ctx, w, h, item, layout, elapsedMs, videoEl, imgEl, staggerMs, textureCanvas, totalMs, speedMult, logoImg){
   speedMult = speedMult || 1;
   var bg = item.bg;
   var cyc = item.loopMs || (item.cycleBg ? totalMs : 0);
@@ -192,4 +193,16 @@ export function drawFrame(ctx, w, h, item, layout, elapsedMs, videoEl, imgEl, st
     }
   });
   ctx.restore();
+  if(logoImg && item.logo) drawLogo(ctx, w, h, item, logoImg);
 }
+/* Etapa 4 (D-055): logo do Modelo da igreja, por cima de tudo, no canto de baixo à direita da área segura. */
+function drawLogo(ctx, w, h, item, img){
+  var r = logoRect(w, h, img.width || img.naturalWidth || 1, img.height || img.naturalHeight || 1, typeof item.safeFrac === 'number' ? item.safeFrac : null);
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 0.9;
+  ctx.filter = 'none';
+  ctx.drawImage(img, r.x, r.y, r.w, r.h);
+  ctx.restore();
+}
+
