@@ -59,6 +59,18 @@ export async function fsSaveVideo(folderName, fileName, blob){
   catch(e){ try{ await w.abort(); }catch(_){} throw e; }
   (store.fsRun.written[folderName] = store.fsRun.written[folderName] || {})[fileName] = true;
 }
+/* Etapa 3, tarefa 4: arquivo do vídeo na subpasta da música, para a gravação em fluxo.
+   existed: o arquivo já existia. Se a geração falha, fsDropVideo apaga só o arquivo novo (vazio). */
+export async function fsOpenVideo(folderName, fileName){
+  var dir = store.fsRun.dirs[folderName];
+  if(!dir){ dir = await saveDir.handle.getDirectoryHandle(folderName, {create:true}); store.fsRun.dirs[folderName] = dir; }
+  var existed = true, fh;
+  try{ fh = await dir.getFileHandle(fileName); }
+  catch(e){ existed = false; fh = await dir.getFileHandle(fileName, {create:true}); }
+  return { handle: fh, existed: existed, dir: dir, folder: folderName, name: fileName };
+}
+export function fsMarkWritten(v){ (store.fsRun.written[v.folder] = store.fsRun.written[v.folder] || {})[v.name] = true; }
+export async function fsDropVideo(v){ if(v && !v.existed){ try{ await v.dir.removeEntry(v.name); }catch(e){} } }
 export async function fsFindStale(){
   var out = [];
   for(var fn in store.fsRun.written){

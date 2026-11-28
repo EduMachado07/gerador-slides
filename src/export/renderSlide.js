@@ -7,8 +7,10 @@
      - enc: { codec, bitrate, hardwareAcceleration } (export/avc.js)
      - media: { image?: Blob, video?: Blob } — imagem ou vídeo de fundo do slide
      - canvas: canvas onde o quadro é desenhado (o da prévia na tela); sem ele, um canvas novo
-     - writable: WritableStream do arquivo na pasta "Slides prontos" (gravação em fluxo); sem ele, o MP4 fica na memória
-   ctl: { isCancelled(), onProgress(frac), fontBase } */
+     - file: FileSystemFileHandle do arquivo na pasta "Slides prontos" (gravação em fluxo, tarefa 4); sem ele, o MP4 fica na memória
+   ctl: { isCancelled(), onProgress(frac), fontBase, cancelSignal? }
+     - cancelSignal: Promise que resolve no "Cancelar". O encoder pode segurar o quadro por mais de 200 ms
+       (no começo do slide); a espera termina antes, e o "Cancelar" responde em menos de 300 ms. */
 import { BufferTarget, CanvasSource, Mp4OutputFormat, Output, StreamTarget } from 'mediabunny';
 import { boldFontDef, scriptFontDef } from '../core/fonts.js';
 import { hashStr } from '../core/layout.js';
@@ -22,6 +24,22 @@ import { computeSlidePlan } from '../render/slidePlan.js';
 import { openBgVideo } from './bgVideo.js';
 
 export function makeCancelError(){ var e = new Error('Geração cancelada'); e.cancelled = true; return e; }
+function fsError(e){ if(e && typeof e === 'object') e.fsWrite = true; return e; }
+
+/* Escrita em fluxo no arquivo da pasta. O Chrome grava num arquivo temporário e só troca o arquivo no close():
+   se o slide falha ou é cancelado, abort() descarta tudo e o arquivo antigo fica como estava (como na v51). */
+async function openFileStream(file){
+  var fsw;
+  try{ fsw = await file.createWritable(); }catch(e){ throw fsError(e); }
+  var writable = new WritableStream({
+    write: function(c){ return fsw.write({ type: 'write', position: c.position, data: c.data }).catch(function(e){ throw fsError(e); }); },
+  });
+  return {
+    writable: writable,
+    commit: async function(){ try{ await fsw.close(); }catch(e){ throw fsError(e); } },
+    discard: async function(){ try{ await fsw.abort(); }catch(e){} },
+  };
+}
 function pause(){ return new Promise(function(r){ setTimeout(r, 0); }); }
 
 async function loadImage(blob){
@@ -66,9 +84,14 @@ export async function renderSlide(job, ctl){
   }
 
   var enc = job.enc;
-  var target = job.writable ? new StreamTarget(job.writable, { chunked: true, chunkSize: 4 * 1024 * 1024 }) : new BufferTarget();
+  var stream = null;
+  if(job.file){
+    try{ stream = await openFileStream(job.file); }
+    catch(e){ if(video) await video.close(); throw e; }
+  }
+  var target = stream ? new StreamTarget(stream.writable, { chunked: true, chunkSize: 4 * 1024 * 1024 }) : new BufferTarget();
   /* Fast Start: o índice (moov) fica no começo do arquivo, como no MP4 da v51. Na pasta, o espaço é reservado (N quadros). */
-  var output = new Output({ format: new Mp4OutputFormat({ fastStart: job.writable ? 'reserve' : 'in-memory' }), target: target });
+  var output = new Output({ format: new Mp4OutputFormat({ fastStart: stream ? 'reserve' : 'in-memory' }), target: target });
   var source = new CanvasSource(canvas, {
     codec: 'avc', fullCodecString: enc.codec, bitrate: enc.bitrate, bitrateMode: 'variable', latencyMode: 'quality',
     keyFrameInterval: 2, hardwareAcceleration: enc.hardwareAcceleration || 'no-preference',
@@ -82,8 +105,13 @@ export async function renderSlide(job, ctl){
       var elapsed = k * 1000 / fps;
       if(video) await video.advance();
       drawFrame(ctx, W, H, item, plan.layout, elapsed, video ? video.media() : null, imgEl, plan.lineStarts, textureCanvas, plan.totalMs, plan.speedMult);
-      await source.add(k / fps, 1 / fps);
-      if(performance.now() - lastYield > 40){      // v42: devolve o controle a cada ~40 ms (progresso e "Cancelar")
+      var added = source.add(k / fps, 1 / fps);
+      if(ctl.cancelSignal){
+        added.catch(function(){});
+        await Promise.race([added, ctl.cancelSignal]);
+        if(ctl.isCancelled()) throw makeCancelError();
+      } else await added;
+      if(performance.now() - lastYield > 25){      // v42: devolve o controle (era ~40 ms; Etapa 3: 25 ms, para o "Cancelar" responder em menos de 300 ms)
         if(ctl.onProgress) ctl.onProgress(k / N);
         await pause();
         lastYield = performance.now();
@@ -91,13 +119,15 @@ export async function renderSlide(job, ctl){
     }
     if(ctl.isCancelled()) throw makeCancelError();
     await output.finalize();
+    if(stream) await stream.commit();
   }catch(err){
     try{ await output.cancel(); }catch(e){}
+    if(stream) await stream.discard();
     throw err;
   }finally{
     if(video) await video.close();
     if(imgEl && imgEl.close) imgEl.close();
   }
   if(ctl.onProgress) ctl.onProgress(1);
-  return { frames: N, buffer: job.writable ? null : target.buffer };
+  return { frames: N, buffer: stream ? null : target.buffer };
 }

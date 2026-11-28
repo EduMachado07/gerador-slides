@@ -129,11 +129,14 @@ test('T3.04 cancelar durante a gravação na pasta não deixa arquivo pela metad
   await expect(page.locator('#exportProgressText')).toContainText(/— [1-9]\d?%/, { timeout: 60_000 });
   await page.locator('#btnCancelExport').click();
   await expect(page.locator('#exportProgressText')).toContainText('Geração cancelada');
-  const pastas = await listarOpfs(page, 'Slides prontos');
-  for (const p of pastas) {
-    const arquivos = (await listarOpfs(page, 'Slides prontos/' + p)).filter((n) => !n.endsWith('.crswap'));
-    expect(arquivos).toEqual([]);
-  }
+  // O worker fecha o arquivo logo depois do cancelamento; o arquivo novo (vazio) sai em seguida.
+  await expect.poll(async () => {
+    const out: string[] = [];
+    for (const p of await listarOpfs(page, 'Slides prontos')) {
+      out.push(...(await listarOpfs(page, 'Slides prontos/' + p)).filter((n) => !n.endsWith('.crswap')));
+    }
+    return out;
+  }, { timeout: 10_000 }).toEqual([]);
 });
 
 test('T3.05 sem WebCodecs: mensagem do Chrome/Edge e nenhum download do ffmpeg.wasm', async ({ page }) => {

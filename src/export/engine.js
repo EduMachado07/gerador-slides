@@ -85,30 +85,44 @@ export async function benchScenes(kind, keys, w, h, scale){
   return { broken: broken, slowest: slowest };
 }
 
-async function renderInWorker(item, opts, enc, media, onProgress){
+/* "Cancelar" (e o vigia da fila) ligam store.exportCancel. A interface não espera o worker: no começo do slide,
+   o encoder pode ocupar o worker por mais de 200 ms. O slide conta como cancelado na hora; err.settled resolve
+   quando o worker termina a limpeza (o arquivo da pasta só pode ser apagado depois disso). */
+async function renderInWorker(item, opts, enc, media, onProgress, file){
   var off = previewCanvas(opts).transferControlToOffscreen();
-  var id = ++W.seq, sent = false, hard = null;
-  var poll = setInterval(function(){      /* "Cancelar" (e o vigia da fila) ligam store.exportCancel */
-    if(!store.exportCancel || sent) return;
-    sent = true;
-    try{ W.worker.postMessage({ type: 'cancel', id: id }); }catch(e){}
-    hard = setTimeout(function(){ killWorker('Geração cancelada', true); }, HARD_CANCEL_MS);
-  }, 25);
+  var id = ++W.seq, poll = null, hard = null;
+  var reply = callWorker(id, { type: 'job', item: item, opts: opts, enc: enc, media: media, canvas: off, file: file || null, fontBase: fontBase() }, [off], onProgress);
+  var cancelled = new Promise(function(res){
+    poll = setInterval(function(){
+      if(!store.exportCancel) return;
+      clearInterval(poll); poll = null;
+      if(W.pending[id]) W.pending[id].onProgress = null;      /* progresso atrasado não sobrescreve "Geração cancelada" */
+      try{ W.worker.postMessage({ type: 'cancel', id: id }); }catch(e){}
+      hard = setTimeout(function(){ killWorker('Geração cancelada', true); }, HARD_CANCEL_MS);
+      reply.then(function(){ clearTimeout(hard); });
+      res({ type: 'error', message: 'Geração cancelada', cancelled: true, early: true });
+    }, 15);
+  });
   try{
-    var m = await callWorker(id, { type: 'job', item: item, opts: opts, enc: enc, media: media, canvas: off, fontBase: fontBase() }, [off], onProgress);
-    if(m.type === 'done') return new Blob([m.buffer], { type: 'video/mp4' });
+    var m = await Promise.race([reply, cancelled]);
+    if(m.type === 'done') return m.buffer;
     var err = new Error(m.message || 'falha no gerador');
-    err.cancelled = !!m.cancelled; err.crashed = !!m.crashed;
+    err.cancelled = !!m.cancelled; err.crashed = !!m.crashed; err.fsWrite = !!m.fsWrite;
+    if(m.early) err.settled = reply;
     throw err;
   }finally{
-    clearInterval(poll); clearTimeout(hard);
+    if(poll) clearInterval(poll);
   }
 }
-async function renderOnMain(item, opts, enc, media, onProgress){
+async function renderOnMain(item, opts, enc, media, onProgress, file){
   var renderSlide = (await import('./renderSlide.js')).renderSlide;      /* só na reserva: o Mediabunny não pesa na abertura */
-  var r = await renderSlide({ item: item, opts: opts, enc: enc, media: media, canvas: previewCanvas(opts) },
-    { isCancelled: function(){ return !!store.exportCancel; }, onProgress: onProgress });
-  return new Blob([r.buffer], { type: 'video/mp4' });
+  var poll = null;
+  var cancelSignal = new Promise(function(res){ poll = setInterval(function(){ if(store.exportCancel) res(); }, 15); });
+  try{
+    var r = await renderSlide({ item: item, opts: opts, enc: enc, media: media, canvas: previewCanvas(opts), file: file || null },
+      { isCancelled: function(){ return !!store.exportCancel; }, onProgress: onProgress, cancelSignal: cancelSignal });
+    return r.buffer;
+  }finally{ clearInterval(poll); }
 }
 
 /* Mídia de fundo do slide como Blob: imagem ou vídeo enviado (data URL) ou vídeo da pasta dos fundos (arquivo do disco). */
@@ -141,9 +155,11 @@ export function encoderTries(encs){
 }
 
 /* Grava 1 slide no motor `kind`.
+   - file: arquivo na pasta "Slides prontos" (gravação em fluxo, tarefa 4). Resultado: { size } (gravado na pasta) ou { blob }.
    - Se o encoder da placa de vídeo falha, grava de novo pelo processador (tarefa 6).
-   - Se o worker falha, grava de novo na thread principal (tarefa 11). */
-export async function renderSlideMp4(kind, item, opts, encs, onProgress){
+   - Se o worker falha, grava de novo na thread principal (tarefa 11).
+   - Erro de escrita no disco (err.fsWrite): quem chama decide (a v51 passa a guardar os vídeos na lista). */
+export async function renderSlideMp4(kind, item, opts, encs, onProgress, file){
   var media = await slideMedia(item);
   var encList = encoderTries(encs);
   var tries = encList.map(function(e){ return { kind: kind, enc: e }; });
@@ -151,10 +167,12 @@ export async function renderSlideMp4(kind, item, opts, encs, onProgress){
   for(var i = 0; i < tries.length; i++){
     var t = tries[i];
     try{
-      if(t.kind === 'worker') return await renderInWorker(item, opts, t.enc, media, onProgress);
-      return await renderOnMain(item, opts, t.enc, media, onProgress);
+      var buf = t.kind === 'worker' ? await renderInWorker(item, opts, t.enc, media, onProgress, file)
+                                    : await renderOnMain(item, opts, t.enc, media, onProgress, file);
+      if(file) return { size: (await file.getFile()).size };
+      return { blob: new Blob([buf], { type: 'video/mp4' }) };
     }catch(err){
-      if((err && err.cancelled) || i === tries.length - 1) throw err;
+      if((err && (err.cancelled || err.fsWrite)) || i === tries.length - 1) throw err;
       var next = tries[i + 1];
       console.warn('Falha na gravação (' + t.kind + ', ' + t.enc.hardwareAcceleration + '):', err);
       toast(next.kind !== t.kind ? 'O gerador em segundo plano falhou neste slide — gravando na tela principal.'

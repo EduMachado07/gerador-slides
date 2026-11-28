@@ -15,7 +15,7 @@ import { renderSlideToWebM, useDirectMp4 } from './record.js';
 import { pickEncoderConfigs } from './avc.js';
 import { benchScenes, engineLabel as engineName, pickEngine, renderSlideMp4 } from './engine.js';
 import { transcodeToMp4 } from './compat.js';
-import { FS_OK, fsFindStale, fsRender, fsRenderStale, fsSaveVideo, saveDir } from './folder.js';
+import { FS_OK, fsDropVideo, fsFindStale, fsMarkWritten, fsOpenVideo, fsRender, fsRenderStale, fsSaveVideo, saveDir } from './folder.js';
 import { clearExportResults, exportResults, renderExportResults, setExportProgress } from './results.js';
 import { queueRun } from './queue.js';
 
@@ -108,30 +108,55 @@ export async function runGenerate(opts){
     }
   }
   var engineLabel = directCfg ? 'H.264 direto · ' + engineName(engine) : 'modo compatível';
+  function folderFail(err){
+    useFolder = false;
+    toast('Não consegui gravar na pasta (' + (err && err.message ? err.message : err) + ') — este e os próximos vídeos ficam na lista, pra baixar.');
+  }
+  /* Etapa 3, tarefa 4: com a pasta "Slides prontos", o MP4 é gravado em fluxo direto no arquivo (sem ficar inteiro na memória).
+     Resultado: { saved:true, size } ou { blob }. Erro de escrita no disco: o slide é gravado de novo na memória (como a v51). */
+  async function renderDirect(item, folderName, name, onProg){
+    var vf = null;
+    if(useFolder){
+      try{ vf = await fsOpenVideo(folderName, name); }catch(err){ folderFail(err); }
+    }
+    try{
+      var r = await renderSlideMp4(engine, item, jobOpts(item), encCfgs, onProg, vf ? vf.handle : null);
+      if(vf){ fsMarkWritten(vf); return { saved: true, size: r.size }; }
+      return r;
+    }catch(err){
+      if(vf && err && err.settled) err.settled.then(function(){ fsDropVideo(vf); });      /* o worker ainda fecha o arquivo */
+      else if(vf) await fsDropVideo(vf);
+      if(!(vf && err && err.fsWrite)) throw err;
+      folderFail(err);
+      return await renderSlideMp4(engine, item, jobOpts(item), encCfgs, onProg, null);
+    }
+  }
   var myTok = ++store.genTok;
   for(var i=0; i<jobs.length; i++){
     if(store.exportCancel || myTok !== store.genTok) break;
     var item = jobs[i];
     var baseLabel = (opts.labelPrefix || '') + 'Renderizando ' + (i+1) + ' de ' + jobs.length + ' — ' + item.songTitle + (item.blankIntro ? ' (slide sem letra)' : '') + ' · ' + engineLabel;
     setExportProgress(i, jobs.length, baseLabel);
-    var finalBlob = null, ext = 'mp4';
+    var finalBlob = null, ext = 'mp4', done = null;
     var tJob0 = performance.now();
+    var folderName = folderNameFromTitle(bgOnly ? ('Fundos - ' + (item.songTitle || '')) : item.songTitle);
     if(directCfg){
       try{
-        finalBlob = await renderSlideMp4(engine, item, jobOpts(item), encCfgs, function(frac){
+        done = await renderDirect(item, folderName, exportFileName(item, 'mp4', numOffset), function(frac){
           setExportProgress(i + frac, jobs.length, baseLabel + ' — ' + Math.round(frac * 100) + '%');
         });
+        finalBlob = done.blob || null;
       }catch(err){
         if(err && err.cancelled) break;
         console.warn('Falha na gravação direta, usando o modo compatível:', err);
         toast('Slide ' + (i+1) + ': a gravação direta falhou (' + (err && err.message ? err.message : err) + ') — usando o modo compatível.');
-        finalBlob = null;
+        done = null; finalBlob = null;
       }
     }
-    if(finalBlob && directCfg){
+    if(done && directCfg){
       timingRecord(rp.res, rp.fps, item.sceneScale || rp.scale, !!(item.bg && item.bg.type === 'scene'), (performance.now() - tJob0) / Math.max(1, jobVideoSeconds(item, rp, leBase) * rp.fps));
     }
-    if(!finalBlob){
+    if(!done){
       var webmBlob;
       try{
         webmBlob = await renderSlideToWebM(item, jobOpts(item));
@@ -150,11 +175,12 @@ export async function runGenerate(opts){
         toast('Não foi possível converter o slide ' + (i+1) + ' para MP4 — salvo em WebM.');
       }
     }
-    if(store.exportCancel || myTok !== store.genTok) break;
+    if(myTok !== store.genTok) break;
+    if(store.exportCancel && !(done && done.saved)) break;      /* um vídeo já gravado na pasta fica na lista */
     var name = exportFileName(item, ext, numOffset);
-    var folderName = folderNameFromTitle(bgOnly ? ('Fundos - ' + (item.songTitle || '')) : item.songTitle);
-    var entry = {name:name, songTitle:item.songTitle, folder:folderName, size:finalBlob.size};
-    if(useFolder){
+    var entry = {name:name, songTitle:item.songTitle, folder:folderName, size:(done && done.saved) ? done.size : finalBlob.size};
+    if(done && done.saved){ entry.saved = true; }
+    else if(useFolder){
       try{ await fsSaveVideo(folderName, name, finalBlob); entry.saved = true; }
       catch(err){
         useFolder = false;
