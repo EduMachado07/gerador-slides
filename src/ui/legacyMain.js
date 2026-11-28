@@ -1,5 +1,7 @@
 /* ui/legacyMain.js — Entrada da interface da v51 (antes src/main.js; Etapa 4, D-054).
    Código da v51 (index.html, commit ea122ef), separado em módulos na Etapa 1. */
+/* Etapa 4 (D-054): o CSS da v51 carrega com a interface da v51 (antes, um <link> no index.html). */
+import './styles.css';
 import { store } from '../core/store.js';
 import { defaultSeed, migrateState, openLibrary } from '../storage/library.js';
 import { renderSongsList } from './songsList.js';
