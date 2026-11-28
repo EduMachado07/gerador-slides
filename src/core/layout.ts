@@ -1,35 +1,41 @@
-/* core/layout.js — Layout "solto": giro, tamanhos e posições das palavras.
-   Código da v51 (index.html, commit ea122ef), separado em módulos na Etapa 1. */
+/* core/layout.ts — Layout "solto": giro, tamanhos e posições das palavras.
+   Código da v51 (index.html, commit ea122ef), separado em módulos e convertido para TypeScript na Etapa 1. */
+import type { Line, PlacedWord, PlanLine, SlideLayout } from './types.js';
+
+/** Medida do texto na v51: o layout "solto" usa (texto, estilo, tamanho); fitFontSize usa (texto, tamanho). */
+type Measure = (text: string, style: string, size: number) => number;
+export interface WordJitterOpts { minSizeMult?: number; maxSizeMult?: number; yJitterFrac?: number; maxRotationDeg?: number; gapFrac?: number }
+export interface LineLayoutOpts { maxRotationDeg?: number; boldSizeFrac?: number; scriptSizeFrac?: number; safeFrac?: number; jitterFrac?: number; overlap?: number; wordJitter?: WordJitterOpts }
 
 /* =========================================================================
    PURE LAYOUT/ANIMATION LOGIC (unit tested separately — see videoLogicV2.js)
    Mixed bold+script "poster" typography: whole-block rotation, per-line
    deterministic jitter/size fit, staggered per-line reveal.
    ========================================================================= */
-export function hashStr(s){
+export function hashStr(s: string | number | null | undefined): number {
   var h = 0; s = String(s||'');
   for(var i=0;i<s.length;i++){ h = (h*31 + s.charCodeAt(i))|0; }
   return h;
 }
-export function seededRandom(seed){
+export function seededRandom(seed: number): number {
   var x = Math.sin(seed*12.9898)*43758.5453;
   return x - Math.floor(x);
 }
-export function fitFontSize(measureAt, text, maxWidth, startSize, minSize, step){
+export function fitFontSize(measureAt: (text: string, size: number) => number, text: string, maxWidth: number, startSize: number, minSize: number, step?: number): number {
   step = step||2;
   var size = startSize;
   while(size > minSize && measureAt(text, size) > maxWidth){ size -= step; }
   while(size > 4 && measureAt(text, size) > maxWidth){ size -= step; }
   return size;
 }
-export function computeLineYPositions(lineHeights, overlapFactor){
+export function computeLineYPositions(lineHeights: number[], overlapFactor: number): number[] {
   var spacings = lineHeights.map(function(hh){ return hh*overlapFactor; });
-  var positions = []; var cursor = 0;
+  var positions: number[] = []; var cursor = 0;
   spacings.forEach(function(sp){ positions.push(cursor + sp/2); cursor += sp; });
   var total = cursor;
   return positions.map(function(p){ return p - total/2; });
 }
-export function computeWordsForLine(seed, text, style, baseFontSize, measureAt, opts){
+export function computeWordsForLine(seed: number, text: string, style: string, baseFontSize: number, measureAt: Measure, opts?: WordJitterOpts): { words: PlacedWord[]; totalWidth: number; maxFontSize: number } {
   opts = opts || {};
   var minMult = opts.minSizeMult != null ? opts.minSizeMult : 0.75;
   var maxMult = opts.maxSizeMult != null ? opts.maxSizeMult : 1.4;
@@ -39,7 +45,7 @@ export function computeWordsForLine(seed, text, style, baseFontSize, measureAt, 
 
   var words = text.split(' ').filter(function(w){ return w.length > 0; });
   if(words.length === 0) words = [''];
-  var placed = [];
+  var placed: PlacedWord[] = [];
   var cursorX = 0;
   var maxFontSize = 0;
 
@@ -58,10 +64,10 @@ export function computeWordsForLine(seed, text, style, baseFontSize, measureAt, 
   });
 
   var totalWidth = cursorX - (words.length ? baseFontSize*gapFrac : 0);
-  placed.forEach(function(p){ p.xOffset = p.xStart - totalWidth/2 + p.textWidth/2; });
+  placed.forEach(function(p: PlacedWord){ p.xOffset = p.xStart - totalWidth/2 + p.textWidth/2; });
   return { words: placed, totalWidth: totalWidth, maxFontSize: maxFontSize };
 }
-export function fitWordJitterLine(seed, text, style, startBaseSize, minSize, safeWidth, measureAt, opts){
+export function fitWordJitterLine(seed: number, text: string, style: string, startBaseSize: number, minSize: number, safeWidth: number, measureAt: Measure, opts?: WordJitterOpts): { baseSize: number; layout: ReturnType<typeof computeWordsForLine> } {
   var base = startBaseSize;
   var result = computeWordsForLine(seed, text, style, base, measureAt, opts);
   var guard = 0;
@@ -82,7 +88,7 @@ export function fitWordJitterLine(seed, text, style, startBaseSize, minSize, saf
   }
   return { baseSize: base, layout: result };
 }
-export function computeLineLayout(slideId, lines, w, h, measureAt, opts){
+export function computeLineLayout(slideId: string, lines: Line[], w: number, h: number, measureAt: Measure, opts?: LineLayoutOpts): SlideLayout {
   opts = opts || {};
   var seed = hashStr(slideId);
   var maxRotation = opts.maxRotationDeg != null ? opts.maxRotationDeg : 5;
@@ -94,12 +100,12 @@ export function computeLineLayout(slideId, lines, w, h, measureAt, opts){
   var jitterFrac = opts.jitterFrac != null ? opts.jitterFrac : 0.08;
   var overlap = opts.overlap != null ? opts.overlap : 0.92;
 
-  var planLines = lines.map(function(line, i){
+  var planLines: PlanLine[] = lines.map(function(line, i){
     var isScript = line.style === 'script';
     var text = isScript ? line.text : String(line.text||'').toUpperCase();
     var baseSize = isScript ? scriptBaseSize : boldBaseSize;
     var fullWidth = w * safeFrac;
-    var fitted = fitWordJitterLine(seed+(i+1)*53.7, text, line.style, baseSize, minSize, fullWidth, measureAt, opts.wordJitter);
+    var fitted = fitWordJitterLine(seed+(i+1)*53.7, text, line.style, baseSize, minSize, fullWidth, measureAt, opts!.wordJitter);
     var fittedSize = fitted.baseSize;
     var wordLayout = fitted.layout;
     var actualTextWidth = wordLayout.totalWidth;

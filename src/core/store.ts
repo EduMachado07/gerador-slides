@@ -1,4 +1,4 @@
-/* core/store.js — Estado compartilhado entre os módulos (antes, variáveis da IIFE da v51). */
+/* core/store.ts — Estado compartilhado entre os módulos (antes, variáveis da IIFE da v51). */
 
 /**
  * Cada campo é uma variável de topo da v51 que mais de 1 módulo reatribui.
@@ -25,4 +25,4 @@
  *   - claudeWait (integrations/claude/ui)
  *   - claudeSeen (integrations/claude/ui)
  */
-export const store = {};
+export const store: Record<string, any> = {};

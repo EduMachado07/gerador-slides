@@ -1,10 +1,12 @@
-/* core/fonts.js — Catálogo de fontes (negrito e script).
-   Código da v51 (index.html, commit ea122ef), separado em módulos na Etapa 1. */
+/* core/fonts.ts — Catálogo de fontes (negrito e script).
+   Código da v51 (index.html, commit ea122ef), separado em módulos e convertido para TypeScript na Etapa 1. */
+
+export interface FontDef { key: string; label: string; css: string; weight: string }
 
 /* =========================================================================
    FONT CATALOG (bold/display fonts + script/cursive fonts)
    ========================================================================= */
-export var BOLD_FONTS = [
+export var BOLD_FONTS: FontDef[] = [
   {key:'anton', label:'Anton', css:'"Anton", "Arial Black", sans-serif', weight:'400'},
   {key:'bebas', label:'Bebas Neue', css:'"Bebas Neue", sans-serif', weight:'400'},
   {key:'archivo', label:'Archivo Black', css:'"Archivo Black", sans-serif', weight:'900'},
@@ -26,7 +28,7 @@ export var BOLD_FONTS = [
   {key:'bungee', label:'Bungee', css:'"Bungee", sans-serif', weight:'400'},
   {key:'bigshoulders', label:'Big Shoulders Display', css:'"Big Shoulders Display", "Arial Narrow", sans-serif', weight:'900'}
 ];
-export var SCRIPT_FONTS = [
+export var SCRIPT_FONTS: FontDef[] = [
   {key:'alexbrush', label:'Alex Brush', css:'"Alex Brush", cursive', weight:'400'},
   {key:'dancing', label:'Dancing Script', css:'"Dancing Script", cursive', weight:'400'},
   {key:'yellowtail', label:'Yellowtail', css:'"Yellowtail", cursive', weight:'400'},
@@ -40,9 +42,9 @@ export var SCRIPT_FONTS = [
   {key:'parisienne', label:'Parisienne', css:'"Parisienne", cursive', weight:'400'},
   {key:'allura', label:'Allura', css:'"Allura", cursive', weight:'400'}
 ];
-export function findFontDef(list, key){
+export function findFontDef(list: FontDef[], key: string): FontDef {
   for(var i=0;i<list.length;i++){ if(list[i].key === key) return list[i]; }
   return list[0];
 }
-export function boldFontDef(key){ return findFontDef(BOLD_FONTS, key || 'anton'); }
-export function scriptFontDef(key){ return findFontDef(SCRIPT_FONTS, key || 'alexbrush'); }
+export function boldFontDef(key?: string | null): FontDef { return findFontDef(BOLD_FONTS, key || 'anton'); }
+export function scriptFontDef(key?: string | null): FontDef { return findFontDef(SCRIPT_FONTS, key || 'alexbrush'); }

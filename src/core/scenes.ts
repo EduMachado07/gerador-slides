@@ -1,12 +1,14 @@
-/* core/scenes.js — Lista das cenas animadas e níveis de velocidade do fundo.
-   Código da v51 (index.html, commit ea122ef), separado em módulos na Etapa 1. */
+/* core/scenes.ts — Lista das cenas animadas e níveis de velocidade do fundo.
+   Código da v51 (index.html, commit ea122ef), separado em módulos e convertido para TypeScript na Etapa 1. */
+
+export interface SceneDef { key: string; num: number; label: string; cycleMs: number; light?: boolean }
 
 /* =========================================================================
-   CENAS ANIMADAS — 10 fundos realistas em WebGL2, embutidos no arquivo.
+   CENAS ANIMADAS — 17 fundos realistas em WebGL2, embutidos no arquivo.
    Cada cena é um shader em loop fechado: o tempo t em [0,1) vem do quadro
    que está sendo gravado (nada é baixado da internet).
    ========================================================================= */
-export var SCENES = [
+export var SCENES: SceneDef[] = [
   {key:'estrelas_a3',  num:1,  label:'Céu estrelado — Via Láctea',     cycleMs:12000},
   {key:'estrelas_b3',  num:2,  label:'Céu estrelado — Lua e lago',     cycleMs:12000},
   {key:'amanhecer_a3', num:3,  label:'Amanhecer — Montanhas',          cycleMs:12000},
@@ -25,12 +27,12 @@ export var SCENES = [
   {key:'papel_laranja', num:16, label:'Papel — Respingos laranja', cycleMs:12000, light:true},
   {key:'vermelho_riscos', num:17, label:'Vermelho — Riscos e poeira', cycleMs:12000}
 ];
-export var SCENES_BY_KEY = {};
+export var SCENES_BY_KEY: Record<string, SceneDef> = {};
 SCENES.forEach(function(sc){ SCENES_BY_KEY[sc.key] = sc; });
 /* Velocidade do fundo: voltas COMPLETAS por slide (ciclo fechado = sem emenda quando o Holyrics repete o arquivo) */
-export var SPEED_LEVELS = {
+export var SPEED_LEVELS: Record<string, { label: string; loops: number }> = {
   slow:{label:'Devagar', loops:1},
   mid: {label:'Médio',   loops:2},
   fast:{label:'Rápido',  loops:3}
 };
-export var SCENE_ALIAS = {rio_corrente:'agua_lago'};
+export var SCENE_ALIAS: Record<string, string> = {rio_corrente:'agua_lago'};

@@ -1,18 +1,19 @@
-/* core/timing.js — Tempos das animações de entrada.
-   Código da v51 (index.html, commit ea122ef), separado em módulos na Etapa 1. */
+/* core/timing.ts — Tempos das animações de entrada.
+   Código da v51 (index.html, commit ea122ef), separado em módulos e convertido para TypeScript na Etapa 1. */
 import { OV_DUR_MS } from './straightLayout.js';
+import type { TimedLine, TimingOpts } from './types.js';
 
 /* v48 — animações "em bloco" (fade, slideup + as novas) e como elas aparecem.
    fade/slideup sem escolha explícita seguem EXATAMENTE como sempre foram; as novas entram uma palavra de cada vez por padrão. */
-export var BLOCK_DUR = { fade:700, slideup:700, zoom:650, foco:800, impacto:520, esquerda:700 };
+export var BLOCK_DUR: Record<string, number> = { fade:700, slideup:700, zoom:650, foco:800, impacto:520, esquerda:700 };
 export var REVEAL_WORD_MS = 260, REVEAL_LINE_MS = 520, LETRAS_MS = 42, LETRAS_FADE_MS = 320;
-export function revealMode(animType, reveal){
+export function revealMode(animType: string, reveal?: string | null): string | null {
   if(!BLOCK_DUR[animType]) return null;                                  /* typewriter, word, letras já entram aos poucos */
   if(reveal === 'palavra' || reveal === 'linha' || reveal === 'tudo') return reveal;
   return (animType === 'fade' || animType === 'slideup') ? null : 'palavra';
 }
-export function wordCountOf(text){ return String(text || '').split(' ').filter(function(w){ return w.length > 0; }).length; }
-export function lineAnimDurationMs(animType, text, opts){
+export function wordCountOf(text: unknown): number { return String(text || '').split(' ').filter(function(w){ return w.length > 0; }).length; }
+export function lineAnimDurationMs(animType: string, text: string, opts?: TimingOpts): number {
   opts = opts || {};
   var speedMult = opts.speedMult || 1;
   if(animType==='typewriter') return text.length*(opts.msPerChar||32)*speedMult;
@@ -28,11 +29,11 @@ export function lineAnimDurationMs(animType, text, opts){
 /* v45 — instante (ms) em que cada linha COMEÇA a entrar.
    Junto (padrão, como sempre foi): uma atrás da outra com intervalo fixo (staggerMs).
    Em seguida (opts.seq): a próxima só começa quando a anterior terminou de entrar + a pausa (opts.pauseMs). */
-export function computeLineStartsMs(animType, planLines, opts){
+export function computeLineStartsMs(animType: string, planLines: TimedLine[], opts?: TimingOpts): number[] {
   opts = opts || {};
-  var n = planLines.length, starts = new Array(n), i;
+  var n = planLines.length, starts: number[] = new Array(n), i: number;
   if(n && planLines[0].ov){                       /* v48: palavra gigante — uma palavra de cada vez, na ordem (rank) escolhida */
-    for(i = 0; i < n; i++) starts[i] = (planLines[i].ov.rank || 0) * (planLines[i].ov.stepMs || OV_DUR_MS) * (opts.speedMult || 1);
+    for(i = 0; i < n; i++) starts[i] = (planLines[i].ov!.rank || 0) * (planLines[i].ov!.stepMs || OV_DUR_MS) * (opts.speedMult || 1);
     return starts;
   }
   if(animType === 'letras' && !opts.seq){ opts = Object.assign({}, opts, {seq: true, pauseMs: Math.round(160 * (opts.speedMult || 1))}); }   /* letra por letra: uma linha de cada vez */
@@ -55,7 +56,7 @@ export function computeLineStartsMs(animType, planLines, opts){
   }
   return starts;
 }
-export function totalDurationMsV2(animType, planLines, opts){
+export function totalDurationMsV2(animType: string, planLines: TimedLine[], opts?: TimingOpts): number {
   opts = opts || {};
   var holdMs = (opts.holdSec != null ? opts.holdSec : 14) * 1000;
   var starts = computeLineStartsMs(animType, planLines, opts);
@@ -67,7 +68,5 @@ export function totalDurationMsV2(animType, planLines, opts){
   });
   return maxEnd + holdMs;
 }
-/* =========================================================================
-   RECORD ONE SLIDE (canvas -> MediaRecorder -> webm Blob)
-   ========================================================================= */
+/* Intervalo padrão entre as linhas (modo "junto"), em ms. */
 export var STAGGER_MS = 150;

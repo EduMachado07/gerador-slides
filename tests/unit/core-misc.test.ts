@@ -36,7 +36,7 @@ describe('core/scenes', () => {
 });
 
 describe('core/style', () => {
-  const BGS = [null, { type: 'scene', value: 'papel_tinta' }, { type: 'scene', value: 'fumaca_azul' }, { type: 'scene', value: 'fogo_a3' }, { type: 'color', value: '#fff' }];
+  const BGS: any[] = [null, { type: 'scene', value: 'papel_tinta' }, { type: 'scene', value: 'fumaca_azul' }, { type: 'scene', value: 'fogo_a3' }, { type: 'color', value: '#fff' }];
   it('fundo azul padrão e fundo claro iguais à v51', () => {
     for (const bg of BGS) {
       expect(style.isBlueDefaultBg(bg)).toBe(v51.isBlueDefaultBg(bg));
@@ -48,7 +48,7 @@ describe('core/style', () => {
   it('palavra-fantasma igual à v51', () => {
     const titulos = ['Porque Ele Vive (Harpa 545)', 'Grande é o Senhor', 'Rei dos reis — Ao vivo', 'A luz / versão 2', 'Oh, quão lindo esse nome é', '', 'De da do'];
     for (const t of titulos) expect(style.suggestGhostWord(t), t).toBe(v51.suggestGhostWord(t));
-    for (const sg of [{ title: 'Santo Espírito' }, { title: 'Santo Espírito', ghostAuto: false, ghostWord: 'X' }]) {
+    for (const sg of [{ title: 'Santo Espírito' }, { title: 'Santo Espírito', ghostAuto: false, ghostWord: 'X' }] as any[]) {
       const a = { ...sg }, b = { ...sg };
       style.refreshGhost(a); v51.refreshGhost(b);
       expect(a).toEqual(b);
