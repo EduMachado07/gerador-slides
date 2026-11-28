@@ -20,8 +20,8 @@ Objetivo: mostrar o estado do projeto e registrar cada decisão com data e motiv
 
 | Item | Situação |
 | --- | --- |
-| Fase | Etapa 0 em andamento. |
-| Etapa atual | Etapa 0 — Preparação |
+| Fase | Etapa 0 concluída, com 2 tarefas adiadas (D-029). |
+| Etapa atual | Etapa 1 — MVP |
 | Próxima entrega | MVP (`v1.0.0`): app da v51 em módulos, com testes |
 | Bloqueio | Nenhum. A permissão do autor é verbal (D-025). |
 
@@ -30,14 +30,14 @@ Tarefas da Etapa 0:
 | Tarefa | Situação |
 | --- | --- |
 | 1. Permissão do autor | Verbal (D-025). Falta o registro por escrito. |
-| 2. Licença | Pendente. Fora do escopo desta rodada. |
+| 2. Licença | Dispensada: o projeto segue sem arquivo `LICENSE` (D-028). |
 | 3. Repositório do fork com o histórico | Concluída: `EduMachado07/gerador-slides` |
 | 4. Tag `v51-original` | Concluída: commit `ea122ef` (D-026) |
 | 5. Apagar a pasta `versoes/` | Concluída |
-| 6. Linha de base no PC do Holyrics | Pendente (T0.01, T0.02) |
-| 7. Linha de base no notebook de voluntário | Pendente (T0.01, T0.02) |
-| 8. Bibliotecas reais dos voluntários | Pendente (T0.03) |
-| 9. Arquivo do Figma | Em andamento |
+| 6. Linha de base no PC do Holyrics | Adiada para a validação final (D-029) |
+| 7. Linha de base no notebook de voluntário | Adiada para a validação final (D-029) |
+| 8. Bibliotecas reais dos voluntários | Adiada para a validação final (D-029) |
+| 9. Arquivo do Figma | Concluída: primeira versão com 38 frames e protótipo (D-027). O teste com voluntários fica para antes da Etapa 4. |
 
 Ferramentas de teste da Etapa 0, na pasta `tests/etapa0/`:
 
@@ -47,17 +47,16 @@ Ferramentas de teste da Etapa 0, na pasta `tests/etapa0/`:
 
 Próximas ações:
 
-1. Medir a linha de base nos 2 PCs com o medidor (seção 3).
-2. Pedir 2 ou 3 bibliotecas reais da v51 aos voluntários e executar o T0.03.
-3. Pedir ao autor o registro da permissão por escrito.
-4. Combinar a licença com o autor.
-5. Concluir o arquivo do Figma com a estrutura de [`04-design-figma.md`](04-design-figma.md).
+1. Iniciar a Etapa 1 (MVP).
+2. Pedir ao autor o registro da permissão por escrito.
+3. Fazer o teste do protótipo com 3 voluntários, conforme a seção 8 de [`04-design-figma.md`](04-design-figma.md).
+4. Na validação final: medir a linha de base na v51 (tag `v51-original`) e executar o T0.03 com bibliotecas reais (D-029).
 
 ## 2. Status por etapa
 
 | Etapa | Status | Início | Fim | Versão | Observação |
 | --- | --- | --- | --- | --- | --- |
-| 0 — Preparação | Em andamento | 28/11/2026 | — | — | Faltam a linha de base, as bibliotecas reais e a licença |
+| 0 — Preparação | Concluída | 28/11/2026 | 28/11/2026 | — | Licença dispensada (D-028). Linha de base e bibliotecas reais adiadas (D-029). |
 | 1 — MVP | Não iniciada | — | — | `v1.0.0` | — |
 | 2 — Dados | Não iniciada | — | — | `v1.1.0` | — |
 | 3 — Desempenho | Não iniciada | — | — | `v1.2.0` | — |
@@ -74,7 +73,7 @@ Valores de status:
 
 ## 3. Linha de base de desempenho
 
-Preencha esta tabela na Etapa 0. Use a v51 original (tag `v51-original`) e a música de exemplo. Use o medidor `tests/etapa0/medidor-desempenho.js`.
+Preencha esta tabela na validação final (D-029). Use a v51 original (tag `v51-original`) e a música de exemplo. Use o medidor `tests/etapa0/medidor-desempenho.js`.
 
 Configuração da medição:
 
@@ -129,6 +128,9 @@ Regras do registro:
 | D-024 | 28/11/2026 | O agente de IA espera a aprovação do plano em tarefas que alteram mais de 3 arquivos | Tarefas grandes precisam de revisão antes da mudança. Tarefas pequenas seguem sem espera. | Aprovação em toda tarefa; nenhuma aprovação | Aceita |
 | D-025 | 28/11/2026 | A permissão do autor para o fork é verbal e concedida. O trabalho no código começa. | O autor autorizou o fork em conversa. O registro por escrito fica pendente. | Esperar o registro por escrito | Aceita |
 | D-026 | 28/11/2026 | O nome “v51” é a referência do projeto para o commit `ea122ef`. A tag `v51-original` aponta para esse commit. | Os docs analisaram o arquivo de `ea122ef`. O `index.html` desse commit tem o selo `v52` no título e no `sw.js`. A v51 do autor é o commit `66d7bf9`. | Tag `v52-original` com troca do nome nos docs; 2 tags | Aceita |
+| D-027 | 28/11/2026 | O arquivo do Figma usa 3 páginas com seções no lugar de 7 páginas | O plano Starter do Figma permite 3 páginas. As seções mantêm os nomes da estrutura do `04`. No plano de estudante, a estrutura continua para manter o protótipo e os IDs das telas. | Plano pago do Figma; 7 páginas após a troca de plano | Aceita |
+| D-028 | 28/11/2026 | O projeto segue sem arquivo `LICENSE` | Escolha do desenvolvedor. A permissão verbal do autor (D-025) autoriza o fork. Sem licença, o código continua com todos os direitos reservados ao autor. | Licença MIT combinada com o autor | Aceita |
+| D-029 | 28/11/2026 | Adiar a linha de base (T0.01, T0.02) e as bibliotecas reais (T0.03) para a validação final | O desenvolvedor não tem acesso aos PCs e às bibliotecas agora. A tag `v51-original` preserva a v51, então a medição pode acontecer depois. Até lá, os testes de migração usam fixtures. | Parar o desenvolvimento até a medição | Aceita |
 
 ## 5. Histórico
 
@@ -141,6 +143,10 @@ Regras do registro:
 | 28/11/2026 | Reorganização da documentação | `01` vira `README.md`; criação do `CLAUDE.md`; docs `02` a `04` na STE-80 |
 | 28/11/2026 | Revisão da Lupa nos 5 arquivos | 12 correções aplicadas; regra de permissão do `CLAUDE.md` reforçada |
 | 28/11/2026 | Início da Etapa 0 | Permissão verbal registrada (D-025). Tag `v51-original` (D-026). Pasta `versoes/` apagada. Docs renomeados para `02`, `03` e `04`. Ferramentas de teste em `tests/etapa0/`. |
+| 28/11/2026 | Início do design no Figma | Arquivo “Slides Animados para o Holyrics — Design” criado com 3 páginas (D-027). Fundamentos (22 variáveis, 6 estilos de texto, 25 ícones), 15 componentes e telas T01 a T04 criados. O limite de chamadas do plano Starter interrompeu o trabalho. |
+| 28/11/2026 | Conclusão da primeira versão do design | Time no plano de estudante. Telas T05 a T10, diagrama de fluxos (seção `03 Fluxos`) e protótipo “Fluxo principal” criados. |
+| 28/11/2026 | Estados das telas e navegação do protótipo | 38 frames: todos os estados da seção 7 do `04`. Itens do menu lateral ligados no protótipo em todas as telas. |
+| 28/11/2026 | Fim da Etapa 0 | Licença dispensada (D-028). Linha de base e bibliotecas reais adiadas para a validação final (D-029). |
 
 ## 6. Como atualizar este documento
 

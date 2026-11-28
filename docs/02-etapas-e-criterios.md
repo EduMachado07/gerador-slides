@@ -111,9 +111,9 @@ Resultado esperado: repositório com licença, tag e tabela de linha de base pre
 ### 4.2 Critérios de aceitação
 
 - [ ] O arquivo `03-status-e-decisoes.md` registra a permissão do autor, com data.
-- [ ] O repositório tem um arquivo `LICENSE` aceito pelo autor.
+- [x] ~~O repositório tem um arquivo `LICENSE` aceito pelo autor.~~ Dispensado (D-028).
 - [ ] A tag `v51-original` aponta para o commit `ea122ef` ou equivalente.
-- [ ] A tabela de linha de base tem 4 valores por PC.
+- [ ] A tabela de linha de base tem 4 valores por PC. Adiado para a validação final (D-029).
 
 ### 4.3 Testes
 
@@ -168,7 +168,7 @@ Resultado esperado: o app publicado tem o mesmo comportamento da v51.
 - [ ] Os quadros de referência das 3 fixtures principais têm diferença de 0,5% dos pixels ou menos.
 - [ ] Uma biblioteca da v51 importa sem perda de músicas, slides ou configurações.
 - [ ] O app abre offline depois da primeira visita, com todas as fontes.
-- [ ] O tempo por quadro fica até 10% acima da linha de base.
+- [ ] O tempo por quadro fica até 10% acima da linha de base. A medição acontece na validação final (D-029).
 - [ ] O checklist de paridade (5.4) passa no PC do Holyrics.
 
 ### 5.4 Checklist de paridade com a v51

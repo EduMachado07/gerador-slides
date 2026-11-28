@@ -69,17 +69,35 @@ Meta: o voluntário conclui o fluxo em 5 minutos ou menos, sem ajuda.
 
 ## 4. Estrutura do arquivo no Figma
 
-### Páginas
+### Limites do plano Starter
 
-| Página | Conteúdo |
-| --- | --- |
-| `00 Capa` | Nome do projeto, versão do design, status, link para este documento |
-| `01 Fundamentos` | Variáveis de cor, tipografia, espaçamento, raios, ícones, grade |
-| `02 Componentes` | Componentes com variantes e estados (seção 6) |
-| `03 Fluxos` | Diagrama do fluxo principal e dos fluxos secundários |
-| `04 Telas` | 1 frame por tela e por estado (seção 7) |
-| `05 Protótipo` | Fluxo clicável do teste com voluntários |
-| `99 Arquivo` | Versões descartadas, para consulta |
+O arquivo nasceu no plano Starter do Figma (decisão D-027). O plano Starter tem 2 limites:
+
+- **Páginas:** no máximo 3 por arquivo.
+- **Chamadas do agente de IA:** um número limitado de chamadas pela conexão do Figma com o Claude.
+
+Regras para trabalhar com os limites:
+
+- Use seções do Figma no lugar de páginas extras.
+- Mantenha os nomes das seções iguais aos nomes da estrutura original.
+- Em trabalho com agente de IA, junte várias telas em 1 chamada.
+- Peça a captura de tela dentro da mesma chamada que cria a tela.
+
+Em 28/11/2026, o time passou para o plano de estudante do Figma. O plano de estudante não tem o limite de 3 páginas. A estrutura de 3 páginas continua. Motivo: o protótipo e os IDs das telas ficam estáveis.
+
+### Páginas e seções
+
+| Página | Seção | Conteúdo |
+| --- | --- | --- |
+| `01 Fundamentos e componentes` | `00 Capa` | Nome do projeto, versão do design, status, mapa das páginas |
+| `01 Fundamentos e componentes` | `01 Fundamentos` | Variáveis de cor, tipografia, espaçamento, raios, ícones, grade |
+| `01 Fundamentos e componentes` | `02 Componentes` | Componentes com variantes e estados (seção 6) |
+| `02 Telas e protótipo` | `03 Fluxos` | Diagrama do fluxo principal e dos fluxos secundários |
+| `02 Telas e protótipo` | `04 Telas` | 1 frame por tela e por estado (seção 7) |
+| `02 Telas e protótipo` | — | Protótipo: fluxo clicável “Fluxo principal” entre os frames da seção `04 Telas` |
+| `99 Arquivo` | — | Versões descartadas, para consulta |
+
+O protótipo fica na mesma página das telas. Motivo: o Figma liga só frames da mesma página.
 
 ### Convenções
 
@@ -467,7 +485,7 @@ Desenhe esta tela depois da aprovação do fluxo principal.
 
 ## 8. Protótipo e teste com voluntários
 
-Faça o teste antes da Etapa 4. Use a página `05 Protótipo`.
+Faça o teste antes da Etapa 4. Use o fluxo “Fluxo principal” da página `02 Telas e protótipo`.
 
 1. Ligue as telas T01 → T02 → T03 → T05 com os dados da música de exemplo.
 2. Ligue o T03 ao T04.
