@@ -5,7 +5,7 @@
  * O quadro de referência compara sempre a v51 com o código novo (`REF_NEW_URL`).
  */
 export type Target = 'v51' | 'app';
-export const TARGET: Target = (process.env.E2E_TARGET as Target) || 'v51';
+export const TARGET: Target = (process.env.E2E_TARGET as Target) || 'app';
 export const URLS: Record<Target, string> = { v51: 'http://localhost:4174/', app: 'http://localhost:4173/' };
 export const APP_URL = URLS[TARGET];
 export const REF_V51_URL = URLS.v51;
