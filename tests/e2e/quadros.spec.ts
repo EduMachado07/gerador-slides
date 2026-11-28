@@ -1,11 +1,12 @@
 // T1.06 — drawFrame em 0 s, 2 s e 8 s de cada fixture: diferença de 0,5% dos pixels ou menos.
+// T3.07 — os mesmos quadros, desenhados no Web Worker (OffscreenCanvas), contra a v51.
 // A v51 e o código novo desenham no mesmo navegador ("ao vivo", D-030); as imagens não ficam no repositório.
 import { expect, test, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
-import { REF_NEW_URL, REF_V51_URL } from './helpers/targets';
+import { REF_NEW_URL, REF_V51_URL, TARGET } from './helpers/targets';
 import { FIXTURES } from './helpers/app';
 
 const W = 960, H = 600;
@@ -20,13 +21,17 @@ async function openRef(page: Page, url: string) {
   await page.waitForFunction(() => !!(window as any).__refHook, null, { timeout: 30_000 });
   await page.addScriptTag({ content: RENDER_SRC });
 }
-async function render(page: Page, song: any, idx: number, t: number): Promise<PNG> {
-  const url = await page.evaluate(([s, i, tt, w, h]) => (window as any).__renderRef((window as any).__refHook, s, i, tt, w, h), [song, idx, t, W, H] as const);
+async function render(page: Page, song: any, idx: number, t: number, worker = false): Promise<PNG> {
+  const url = await page.evaluate(([s, i, tt, w, h, wk]) => (wk
+    ? (window as any).__renderRefWorker(s, i, tt, w, h)
+    : (window as any).__renderRef((window as any).__refHook, s, i, tt, w, h)), [song, idx, t, W, H, worker] as const);
   return PNG.sync.read(Buffer.from(url.split(',')[1], 'base64'));
 }
 
-for (const f of MAIN) {
-  test(`T1.06 quadros de referência: ${f}`, async ({ browser }, info) => {
+const MODES = [{ id: 'T1.06', worker: false }, { id: 'T3.07', worker: true }];
+for (const mode of MODES) for (const f of MAIN) {
+  test(`${mode.id} quadros de referência${mode.worker ? ' no worker' : ''}: ${f}`, async ({ browser }, info) => {
+    test.skip(mode.worker && TARGET === 'v51', 'A v51 não tem worker.');
     const song = JSON.parse(fs.readFileSync(path.join(FIXTURES, f), 'utf8')).musica;
     const ctxA = await browser.newContext(), ctxB = await browser.newContext();
     const a = await ctxA.newPage(), b = await ctxB.newPage();
@@ -36,7 +41,7 @@ for (const f of MAIN) {
     for (let i = 0; i < song.slides.length; i++) {
       for (const t of TIMES) {
         const ref = await render(a, song, i, t);
-        const got = await render(b, song, i, t);
+        const got = await render(b, song, i, t, mode.worker);
         const diff = new PNG({ width: W, height: H });
         const n = pixelmatch(ref.data, got.data, diff.data, W, H, { threshold: 0.1 });
         const frac = n / (W * H);

@@ -37,6 +37,7 @@
   },
   "dependencies": {
     "dexie": "^4.4.7",
+    "mediabunny": "^1.66.5",
     "mp4-muxer": "5.2.2"
   }
 }
