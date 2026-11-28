@@ -11,7 +11,7 @@ function diagLagWatch(){
   var iv = setInterval(function(){ var n = performance.now(); max = Math.max(max, n - last - 40); last = n; }, 40);
   return function(){ clearInterval(iv); return Math.max(0, Math.round(max)); };
 }
-async function runDiagnostic(setStatus){
+export async function runDiagnostic(setStatus){
   var L = [], wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms || 0); }); };
   function add(x){ L.push(x); }
   var W = 1920, H = 1200, FPS = 24, HOLD = 16;
