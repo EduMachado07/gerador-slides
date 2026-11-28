@@ -1,6 +1,7 @@
 /* render/prepare.js — Fontes e preparação do slide para o desenho.
    Código da v51 (index.html, commit ea122ef), separado em módulos na Etapa 1. */
-import { BOLD_FONTS, SCRIPT_FONTS, boldFontDef, scriptFontDef } from '../core/fonts.js';
+import { boldFontDef, scriptFontDef } from '../core/fonts.js';
+import { ensureFontsForItems } from './fontLoader.js';
 import { SceneGL } from './sceneGL.js';
 import { fundosUrl } from '../storage/fundos.js';
 import { loadPastaVideo, pastaMakeState } from './pastaVideo.js';
@@ -9,24 +10,11 @@ import { makeDitherCanvas } from './colorflow.js';
 import { computeSlidePlan } from './slidePlan.js';
 import { drawTexture, fontStringFor } from './background.js';
 
-var fontsReadyPromise = null;
-export function ensureFontsReady(){
-  if(!fontsReadyPromise){
-    fontsReadyPromise = (async function(){
-      var all = BOLD_FONTS.concat(SCRIPT_FONTS);
-      for(var i=0;i<all.length;i++){
-        try{ await document.fonts.load(all[i].weight + ' 100px ' + all[i].css); }catch(e){}
-      }
-      try{ await document.fonts.ready; }catch(e){}
-    })();
-  }
-  return fontsReadyPromise;
-}
 /* Prepara tudo que um slide precisa para ser desenhado (canvas, fundo, layout, duração).
    realtime=true: o vídeo de fundo toca sozinho (gravação em tempo real);
    realtime=false: o quadro é escolhido por busca (gravação quadro a quadro). */
 export async function prepareSlide(item, opts, realtime){
-  await ensureFontsReady();
+  await ensureFontsForItems([item]);      /* Etapa 3: só as fontes deste slide (antes, todas na abertura) */
 
   var canvas = document.createElement('canvas');
   canvas.width = opts.width; canvas.height = opts.height;

@@ -5,7 +5,6 @@ import { defaultSeed, migrateState, openLibrary } from './storage/library.js';
 import { renderSongsList } from './ui/songsList.js';
 import { refreshExportPickers } from './ui/exportView.js';
 import { refreshDataCard } from './ui/dataCard.js';
-import { ensureFontsReady } from './render/prepare.js';
 import { setupFundos } from './storage/fundos.js';
 import { setupFundosUi } from './ui/fundosUi.js';
 import { setupNav } from './ui/nav.js';
@@ -81,5 +80,5 @@ setupGroupFolderUi();
 
 init();
 
-/* Etapa 1: as fontes saíram do HTML (antes, base64). Todas carregam na abertura, como na v51. */
-ensureFontsReady();
+/* Etapa 3: as fontes carregam sob demanda, só as do slide desenhado (render/fontLoader.js).
+   O service worker guarda todas no cache na primeira visita: o app continua funcionando sem internet. */

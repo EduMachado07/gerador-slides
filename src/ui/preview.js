@@ -13,7 +13,7 @@ import { STAGGER_MS, computeLineStartsMs, totalDurationMsV2 } from '../core/timi
 import { makeDitherCanvas } from '../render/colorflow.js';
 import { drawTexture, fontStringFor } from '../render/background.js';
 import { drawFrame } from '../render/drawFrame.js';
-import { ensureFontsReady } from '../render/prepare.js';
+import { ensureFontsForItems } from '../render/fontLoader.js';
 import { seekVideo } from '../export/record.js';
 
 /* =========================================================================
@@ -64,7 +64,7 @@ export async function prevDraw(row, idx, play, onlyIfChanged){
   box._sig = sig;
   var token = (box._tok = (box._tok || 0) + 1);
   if(prevAnimId[sl.id]){ cancelAnimationFrame(prevAnimId[sl.id]); delete prevAnimId[sl.id]; }
-  try{ await ensureFontsReady(); }catch(e){}
+  try{ await ensureFontsForItems([item0]); }catch(e){}      /* Etapa 3: só as fontes deste slide */
   var item = buildProgramFromSong(store.editingSong)[idx];
   if(!item || token !== box._tok || !box.isConnected) return;
   var bg = item.bg, videoEl = null, imgEl = null, texCanvas = null;

@@ -14,7 +14,17 @@ import { drawTexture, fontStringFor } from '/src/render/background.js';
 import { makeDitherCanvas } from '/src/render/colorflow.js';
 import { drawFrame } from '/src/render/drawFrame.js';
 import { ensureFontsForItems } from '/src/render/fontLoader.js';
-import { lineEntryOfItem } from '/src/export/jobs.js';
+
+/* Cópia de lineEntryOfItem (export/jobs.js): jobs.js importa módulos da interface (DOM) e não carrega no worker.
+   No app, a thread principal calcula a entrada das linhas e manda pronta para o worker. */
+function lineEntryOfItem(item, base) {
+  const o = item && item.lineEntry;
+  if (o && (o.mode === 'seq' || o.mode === 'junto')) {
+    const p = (typeof o.pauseSec === 'number' && o.pauseSec >= 0) ? o.pauseSec : base.pauseSec;
+    return { seq: o.mode === 'seq', pauseSec: Math.min(10, p) };
+  }
+  return base;
+}
 
 const H = {
   buildProgramFromSong, drawTexture, makeDitherCanvas, hashStr, fontStringFor,
