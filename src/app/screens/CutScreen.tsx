@@ -45,7 +45,7 @@ export function CutScreen() {
   const total = info ? info.duration : 1;
 
   return (
-    <div className="flex flex-col gap-6 px-8 py-6">
+    <div className="flex flex-col gap-6 px-4 py-4 md:px-8 md:py-6">
       <div>
         <h1 className="m-0 text-display">Cortar vídeo</h1>
         <p className="m-0 mt-1 text-muted">Transforme 1 vídeo do Canva em 1 vídeo por estrofe, para usar como fundo de cada slide no Holyrics.</p>
@@ -65,7 +65,7 @@ export function CutScreen() {
       {cut.error && <p role="alert" className="m-0 rounded-field border border-danger/40 bg-danger/10 px-4 py-3 text-danger">{cut.error}</p>}
 
       {info && (
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
           <div className="flex min-w-0 flex-col gap-4">
             <Card title="Vídeo">
               <p className="m-0 flex flex-wrap gap-x-6 gap-y-1">

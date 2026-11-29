@@ -68,7 +68,7 @@ export interface ToastItem { id: number; text: string; kind: 'sucesso' | 'erro' 
 
 export function Toasts({ items, onClose }: { items: ToastItem[]; onClose: (id: number) => void }) {
   return (
-    <div id="avisos" aria-live="polite" className="pointer-events-none fixed right-6 bottom-6 z-50 flex w-[380px] max-w-[92vw] flex-col gap-2">
+    <div id="avisos" aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-50 flex flex-col gap-2 md:inset-x-auto md:right-6 md:bottom-6 md:w-[380px]">
       {items.map((t) => (
         <div key={t.id} role="status" className="pointer-events-auto flex items-start gap-3 rounded-card border border-line bg-elevated px-4 py-3 shadow-lg">
           {t.kind === 'sucesso' ? <CircleCheck size={20} aria-hidden className="text-success" /> : t.kind === 'erro' ? <CircleX size={20} aria-hidden className="text-danger" /> : <Info size={20} aria-hidden className="text-info" />}

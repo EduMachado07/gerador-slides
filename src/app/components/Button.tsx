@@ -21,10 +21,11 @@ const VARIANT: Record<ButtonVariant, string> = {
 
 export const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 
-export function buttonClass(variant: ButtonVariant = 'secondary', size: 'M' | 'L' = 'M', extra = ''): string {
+/** `iconOnly`: botão só com ícone; no iPhone, a largura cai para 40 px (D-067). */
+export function buttonClass(variant: ButtonVariant = 'secondary', size: 'M' | 'L' = 'M', extra = '', iconOnly = false): string {
   return [
     'inline-flex items-center justify-center gap-2 rounded-field font-semibold whitespace-nowrap transition',
-    size === 'L' ? 'h-12 px-5 text-body' : 'h-10 px-4 text-body',
+    size === 'L' ? 'h-12 px-5 text-body' : iconOnly ? 'h-10 px-2.5 sm:px-4 text-body' : 'h-10 px-4 text-body',
     VARIANT[variant],
     'disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:brightness-100',
     FOCUS_RING,
@@ -36,7 +37,7 @@ export function Button({ variant = 'secondary', size = 'M', loading = false, ico
   return (
     <button
       type={type}
-      className={buttonClass(variant, size, className)}
+      className={buttonClass(variant, size, className, !children && !loading)}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...rest}

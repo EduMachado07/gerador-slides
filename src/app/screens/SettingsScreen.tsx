@@ -42,7 +42,7 @@ function ChurchTemplateForm() {
     toast('Modelo salvo. As músicas novas recebem este visual.');
   }
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,520px)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,520px)]">
       <div className="flex flex-col gap-4">
         <Card title="Tipografia e cores" actions={dirty ? <Badge tone="warning">alterações sem salvar</Badge> : null}>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -121,7 +121,7 @@ export function SettingsScreen() {
     refs.current[n]?.focus();
   }
   return (
-    <div className="flex flex-col gap-6 px-8 py-6">
+    <div className="flex flex-col gap-6 px-4 py-4 md:px-8 md:py-6">
       <h1 className="m-0 text-display">Configurações</h1>
       <div role="tablist" aria-label="Configurações" className="flex gap-6 border-b border-line">
         {TABS.map((t, i) => (

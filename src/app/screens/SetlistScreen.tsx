@@ -21,7 +21,7 @@ export function SetlistScreen() {
   const counts = (id: string) => { const s = list.find((x) => x.id === id)!; return setlistSongs(s).songs.length; };
 
   return (
-    <div className="flex flex-col gap-6 px-8 py-6">
+    <div className="flex flex-col gap-6 px-4 py-4 md:px-8 md:py-6">
       <header className="flex flex-wrap items-center gap-4">
         <h1 className="m-0 flex-1 text-display">Repertório</h1>
         <Button variant="primary" size="L" icon={<Plus size={20} aria-hidden />} onClick={createSetlist} disabled={busy}>Novo repertório</Button>
@@ -31,7 +31,7 @@ export function SetlistScreen() {
         <EmptyState icon={<CalendarDays size={40} aria-hidden />} title="Nenhum repertório ainda"
           text="Monte a lista de músicas de um culto e gere os vídeos de todas de uma vez." />
       ) : (
-        <div className="grid gap-6 xl:grid-cols-[320px_minmax(0,1fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[320px_minmax(0,1fr)]">
           <nav aria-label="Lista de repertórios">
             <ul aria-label="Repertórios" className="m-0 flex list-none flex-col gap-2 p-0">
               {list.map((s) => {
@@ -52,7 +52,7 @@ export function SetlistScreen() {
           </nav>
 
           {!open ? <p className="m-0 text-muted">Escolha um repertório na lista ou crie um novo.</p> : (
-            <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_340px]">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-6 2xl:grid-cols-[minmax(0,1fr)_340px]">
               <Card title={setlistTitle(open)} actions={
                 <Button variant="ghost" icon={<Trash2 size={18} aria-hidden className="text-danger" />} disabled={busy} onClick={() => removeSetlist(open)}>Excluir repertório</Button>
               }>

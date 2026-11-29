@@ -74,7 +74,7 @@ export function LyricsStep() {
   const busy = search.running > 0;
   const n = search.items.length;
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="flex flex-col gap-5">
         <Card title="Música">
           <div id="campo-titulo-wrap">
@@ -82,7 +82,7 @@ export function LyricsStep() {
               onChange={(e) => { setTitle(e.target.value); store.titleAutoFilled = false; if (e.target.value.trim()) setTitleErr(''); }} />
           </div>
           <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); doSearch(); }}>
-            <div className="flex-1"><TextField label="Buscar letra" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Nome da música e, se souber, o artista" disabled={!ui.online} /></div>
+            <div className="min-w-0 flex-1"><TextField label="Buscar letra" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Nome da música e, se souber, o artista" disabled={!ui.online} /></div>
             <Button type="submit" icon={<Search size={18} aria-hidden />} loading={busy} disabled={!ui.online}>Buscar</Button>
           </form>
           {!ui.online && <p className="m-0 text-small text-muted">Sem internet: a busca está desligada. Cole a letra no campo abaixo.</p>}

@@ -30,7 +30,7 @@ export function EditorScreen() {
   const hasSlides = (s.slides || []).length > 0;
   const canGo = (st: Step) => st === 'letra' || hasSlides;
   return (
-    <div className="flex flex-col gap-5 px-8 py-6">
+    <div className="flex flex-col gap-5 px-4 py-4 md:px-8 md:py-6">
       <div className="flex flex-wrap items-center gap-4">
         <button type="button" onClick={closeEditor} className={'flex items-center gap-1 rounded-field text-small text-muted hover:text-ink ' + FOCUS_RING}>
           <ChevronLeft size={18} aria-hidden /> Voltar para Músicas

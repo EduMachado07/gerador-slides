@@ -43,16 +43,16 @@ export function SongsScreen() {
 
   return (
     <div className="flex shrink-0 grow flex-col">
-      <div className="flex flex-col gap-6 px-8 py-6">
+      <div className="flex flex-col gap-6 px-4 py-4 md:px-8 md:py-6">
         <header className="flex flex-wrap items-center gap-4">
           <h1 className="m-0 flex-1 text-display">Músicas</h1>
-          <div className="relative w-72">
+          <div className="relative order-last w-full sm:order-none sm:w-72">
             <Search aria-hidden size={18} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
             <label htmlFor="busca-musica" className="sr-only">Buscar música</label>
             <input id="busca-musica" type="search" value={ui.search} onChange={(e) => setUi({ search: e.target.value })} placeholder="Buscar pelo título ou pela letra"
               className={'h-10 w-full rounded-field border border-line bg-elevated pr-3 pl-9 text-ink placeholder:text-muted ' + FOCUS_RING} />
           </div>
-          <div className="w-44"><Select label="Ordem" hideLabel value={order} onChange={(e) => setOrder(e.target.value as any)} options={[{ value: 'newest', label: 'Mais novas primeiro' }, { value: 'oldest', label: 'Mais antigas primeiro' }]} /></div>
+          <div className="order-last w-full sm:order-none sm:w-44"><Select label="Ordem" hideLabel value={order} onChange={(e) => setOrder(e.target.value as any)} options={[{ value: 'newest', label: 'Mais novas primeiro' }, { value: 'oldest', label: 'Mais antigas primeiro' }]} /></div>
           <Button variant="primary" size="L" icon={<Plus size={20} aria-hidden />} onClick={newSong}>Nova música</Button>
         </header>
 
@@ -74,17 +74,17 @@ export function SongsScreen() {
               const title = s.title || '(sem título)';
               const st = q.status[s.id];
               return (
-                <li key={s.id} className={'flex items-center gap-4 rounded-card border bg-surface px-4 py-3 ' + (picked[s.id] ? 'border-accent' : 'border-line hover:border-muted')}>
+                <li key={s.id} className={'flex flex-wrap items-center gap-3 rounded-card border bg-surface px-3 py-3 sm:flex-nowrap sm:gap-4 sm:px-4 ' + (picked[s.id] ? 'border-accent' : 'border-line hover:border-muted')}>
                   <input type="checkbox" checked={!!picked[s.id]} disabled={q.active} onChange={(e) => setPicked({ ...picked, [s.id]: e.target.checked })}
                     aria-label={'Marcar ' + title} className={'h-5 w-5 accent-accent ' + FOCUS_RING} />
-                  <Thumb song={s} />
+                  <span className="hidden sm:block"><Thumb song={s} /></span>
                   <button type="button" onClick={() => openSong(s.id)} className={'flex min-w-0 flex-1 flex-col items-start rounded-field text-left ' + FOCUS_RING}>
                     <span className="truncate text-h2 font-semibold">{title}</span>
                     <span className="text-small text-muted">{n} {n === 1 ? 'slide' : 'slides'}{s.createdAt ? ' · criada em ' + new Date(s.createdAt).toLocaleDateString('pt-BR') : ''}</span>
                     {st && <span className="text-small text-ink">{st.text}</span>}
                   </button>
-                  {songOutdated(s) && <Badge tone="warning">vídeos desatualizados</Badge>}
-                  <div className="flex gap-1">
+                  {songOutdated(s) && <span className="order-last basis-full pl-8 sm:order-none sm:basis-auto sm:pl-0"><Badge tone="warning">vídeos desatualizados</Badge></span>}
+                  <div className="flex shrink-0 gap-1">
                     <Button variant="ghost" aria-label={'Duplicar ' + title} title="Duplicar" onClick={() => duplicateSong(s.id)} icon={<Copy size={18} aria-hidden />} />
                     <Button variant="ghost" aria-label={'Enviar ' + title} title="Enviar (arquivo pequeno para WhatsApp ou e-mail)" onClick={() => sendOne(s.id)} icon={<Share2 size={18} aria-hidden />} />
                     <Button variant="ghost" aria-label={'Excluir ' + title} title="Excluir" onClick={() => deleteSong(s.id)} icon={<Trash2 size={18} aria-hidden className="text-danger" />} />
@@ -98,8 +98,8 @@ export function SongsScreen() {
 
       {/* A barra fica presa no rodapé da área de conteúdo e só existe com música marcada: a lista não ganha folga vazia. */}
       {(ids.length > 0 || q.active || gen.queueMsg) && (
-        <div className="sticky bottom-0 z-40 mt-auto flex items-center gap-3 border-t border-line bg-elevated px-8 py-3">
-          <p className="m-0 flex-1 text-body" role="status">
+        <div className="sticky bottom-0 z-40 mt-auto flex flex-wrap items-center gap-2 border-t border-line bg-elevated px-4 py-3 sm:gap-3 md:px-8">
+          <p className="m-0 min-w-0 flex-1 basis-full text-body sm:basis-0" role="status">
             {q.active ? (gen.progress.label || 'Gerando a fila…') : gen.queueMsg || (ids.length + (ids.length === 1 ? ' música marcada' : ' músicas marcadas'))}
           </p>
           {q.active ? (

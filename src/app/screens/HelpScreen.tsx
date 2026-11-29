@@ -28,9 +28,9 @@ export function HelpScreen() {
   const topics = TOPICS.filter((x) => !k || stripAccents(x.t + ' ' + x.p).toLowerCase().indexOf(k) >= 0);
   const problems = diag.report ? diagProblems(diag.report) : [];
   return (
-    <div className="flex flex-col gap-6 px-8 py-6">
+    <div className="flex flex-col gap-6 px-4 py-4 md:px-8 md:py-6">
       <h1 className="m-0 text-display">Ajuda</h1>
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,460px)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,460px)]">
         <div className="flex flex-col gap-3">
           <div className="relative max-w-md">
             <Search aria-hidden size={18} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />

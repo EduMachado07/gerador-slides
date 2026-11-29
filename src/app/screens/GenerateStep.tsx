@@ -68,7 +68,7 @@ export function GenerateStep() {
   const errors = gen.rows.filter((r) => r.status === 'erro').length;
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
       <div className="flex min-w-0 flex-col gap-4">
         <Card title="Pasta de destino">
           {!FS_OK ? <p className="m-0 text-muted">Este navegador não grava direto em pasta. Sem pasta, os vídeos ficam numa lista para baixar (ou num ZIP).</p>

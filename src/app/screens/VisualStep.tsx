@@ -46,7 +46,7 @@ export function VisualStep() {
   const setSongBg = (bg: Bg) => edit((sg) => { sg.defaultBg = bg; sg.bgAuto = false; sg.bgNote = ''; });
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
       <div className="flex min-w-0 flex-col gap-4">
         <ScreenPreview item={item} cfg={{ ...exportCfg }} safeFrac={safeFrac} caption={caption} logo={logo} />
         <div className="flex gap-2 overflow-x-auto pb-2" role="group" aria-label="Slides da música">

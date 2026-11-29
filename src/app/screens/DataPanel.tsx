@@ -34,7 +34,7 @@ export function DataPanel() {
     return <Banner kind="aviso">Este navegador não acessa pastas do computador. Use o Google Chrome ou o Microsoft Edge atualizado.</Banner>;
   }
   return (
-    <div className="grid gap-4 xl:grid-cols-2">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-2">
       {pending && <div className="xl:col-span-2"><Banner kind="permissao">Uma pasta precisa da sua permissão de novo. Toque em “Permitir” no cartão dela.</Banner></div>}
       <Card title="Pasta de fundos em vídeo" actions={<PermBadge on={!!f.name} pending={!!f.name && f.perm !== 'granted'} />}>
         <p className="m-0 text-body">{f.name ? <>Pasta <b>{f.name}</b> · {f.busy ? 'lendo…' : f.count + ' vídeo(s)'}</> : 'Nenhuma pasta escolhida. Escolha uma vez a pasta com os vídeos de fundo (por exemplo, um pacote comprado).'}</p>
