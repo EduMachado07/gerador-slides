@@ -32,7 +32,7 @@ async function cortarNaPasta(page: Page, n: number): Promise<string[]> {
   await page.getByRole('button', { name: 'Escolher pasta' }).click();
   await expect(page.getByText('Slides prontos').first()).toBeVisible();
   await page.getByRole('button', { name: `Cortar em ${n} partes` }).click();
-  await expect(page.getByRole('status').filter({ hasText: `${n} partes prontas` })).toBeVisible({ timeout: 120_000 });
+  await expect(page.getByRole('main').getByRole('status').filter({ hasText: `${n} partes prontas` })).toBeVisible({ timeout: 120_000 });
   return (await listarOpfs(page, PASTA)).filter((f) => f.endsWith('.mp4'));
 }
 
@@ -99,7 +99,7 @@ test('sem pasta: as partes vêm num ZIP', async ({ page }) => {
   await abrirCorte(page);
   await page.getByLabel('Segundos de cada parte').fill('6');
   await page.getByRole('button', { name: 'Cortar em 2 partes' }).click();
-  await expect(page.getByRole('status').filter({ hasText: '2 partes prontas' })).toBeVisible({ timeout: 120_000 });
+  await expect(page.getByRole('main').getByRole('status').filter({ hasText: '2 partes prontas' })).toBeVisible({ timeout: 120_000 });
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Baixar ZIP' }).click()]);
   expect(download.suggestedFilename()).toBe('numerado.zip');
   const zip = await JSZip.loadAsync(fs.readFileSync((await download.path())!));
