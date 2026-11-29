@@ -1,0 +1,211 @@
+/* app/services/system.ts — Sem internet, nova versão, instalar, dados do aparelho, pasta do grupo e pasta de fundos.
+   Mesmo comportamento da v51 (pwa/register.js, pwa/install.js, ui/dataCard.js, ui/groupFolderUi.js, storage/fundos.js). */
+import { store } from '../../core/store';
+import { fmtMB } from '../../core/filenames';
+import { appDb, appLibrary } from '../../storage/appStorage';
+import { GroupFolder } from '../../storage/groupFolder';
+import { onLibrarySaved, scheduleSave } from '../../storage/library.js';
+import { FUNDOS_EXT, fundos as fundosJs, fundosChooseFolder, fundosEnsurePerm, fundosForget, fundosInit, fundosLabel, fundosQueueThumb, fundosRescan } from '../../storage/fundos.js';
+import { fsInit, FS_OK } from '../../export/folder.js';
+import { dbSet } from '../../storage/db.js';
+import { toast } from '../../ui/dom.js';
+import { runDiagnostic } from '../../ui/diagnostic.js';
+import type { PastaState } from '../components/BackgroundPicker';
+import { bump, setUi, ui } from '../state';
+import { gen } from './generation';
+
+/* ---- sem internet ---- */
+export function watchOnline(): void {
+  window.addEventListener('online', () => setUi({ online: true }));
+  window.addEventListener('offline', () => setUi({ online: false }));
+}
+
+/* ---- service worker e aviso de nova versão (pwa/register.js da v51) ---- */
+export const sw = { controlled: false };
+export function registerServiceWorker(): void {
+  if (!('serviceWorker' in navigator)) return;
+  if (!(location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) return;
+  sw.controlled = !!navigator.serviceWorker.controller;
+  let hadController = sw.controlled;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController) setUi({ updateReady: true });
+    else { hadController = true; sw.controlled = true; bump(); }
+  });
+  navigator.serviceWorker.register('sw.js').then((reg) => {
+    const check = () => { try { reg.update(); } catch { /* sem rede */ } };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+    setInterval(check, 30 * 60 * 1000);
+  }).catch(() => {});
+}
+export function updateNow(): void {
+  if (gen.busy) { toast('Espere terminar a geração dos vídeos antes de atualizar.'); return; }
+  location.reload();
+}
+
+/* ---- instalar como app (pwa/install.js da v51) ---- */
+let deferredInstall: any = null;
+export const install = { available: false };
+export function watchInstall(): void {
+  window.addEventListener('beforeinstallprompt', (ev: any) => {
+    ev.preventDefault();
+    deferredInstall = ev;
+    let standalone = false;
+    try { standalone = window.matchMedia('(display-mode: standalone)').matches; } catch { /* sem suporte */ }
+    install.available = !standalone;
+    bump();
+  });
+  window.addEventListener('appinstalled', () => { deferredInstall = null; install.available = false; bump(); toast('App instalado.'); });
+}
+export function installApp(): void {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  deferredInstall.userChoice.then(() => { deferredInstall = null; install.available = false; bump(); }).catch(() => {});
+}
+
+/* ---- dados deste aparelho (ui/dataCard.js da v51) ---- */
+export const dataInfo = { usage: '', persisted: null as boolean | null };
+export async function refreshDataInfo(): Promise<void> {
+  try {
+    if (navigator.storage && navigator.storage.estimate) {
+      const est = await navigator.storage.estimate();
+      if (est && est.usage != null) dataInfo.usage = fmtMB(est.usage);
+    }
+    if (navigator.storage && navigator.storage.persisted) dataInfo.persisted = await navigator.storage.persisted();
+  } catch { /* sem suporte */ }
+  bump();
+}
+export function askPersist(): void {
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(refreshDataInfo).catch(() => {}); } catch { /* sem suporte */ }
+}
+
+/* ---- biblioteca do grupo numa pasta (Etapa 2, D-042) ---- */
+let lastRead = 0, syncing = false;
+export const group = { lastError: '', lastRead: 0 };
+export const groupFolder = new GroupFolder(appDb, appLibrary, {
+  songs: () => store.state.songs,
+  editingId: () => (ui.route === 'editor' && store.editingSong) ? store.editingSong.id : null,
+  apply: (ch: any) => {
+    ch.put.forEach((sg: any) => {
+      const i = store.state.songs.findIndex((x: any) => x.id === sg.id);
+      if (i >= 0) store.state.songs[i] = sg; else store.state.songs.push(sg);
+    });
+    if (ch.removed.length) store.state.songs = store.state.songs.filter((x: any) => ch.removed.indexOf(x.id) < 0);
+    scheduleSave();
+    bump();
+  },
+  notify: (msg: string) => { toast(msg); group.lastError = msg; bump(); },
+});
+function reportText(r: any): string {
+  const parts: string[] = [];
+  if (r.recebidas) parts.push(r.recebidas + (r.recebidas === 1 ? ' música recebida' : ' músicas recebidas'));
+  if (r.enviadas) parts.push(r.enviadas + (r.enviadas === 1 ? ' música enviada' : ' músicas enviadas'));
+  if (r.conflitos) parts.push(r.conflitos + (r.conflitos === 1 ? ' conflito' : ' conflitos'));
+  return parts.join(', ');
+}
+async function runGroup(job: () => Promise<any>, announce: boolean, always = false): Promise<void> {
+  if (syncing && !always) return;
+  syncing = true;
+  group.lastError = '';
+  try {
+    const r = await job();
+    lastRead = Date.now(); group.lastRead = lastRead;
+    if (announce) { const t = reportText(r); toast(t ? 'Pasta do grupo: ' + t + '.' : 'Pasta do grupo lida. Nada mudou.'); }
+  } catch {
+    group.lastError = 'erro ao ler a pasta';
+    try { await groupFolder.restore(); } catch { /* fica desligada */ }
+  } finally {
+    syncing = false;
+    bump();
+  }
+}
+export async function startGroup(): Promise<void> {
+  try { await groupFolder.restore(); } catch { /* sem pasta */ }
+  bump();
+  if (groupFolder.status === 'conectada') await runGroup(() => groupFolder.sync(), false);
+  window.addEventListener('focus', () => { if (groupFolder.status === 'conectada') runGroup(() => groupFolder.sync(), false); });
+  onLibrarySaved((res: any) => {
+    const ids = res.changed.concat(res.removed);
+    if (ids.length && groupFolder.status === 'conectada') runGroup(() => groupFolder.push(ids), false, true);
+  });
+}
+export async function groupPick(): Promise<void> {
+  if (typeof (window as any).showDirectoryPicker !== 'function') { toast('Use o Chrome ou o Edge atualizado, no computador.'); return; }
+  let h: any;
+  try { h = await (window as any).showDirectoryPicker({ id: 'bibliotecagrupo', mode: 'readwrite', startIn: 'documents' }); } catch { return; }
+  await runGroup(() => groupFolder.connect(h), true);
+}
+export function groupReconnect(): Promise<void> { return runGroup(() => groupFolder.reconnect(), true); }
+export function groupSync(): Promise<void> { return runGroup(() => groupFolder.sync(), true); }
+export async function groupForget(): Promise<void> {
+  await groupFolder.forget();
+  group.lastRead = 0; group.lastError = '';
+  bump();
+  toast('Pasta do grupo desligada. As músicas continuam neste aparelho e na pasta.');
+}
+
+/* ---- pasta de fundos em vídeo (v49) e pasta "Slides prontos" ---- */
+const fundos: any = fundosJs;
+export async function initFolders(): Promise<void> {
+  await Promise.all([fsInit(), fundosInit()]);
+  bump();
+}
+export const thumbs: Record<string, string> = {};
+/** Estado da aba Pasta do seletor de fundo. */
+export function pastaState(): PastaState {
+  if (!FS_OK) return { status: 'sem-suporte', entries: [] };
+  if (!fundos.handle) return { status: 'sem-pasta', entries: [], onChoose: () => { fundosChooseFolder().then(bump); } };
+  if (fundos.busy) return { status: 'carregando', entries: [], folderName: fundos.handle.name };
+  if (fundos.perm !== 'granted') return { status: 'sem-permissao', entries: [], folderName: fundos.handle.name, onAllow: () => { fundosEnsurePerm().then(bump); } };
+  return {
+    status: 'pronta', folderName: fundos.handle.name,
+    entries: fundos.index.map((e: any) => {
+      if (thumbs[e.p] === undefined) {
+        thumbs[e.p] = '';
+        fundosQueueThumb(e, () => true, (d: string) => { if (d) { thumbs[e.p] = d; bump(); } });
+      }
+      return { path: e.p, name: fundosLabel(e), thumb: thumbs[e.p] || undefined };
+    }),
+  };
+}
+export function fundosInfo(): { ok: boolean; name: string; count: number; perm: string; auto: boolean; busy: boolean } {
+  return { ok: !!FS_OK, name: fundos.handle ? fundos.handle.name : '', count: fundos.index.length, perm: fundos.perm, auto: !!fundos.auto, busy: !!fundos.busy };
+}
+export async function fundosChoose(): Promise<void> { await fundosChooseFolder(); bump(); }
+export async function fundosAllow(): Promise<void> { await fundosEnsurePerm(); bump(); }
+export async function fundosReread(): Promise<void> { await fundosRescan(); bump(); }
+export async function fundosDrop(): Promise<void> { await fundosForget(); bump(); }
+export async function fundosSetAuto(on: boolean): Promise<void> {
+  fundos.auto = on;
+  try { await dbSet('fundosAuto', on); } catch { /* sem banco */ }
+  bump();
+}
+export { FUNDOS_EXT };
+
+/* ---- diagnóstico do PC (ui/diagnostic.js da v51) ---- */
+export const diag = { running: false, status: '', report: '' };
+export async function runPcDiagnostic(): Promise<void> {
+  if (diag.running) return;
+  if (gen.busy) { toast('Espere a geração terminar para rodar o diagnóstico.'); return; }
+  diag.running = true; diag.report = ''; bump();
+  const t0 = performance.now();
+  try {
+    let rpt: string = await runDiagnostic((t: string) => { diag.status = t; bump(); });
+    rpt = rpt.replace(/Tempo total do diagnóstico:.*$/m, 'Tempo total do diagnóstico: ' + Math.round((performance.now() - t0) / 1000) + ' s');
+    diag.report = rpt;
+    diag.status = 'Pronto. Toque em "Copiar relatório" e cole no chat com o Claude.';
+  } catch (e: any) {
+    diag.report = 'O diagnóstico parou com erro: ' + (e && e.message ? e.message : e);
+    diag.status = 'O diagnóstico parou com erro (copie mesmo assim e mande ao Claude).';
+  }
+  diag.running = false;
+  bump();
+}
+/** Linhas do relatório que mostram um problema (⚠, erro, sem suporte). */
+export function diagProblems(report: string): string[] {
+  return report.split('\n').filter((l) => /⚠|erro|não suportado|não liberou|indisponível/i.test(l) && !/^Tempo total/.test(l));
+}
+export async function copyText(text: string, okMsg: string): Promise<void> {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch { /* sem permissão */ }
+  toast(ok ? okMsg : 'Não consegui copiar. Selecione o texto e copie com Ctrl+C.');
+}
