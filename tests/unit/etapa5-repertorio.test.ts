@@ -205,6 +205,12 @@ describe('repertório na pasta do grupo (storage/setlistFolder)', () => {
     expect(b.list[0].excluido).toBe(true);
   });
 
+  it('sem repertórios nos 2 lados, a subpasta não é criada', async () => {
+    const b = makePc(clock);
+    expect(await b.folder.sync(dir as any)).toEqual({ recebidos: 0, enviados: 0, conflitos: 0 });
+    expect(dir.dirs.has(SETLIST_DIR)).toBe(false);
+  });
+
   it('arquivo inválido na subpasta: é ignorado', async () => {
     const sub = await dir.getDirectoryHandle(SETLIST_DIR, { create: true });
     await sub.writeJson('r9.json', { formato: 'outro' });
