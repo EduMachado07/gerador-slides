@@ -171,7 +171,7 @@ test('T4.04 fluxo completo só com o teclado', async ({ page }) => {
 test('a música nova recebe o modelo da igreja na criação', async ({ page }) => {
   await abrirNova(page);
   await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Configurações' }).click();
-  await page.getByLabel('Animação').selectOption('zoom');
+  await page.getByRole('combobox', { name: 'Animação', exact: true }).selectOption('zoom');
   await page.getByLabel('Cor da letra').fill('#ffeeaa');
   await page.getByRole('radio', { name: /1920×1080/ }).check();
   await page.getByRole('button', { name: 'Salvar modelo' }).click();
