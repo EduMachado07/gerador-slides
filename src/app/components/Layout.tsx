@@ -43,7 +43,7 @@ export function Stepper({ current, onGo, canGo }: { current: Step; onGo?: (s: St
 export type Route = 'songs' | 'repertorio' | 'cortar' | 'settings' | 'help';
 const NAV: { key: Route; label: string; icon: ReactNode; soon?: boolean }[] = [
   { key: 'songs', label: 'Músicas', icon: <Music size={20} aria-hidden /> },
-  { key: 'repertorio', label: 'Repertório', icon: <CalendarDays size={20} aria-hidden />, soon: true },
+  { key: 'repertorio', label: 'Repertório', icon: <CalendarDays size={20} aria-hidden /> },
   { key: 'cortar', label: 'Cortar vídeo', icon: <Scissors size={20} aria-hidden /> },
   { key: 'settings', label: 'Configurações', icon: <SlidersHorizontal size={20} aria-hidden /> },
   { key: 'help', label: 'Ajuda', icon: <CircleHelp size={20} aria-hidden /> },

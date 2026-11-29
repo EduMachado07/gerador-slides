@@ -9,6 +9,7 @@ import { EditorScreen } from './screens/EditorScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { HelpScreen } from './screens/HelpScreen';
 import { CutScreen } from './screens/CutScreen';
+import { SetlistScreen } from './screens/SetlistScreen';
 import { closeEditor } from './services/editor';
 import { sw, updateNow } from './services/system';
 
@@ -38,6 +39,7 @@ export function App() {
           : route === 'settings' ? <SettingsScreen />
           : route === 'help' ? <HelpScreen />
           : route === 'cortar' ? <CutScreen />
+          : route === 'repertorio' ? <SetlistScreen />
           : <SongsScreen />}
       </main>
       <Toasts items={ui.toasts} onClose={closeToast} />
