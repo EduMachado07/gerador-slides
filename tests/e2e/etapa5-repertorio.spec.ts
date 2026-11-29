@@ -36,8 +36,8 @@ async function irPara(page: Page, nome: string): Promise<void> {
 /** Opções da geração da fila: 1280×720, 6 s por slide, sem o slide sem letra no início. */
 async function opcoesRapidas(page: Page): Promise<void> {
   await page.getByRole('list', { name: 'Lista de músicas' }).getByRole('button', { name: new RegExp('^' + TITULOS[0].replace(/[()]/g, '\\$&')) }).click();
-  await page.getByRole('button', { name: 'Continuar para Visual' }).click();
-  await page.getByRole('button', { name: 'Continuar para Gerar' }).click();
+  // A música com slides abre no passo Visual.
+  await page.getByRole('navigation', { name: 'Passos da música' }).getByRole('button', { name: /Gerar/ }).click();
   await page.getByText('Opções de geração').click();
   await page.getByLabel('Resolução').selectOption('1280x720');
   await page.getByLabel('Duração de cada vídeo (s)').fill('6');

@@ -2,7 +2,7 @@
 // T5.04 — criar, ordenar (pelo teclado) e salvar um repertório (componente SetlistEditor, D-064).
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SetlistEditor } from '../../src/app/components/SetlistEditor';
 import { newSetlist, type Setlist } from '../../src/core/setlist';
@@ -38,8 +38,8 @@ describe('SetlistEditor', () => {
 
     const data = screen.getByLabelText('Data do culto');
     expect(data).toHaveValue('2026-11-29');
-    await userEvent.clear(data);
-    await userEvent.type(data, '2026-12-06');
+    // O campo de data do navegador manda a data inteira (o jsdom não digita num campo de data).
+    fireEvent.change(data, { target: { value: '2026-12-06' } });
     const nome = screen.getByLabelText('Nome (opcional)');
     await userEvent.type(nome, 'Culto da família{Enter}');
 
