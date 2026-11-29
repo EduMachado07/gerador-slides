@@ -7,7 +7,7 @@ import { GroupFolder } from '../../storage/groupFolder';
 import { SetlistFolder } from '../../storage/setlistFolder';
 import { readSetlists } from '../../core/setlist';
 import { onLibrarySaved, scheduleSave } from '../../storage/library.js';
-import { FUNDOS_EXT, fundos as fundosJs, onFundosChange, fundosChooseFolder, fundosEnsurePerm, fundosForget, fundosInit, fundosLabel, fundosQueueThumb, fundosRescan } from '../../storage/fundos.js';
+import { FUNDOS_EXT, FUNDOS_SESSION_NOTE, fundos as fundosJs, onFundosChange, fundosChooseFolder, fundosEnsurePerm, fundosForget, fundosInit, fundosLabel, fundosQueueThumb, fundosRescan } from '../../storage/fundos.js';
 import { fsInit, FS_OK } from '../../export/folder.js';
 import { dbSet } from '../../storage/db.js';
 import { toast } from '../../ui/dom.js';
@@ -152,8 +152,11 @@ export async function startGroup(): Promise<void> {
     if ((ids.length || setlistsChanged) && groupFolder.status === 'conectada') runGroup(withSetlists(() => groupFolder.push(ids)), false, true);
   });
 }
+/** Sem showDirectoryPicker (iPhone, D-068): a pasta do grupo não abre. O caminho é o backup da biblioteca. */
+export const GROUP_PHONE_MSG = 'A sincronização com a pasta do grupo só funciona no computador. Neste aparelho, use “Exportar backup” e “Importar”, no cartão “Seus dados”.';
+export function groupSupported(): boolean { return typeof (window as any).showDirectoryPicker === 'function'; }
 export async function groupPick(): Promise<void> {
-  if (typeof (window as any).showDirectoryPicker !== 'function') { toast('Use o Chrome ou o Edge atualizado, no computador.'); return; }
+  if (!groupSupported()) { toast(GROUP_PHONE_MSG); return; }
   let h: any;
   try { h = await (window as any).showDirectoryPicker({ id: 'bibliotecagrupo', mode: 'readwrite', startIn: 'documents' }); } catch { return; }
   await runGroup(withSetlists(() => groupFolder.connect(h)), true);
@@ -177,23 +180,32 @@ export async function initFolders(): Promise<void> {
 export const thumbs: Record<string, string> = {};
 /** Estado da aba Pasta do seletor de fundo. */
 export function pastaState(): PastaState {
-  if (!FS_OK) return { status: 'sem-suporte', entries: [] };
+  if (!FS_OK) return pastaStateFiles();
   if (!fundos.handle) return { status: 'sem-pasta', entries: [], onChoose: () => { fundosChooseFolder().then(bump); } };
   if (fundos.busy) return { status: 'carregando', entries: [], folderName: fundos.handle.name };
   if (fundos.perm !== 'granted') return { status: 'sem-permissao', entries: [], folderName: fundos.handle.name, onAllow: () => { fundosEnsurePerm().then(bump); } };
   return {
     status: 'pronta', folderName: fundos.handle.name,
-    entries: fundos.index.map((e: any) => {
-      if (thumbs[e.p] === undefined) {
-        thumbs[e.p] = '';
-        fundosQueueThumb(e, () => true, (d: string) => { if (d) { thumbs[e.p] = d; bump(); } });
-      }
-      return { path: e.p, name: fundosLabel(e), thumb: thumbs[e.p] || undefined };
-    }),
+    entries: pastaEntries(),
   };
 }
-export function fundosInfo(): { ok: boolean; name: string; count: number; perm: string; auto: boolean; busy: boolean } {
-  return { ok: !!FS_OK, name: fundos.handle ? fundos.handle.name : '', count: fundos.index.length, perm: fundos.perm, auto: !!fundos.auto, busy: !!fundos.busy };
+function pastaEntries(): PastaState['entries'] {
+  return fundos.index.map((e: any) => {
+    if (thumbs[e.p] === undefined) {
+      thumbs[e.p] = '';
+      fundosQueueThumb(e, () => true, (d: string) => { if (d) { thumbs[e.p] = d; bump(); } });
+    }
+    return { path: e.p, name: fundosLabel(e), thumb: thumbs[e.p] || undefined };
+  });
+}
+/** iPhone (D-068): os vídeos vêm de um <input type="file"> e valem só nesta sessão. */
+function pastaStateFiles(): PastaState {
+  const onChoose = () => { fundosChooseFolder().then(bump); };
+  if (!fundos.files) return { status: 'sem-pasta', entries: [], onChoose, note: FUNDOS_SESSION_NOTE };
+  return { status: 'pronta', folderName: fundos.handle?.name, entries: pastaEntries(), onChoose, note: FUNDOS_SESSION_NOTE };
+}
+export function fundosInfo(): { ok: boolean; name: string; count: number; perm: string; auto: boolean; busy: boolean; session: boolean } {
+  return { ok: !!FS_OK, name: fundos.handle ? fundos.handle.name : '', count: fundos.index.length, perm: fundos.perm, auto: !!fundos.auto, busy: !!fundos.busy, session: !!fundos.files };
 }
 export async function fundosChoose(): Promise<void> { await fundosChooseFolder(); bump(); }
 export async function fundosAllow(): Promise<void> { await fundosEnsurePerm(); bump(); }

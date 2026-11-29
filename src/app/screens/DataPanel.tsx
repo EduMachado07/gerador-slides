@@ -10,8 +10,9 @@ import { useVersion } from '../state';
 import { downloadMigrationBackup, exportLibrary, hasMigrationBackup, importFiles } from '../services/library';
 import { FS_OK, chooseSaveDir, saveDir } from '../services/generation';
 import { forgetSaveDir, fsRequestPerm } from '../../export/folder.js';
+import { FUNDOS_SESSION_NOTE } from '../../storage/fundos.js';
 import {
-  dataInfo, fundosAllow, fundosChoose, fundosDrop, fundosInfo, fundosReread, fundosSetAuto, group, groupFolder, groupForget, groupPick, groupReconnect, groupSync,
+  GROUP_PHONE_MSG, dataInfo, fundosAllow, fundosChoose, fundosDrop, fundosInfo, fundosReread, fundosSetAuto, group, groupFolder, groupForget, groupPick, groupReconnect, groupSync,
   install, installApp, refreshDataInfo, sw,
 } from '../services/system';
 
@@ -30,8 +31,43 @@ export function DataPanel() {
   const gs = groupFolder.status;
   const pending = (f.name && f.perm !== 'granted') || (saveDir.handle && saveDir.perm !== 'granted') || gs === 'sem-permissao';
 
+  const dataCard = (
+    <Card title={FS_OK ? 'Seus dados neste computador' : 'Seus dados neste aparelho'}>
+      <ul className="m-0 flex list-none flex-col gap-1 p-0 text-body">
+        <li>{n} {n === 1 ? 'música' : 'músicas'}{dataInfo.usage ? ' · ' + dataInfo.usage + ' ocupados' : ''}</li>
+        <li>{dataInfo.persisted ? 'Protegido contra limpeza do navegador ✓' : 'Sem garantia contra limpeza do navegador: faça o backup de vez em quando.'}</li>
+        {sw.controlled && <li>Abre sem internet ✓</li>}
+      </ul>
+      <div className="flex flex-wrap gap-2">
+        <Button icon={<Download size={18} aria-hidden />} onClick={exportLibrary}>Exportar backup</Button>
+        <Button icon={<Upload size={18} aria-hidden />} onClick={() => fileRef.current?.click()}>Importar</Button>
+        {backup && <Button variant="ghost" icon={<Download size={18} aria-hidden />} onClick={downloadMigrationBackup}>Backup da migração</Button>}
+        {install.available && <Button variant="ghost" icon={<MonitorDown size={18} aria-hidden />} onClick={installApp}>Instalar o app</Button>}
+        <input ref={fileRef} type="file" accept=".json,.txt,application/json,text/plain" multiple className="hidden" tabIndex={-1} aria-hidden
+          onChange={(e) => { const files = Array.from(e.target.files || []); e.target.value = ''; importFiles(files); }} />
+      </div>
+    </Card>
+  );
+
+  /* iPhone e navegadores sem showDirectoryPicker (D-068): fundos só nesta sessão; o grupo passa pelo backup. */
   if (!FS_OK) {
-    return <Banner kind="aviso">Este navegador não acessa pastas do computador. Use o Google Chrome ou o Microsoft Edge atualizado.</Banner>;
+    return (
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-2">
+        <div className="xl:col-span-2"><Banner kind="aviso">Este navegador não grava em pastas. Os vídeos gerados ficam numa lista para salvar em Arquivos.</Banner></div>
+        <Card title="Pasta de fundos em vídeo" actions={f.session ? <Badge tone="success">nesta sessão</Badge> : <Badge>não escolhida</Badge>}>
+          <p className="m-0 text-body">{f.session ? <>Pasta <b>{f.name}</b> · {f.count} vídeo(s).</> : 'Nenhum vídeo escolhido.'} {FUNDOS_SESSION_NOTE}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button icon={<FolderOpen size={18} aria-hidden />} onClick={fundosChoose}>{f.session ? 'Trocar' : 'Escolher'}</Button>
+            {f.session && <Button variant="ghost" icon={<X size={18} aria-hidden />} onClick={fundosDrop}>Esquecer</Button>}
+          </div>
+          {f.session && <Checkbox label="Usar vídeos da pasta no “Montar tudo sozinho” e no “Fundo pelo tema”" checked={f.auto} onChange={(e) => fundosSetAuto(e.target.checked)} />}
+        </Card>
+        <Card title="Biblioteca do grupo" actions={<Badge>só no computador</Badge>}>
+          <p className="m-0 text-body">{GROUP_PHONE_MSG}</p>
+        </Card>
+        {dataCard}
+      </div>
+    );
   }
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-2">
@@ -71,21 +107,7 @@ export function DataPanel() {
         </div>
       </Card>
 
-      <Card title="Seus dados neste computador">
-        <ul className="m-0 flex list-none flex-col gap-1 p-0 text-body">
-          <li>{n} {n === 1 ? 'música' : 'músicas'}{dataInfo.usage ? ' · ' + dataInfo.usage + ' ocupados' : ''}</li>
-          <li>{dataInfo.persisted ? 'Protegido contra limpeza do navegador ✓' : 'Sem garantia contra limpeza do navegador: faça o backup de vez em quando.'}</li>
-          {sw.controlled && <li>Abre sem internet ✓</li>}
-        </ul>
-        <div className="flex flex-wrap gap-2">
-          <Button icon={<Download size={18} aria-hidden />} onClick={exportLibrary}>Exportar backup</Button>
-          <Button icon={<Upload size={18} aria-hidden />} onClick={() => fileRef.current?.click()}>Importar</Button>
-          {backup && <Button variant="ghost" icon={<Download size={18} aria-hidden />} onClick={downloadMigrationBackup}>Backup da migração</Button>}
-          {install.available && <Button variant="ghost" icon={<MonitorDown size={18} aria-hidden />} onClick={installApp}>Instalar o app</Button>}
-          <input ref={fileRef} type="file" accept=".json,.txt,application/json,text/plain" multiple className="hidden" tabIndex={-1} aria-hidden
-            onChange={(e) => { const files = Array.from(e.target.files || []); e.target.value = ''; importFiles(files); }} />
-        </div>
-      </Card>
+      {dataCard}
     </div>
   );
 }

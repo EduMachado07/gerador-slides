@@ -4,7 +4,11 @@
 import { store } from '../../core/store';
 import { uid } from '../../core/util';
 import { deleteSetlist, newSetlist, readSetlists, resolveSetlistSongs, setlistTitle, visibleSetlists, type Setlist } from '../../core/setlist';
-import { queueSongSlides } from '../../export/queue.js';
+import { downloadZip, loadSongForExport, queueSongSlides } from '../../export/queue.js';
+import { runGenerate } from '../../export/generate.js';
+import { clearExportResults, exportResults } from '../../export/results.js';
+import { FS_OK, shareSongVideos } from '../../export/folder.js';
+import { folderNameFromTitle } from '../../core/filenames';
 import { scheduleSave } from '../../storage/library.js';
 import { askConfirm, bump, showToast } from '../state';
 import { gen, queueSongs, queueState, saveDir } from './generation';
@@ -56,6 +60,7 @@ export function setlistSongs(s: Setlist): { songs: any[]; missing: number } {
 /** Botão "Gerar repertório": todas as músicas do repertório pela fila, na ordem do culto. */
 export async function generateSetlist(s: Setlist): Promise<void> {
   if (queueState().active) return;
+  if (!FS_OK) { showToast(PHONE_SETLIST_MSG); return; }
   const { songs } = setlistSongs(s);
   const sel = songs.filter((sg) => queueSongSlides(sg) > 0);
   if (!sel.length) { showToast('Nenhuma música do repertório tem slides com letra.'); return; }
@@ -70,4 +75,49 @@ export function setlistRun(s: Setlist): { active: boolean; status: Record<string
   const q = queueState();
   const mine = setlistUi.runId === s.id;
   return { active: q.active, status: mine ? q.status : {}, message: mine && !q.active ? gen.queueMsg : '' };
+}
+
+/* ---- iPhone e navegadores sem pasta (D-068): 1 música por vez, "Gerar" e depois "Salvar em Arquivos" ----
+   O iOS só abre a folha de compartilhar logo depois de um toque. Por isso são 2 botões: a geração demora. */
+export const PHONE_SETLIST_MSG = 'Neste aparelho, gere e salve uma música por vez, no cartão “Salvar no aparelho”.';
+export type PhoneStatus = 'gerando' | 'pronto' | 'salvo' | 'erro';
+export const phoneRun = { state: {} as Record<string, { status: PhoneStatus; text: string }> };
+
+function songVideos(song: any): any[] {
+  const folder = folderNameFromTitle(song.title || 'Sem título');
+  return exportResults.filter((r: any) => r.blob && r.folder === folder);
+}
+function setPhone(id: string, status: PhoneStatus, text: string): void { phoneRun.state[id] = { status, text }; bump(); }
+
+/** Botão "Gerar" da música: a geração da v51 sem pasta. Os vídeos ficam na memória até "Salvar em Arquivos". */
+export async function generateSetlistSong(s: Setlist, song: any): Promise<void> {
+  if (gen.busy || queueState().active) return;
+  if (queueSongSlides(song) <= 0) { showToast('Essa música não tem slides com letra.'); return; }
+  /* A geração nova limpa os vídeos da memória: as músicas que estavam prontas voltam para "Gerar". */
+  Object.keys(phoneRun.state).forEach((k) => { if (phoneRun.state[k].status === 'pronto') delete phoneRun.state[k]; });
+  setlistUi.runId = s.id;
+  setPhone(song.id, 'gerando', '▶ gerando…');
+  let res: any;
+  try { loadSongForExport(song); res = await runGenerate({}); } catch (e: any) { res = { error: (e && e.message) || String(e) }; }
+  const n = songVideos(song).length;
+  if (res && res.cancelled) { if (n) setPhone(song.id, 'pronto', '⏹ cancelada · ' + n + ' vídeo(s) pronto(s)'); else { delete phoneRun.state[song.id]; bump(); } }
+  else if (res && res.skip) setPhone(song.id, 'erro', '⏭ pulada: ' + res.skip);
+  else if (res && res.error) setPhone(song.id, 'erro', '⚠ erro: ' + res.error);
+  else if (n > 0) setPhone(song.id, 'pronto', '✓ ' + n + (n === 1 ? ' vídeo pronto' : ' vídeos prontos') + '. Toque em “Salvar em Arquivos”.');
+  else setPhone(song.id, 'erro', '⚠ nenhum vídeo ficou pronto');
+}
+
+/** Botão "Salvar em Arquivos": manda os MP4 da música para a folha de compartilhar. Sem suporte: o ZIP de antes. */
+export async function saveSetlistSong(song: any): Promise<void> {
+  const items = songVideos(song);
+  if (!items.length) { showToast('Gere os vídeos desta música primeiro.'); return; }
+  let r: string;
+  try { r = await shareSongVideos(items, song.title || 'Vídeos'); } catch (e: any) {
+    showToast('Não consegui abrir o compartilhar: ' + ((e && e.message) || e) + '. Toque de novo em “Salvar em Arquivos”.');
+    return;
+  }
+  if (r === 'unsupported') { await downloadZip(); return; }
+  if (r !== 'shared') return;
+  clearExportResults();
+  setPhone(song.id, 'salvo', '✓ ' + items.length + (items.length === 1 ? ' vídeo enviado' : ' vídeos enviados') + ' para Arquivos');
 }
