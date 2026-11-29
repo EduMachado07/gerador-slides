@@ -44,12 +44,12 @@ export type Route = 'songs' | 'repertorio' | 'cortar' | 'settings' | 'help';
 const NAV: { key: Route; label: string; icon: ReactNode; soon?: boolean }[] = [
   { key: 'songs', label: 'Músicas', icon: <Music size={20} aria-hidden /> },
   { key: 'repertorio', label: 'Repertório', icon: <CalendarDays size={20} aria-hidden />, soon: true },
-  { key: 'cortar', label: 'Cortar vídeo', icon: <Scissors size={20} aria-hidden />, soon: true },
+  { key: 'cortar', label: 'Cortar vídeo', icon: <Scissors size={20} aria-hidden /> },
   { key: 'settings', label: 'Configurações', icon: <SlidersHorizontal size={20} aria-hidden /> },
   { key: 'help', label: 'Ajuda', icon: <CircleHelp size={20} aria-hidden /> },
 ];
 
-/** Menu lateral (240 px). Repertório e Cortar vídeo ficam desabilitados com o selo "Em breve" (D-056). */
+/** Menu lateral (240 px). Um item ainda sem tela fica desabilitado com o selo "Em breve" (D-056, D-065). */
 export function Sidebar({ current, onGo, footer }: { current: Route; onGo: (r: Route) => void; footer?: ReactNode }) {
   return (
     <aside className="flex w-60 shrink-0 flex-col border-r border-line bg-surface">
