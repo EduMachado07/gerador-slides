@@ -4,6 +4,8 @@ import { store } from '../../core/store';
 import { fmtMB } from '../../core/filenames';
 import { appDb, appLibrary } from '../../storage/appStorage';
 import { GroupFolder } from '../../storage/groupFolder';
+import { SetlistFolder } from '../../storage/setlistFolder';
+import { readSetlists } from '../../core/setlist';
 import { onLibrarySaved, scheduleSave } from '../../storage/library.js';
 import { FUNDOS_EXT, fundos as fundosJs, onFundosChange, fundosChooseFolder, fundosEnsurePerm, fundosForget, fundosInit, fundosLabel, fundosQueueThumb, fundosRescan } from '../../storage/fundos.js';
 import { fsInit, FS_OK } from '../../export/folder.js';
@@ -95,11 +97,32 @@ export const groupFolder = new GroupFolder(appDb, appLibrary, {
   },
   notify: (msg: string) => { toast(msg); group.lastError = msg; bump(); },
 });
+/* Etapa 5 (D-064): os repertórios vão na subpasta repertorios/ da mesma pasta, depois das músicas. */
+export const setlistFolder = new SetlistFolder(appDb, {
+  setlists: () => readSetlists(store.state),
+  apply: (list) => { store.state.repertorios = list; setlistSent = JSON.stringify(list); scheduleSave(); bump(); },
+  notify: (msg: string) => { toast(msg); group.lastError = msg; bump(); },
+});
+let setlistSent = '';
+function withSetlists(job: () => Promise<any>): () => Promise<any> {
+  return async () => {
+    const r = await job();
+    if (groupFolder.status === 'conectada' && groupFolder.handle) {
+      r.repertorios = await setlistFolder.sync(groupFolder.handle);
+      setlistSent = JSON.stringify(readSetlists(store.state));
+    }
+    return r;
+  };
+}
 function reportText(r: any): string {
   const parts: string[] = [];
   if (r.recebidas) parts.push(r.recebidas + (r.recebidas === 1 ? ' música recebida' : ' músicas recebidas'));
   if (r.enviadas) parts.push(r.enviadas + (r.enviadas === 1 ? ' música enviada' : ' músicas enviadas'));
   if (r.conflitos) parts.push(r.conflitos + (r.conflitos === 1 ? ' conflito' : ' conflitos'));
+  const rp = r.repertorios;
+  if (rp && rp.recebidos) parts.push(rp.recebidos + (rp.recebidos === 1 ? ' repertório recebido' : ' repertórios recebidos'));
+  if (rp && rp.enviados) parts.push(rp.enviados + (rp.enviados === 1 ? ' repertório enviado' : ' repertórios enviados'));
+  if (rp && rp.conflitos) parts.push(rp.conflitos + (rp.conflitos === 1 ? ' conflito de repertório' : ' conflitos de repertório'));
   return parts.join(', ');
 }
 async function runGroup(job: () => Promise<any>, announce: boolean, always = false): Promise<void> {
@@ -121,21 +144,22 @@ async function runGroup(job: () => Promise<any>, announce: boolean, always = fal
 export async function startGroup(): Promise<void> {
   try { await groupFolder.restore(); } catch { /* sem pasta */ }
   bump();
-  if (groupFolder.status === 'conectada') await runGroup(() => groupFolder.sync(), false);
-  window.addEventListener('focus', () => { if (groupFolder.status === 'conectada') runGroup(() => groupFolder.sync(), false); });
+  if (groupFolder.status === 'conectada') await runGroup(withSetlists(() => groupFolder.sync()), false);
+  window.addEventListener('focus', () => { if (groupFolder.status === 'conectada') runGroup(withSetlists(() => groupFolder.sync()), false); });
   onLibrarySaved((res: any) => {
     const ids = res.changed.concat(res.removed);
-    if (ids.length && groupFolder.status === 'conectada') runGroup(() => groupFolder.push(ids), false, true);
+    const setlistsChanged = JSON.stringify(readSetlists(store.state)) !== setlistSent;
+    if ((ids.length || setlistsChanged) && groupFolder.status === 'conectada') runGroup(withSetlists(() => groupFolder.push(ids)), false, true);
   });
 }
 export async function groupPick(): Promise<void> {
   if (typeof (window as any).showDirectoryPicker !== 'function') { toast('Use o Chrome ou o Edge atualizado, no computador.'); return; }
   let h: any;
   try { h = await (window as any).showDirectoryPicker({ id: 'bibliotecagrupo', mode: 'readwrite', startIn: 'documents' }); } catch { return; }
-  await runGroup(() => groupFolder.connect(h), true);
+  await runGroup(withSetlists(() => groupFolder.connect(h)), true);
 }
-export function groupReconnect(): Promise<void> { return runGroup(() => groupFolder.reconnect(), true); }
-export function groupSync(): Promise<void> { return runGroup(() => groupFolder.sync(), true); }
+export function groupReconnect(): Promise<void> { return runGroup(withSetlists(() => groupFolder.reconnect()), true); }
+export function groupSync(): Promise<void> { return runGroup(withSetlists(() => groupFolder.sync()), true); }
 export async function groupForget(): Promise<void> {
   await groupFolder.forget();
   group.lastRead = 0; group.lastError = '';
