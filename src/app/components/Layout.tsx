@@ -63,7 +63,7 @@ export function Sidebar({ current, onGo, footer }: { current: Route; onGo: (r: R
                 <button type="button" disabled={n.soon} aria-current={on ? 'page' : undefined} onClick={() => onGo(n.key)}
                   className={'flex h-10 w-full items-center gap-3 rounded-field px-3 text-left text-body ' + FOCUS_RING + ' ' +
                     (on ? 'bg-accent/15 font-semibold text-accent' : n.soon ? 'cursor-not-allowed text-muted' : 'text-ink hover:bg-elevated')}>
-                  {n.icon}<span className="flex-1">{n.label}</span>
+                  {n.icon}<span className="flex-1 whitespace-nowrap">{n.label}</span>
                   {n.soon && <Badge>Em breve</Badge>}
                 </button>
               </li>
