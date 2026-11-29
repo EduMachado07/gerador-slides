@@ -27,6 +27,8 @@ async function criarMusica(page: Page): Promise<void> {
   await page.getByLabel('Título da música').fill(TITULO);
   await page.getByLabel('Letra da música').fill(LETRA);
   await expect(page.getByRole('radio', { name: '2', exact: true })).toBeChecked();
+  // A fixture repete o refrão: com a opção da v51 marcada, as repetições viram 1 slide só (4 slides).
+  await page.getByLabel('Repetições (refrão) entram só uma vez').uncheck();
   await page.getByRole('button', { name: 'Dividir em slides' }).click();
   await expect(page.getByRole('list', { name: 'Slides' }).getByRole('listitem')).toHaveCount(6);
   await page.getByRole('button', { name: 'Continuar para Visual' }).click();
@@ -73,6 +75,7 @@ test('T4.03 varredura axe: nenhum problema grave ou crítico nas telas', async (
   await scan('T02 Letra (vazia)');
   await page.getByLabel('Título da música').fill(TITULO);
   await page.getByLabel('Letra da música').fill(LETRA);
+  await page.getByLabel('Repetições (refrão) entram só uma vez').uncheck();
   await page.getByRole('button', { name: 'Dividir em slides' }).click();
   await scan('T02 Letra (com slides)');
   await page.getByRole('button', { name: 'Continuar para Visual' }).click();
@@ -98,7 +101,7 @@ test('T4.03 varredura axe: nenhum problema grave ou crítico nas telas', async (
 });
 
 /** Aperta Tab até `alvo` receber o foco. Confere a indicação visível de foco. */
-async function tabAte(page: Page, alvo: Locator, max = 80): Promise<void> {
+async function tabAte(page: Page, alvo: Locator, max = 250): Promise<void> {
   for (let i = 0; i < max; i++) {
     if (await alvo.evaluate((el) => el === document.activeElement).catch(() => false)) {
       const visivel = await alvo.evaluate((el) => {
@@ -121,17 +124,15 @@ test('T4.04 fluxo completo só com o teclado', async ({ page }) => {
   await page.keyboard.type(TITULO);
   await tabAte(page, page.getByLabel('Letra da música'));
   await page.keyboard.insertText(LETRA);
+  await tabAte(page, page.getByLabel('Repetições (refrão) entram só uma vez'));
+  await page.keyboard.press('Space');
   await tabAte(page, page.getByRole('button', { name: 'Dividir em slides' }));
   await page.keyboard.press('Enter');
   await expect(page.getByRole('list', { name: 'Slides' }).getByRole('listitem')).toHaveCount(6);
   await tabAte(page, page.getByRole('button', { name: 'Continuar para Visual' }));
   await page.keyboard.press('Enter');
 
-  await tabAte(page, page.getByRole('tab', { name: 'Cenas' }));
-  await page.keyboard.press('End');
-  await expect(page.getByRole('tab', { name: 'Cor' })).toBeFocused();
-  await tabAte(page, page.getByRole('button', { name: 'Cor sólida' }));
-  await page.keyboard.press('Enter');
+  // Ordem de foco da tela Visual: prévia, slides, Avançado, estilo, fundo, Continuar.
   await tabAte(page, page.getByRole('button', { name: /Slide 2 de 6/ }));
   await page.keyboard.press('Enter');
   await tabAte(page, page.getByRole('button', { name: 'Avançado do slide 2' }));
@@ -139,6 +140,14 @@ test('T4.04 fluxo completo só com o teclado', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Slide 2 de 6' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  // A música nova nasce com fundo de cor: a aba Cor abre selecionada e é a única aba na ordem do Tab.
+  await tabAte(page, page.getByRole('tablist', { name: 'Fundo da música' }).getByRole('tab', { selected: true }));
+  await page.keyboard.press('Home');
+  await expect(page.getByRole('tab', { name: 'Cenas' })).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(page.getByRole('tab', { name: 'Cor' })).toBeFocused();
+  await tabAte(page, page.getByRole('button', { name: 'Cor sólida' }));
+  await page.keyboard.press('Enter');
   await tabAte(page, page.getByRole('button', { name: 'Continuar para Gerar' }));
   await page.keyboard.press('Enter');
 
