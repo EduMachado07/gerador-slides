@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { APP_URL, TARGET } from './helpers/targets';
 import { openApp } from './helpers/app';
+import { esperarAvisoVersao } from './helpers/ui';
 
 const SW = path.resolve(import.meta.dirname, '..', '..', 'dist', 'sw.js');
 
@@ -16,7 +17,7 @@ test('aviso "Nova versão disponível" depois de uma publicação nova', async (
   });
   await page.reload();
   await openApp(page, APP_URL);
-  await expect(page.locator('#updateBar')).not.toHaveClass(/show/);
+  await esperarAvisoVersao(page, false);
 
   // Publicação nova: o sw.js do site muda de versão (o vite preview lê o arquivo do disco).
   const original = fs.readFileSync(SW, 'utf8');
@@ -25,7 +26,7 @@ test('aviso "Nova versão disponível" depois de uma publicação nova', async (
   try {
     fs.writeFileSync(SW, novo);
     await page.evaluate(async () => { await (await navigator.serviceWorker.getRegistration())!.update(); });
-    await expect(page.locator('#updateBar')).toHaveClass(/show/, { timeout: 15_000 });
+    await esperarAvisoVersao(page, true);
   } finally {
     fs.writeFileSync(SW, original);
   }

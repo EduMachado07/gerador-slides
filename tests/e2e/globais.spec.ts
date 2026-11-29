@@ -2,6 +2,7 @@
 import { expect, test } from '@playwright/test';
 import { APP_URL } from './helpers/targets';
 import { openApp } from './helpers/app';
+import { navegar } from './helpers/ui';
 
 test('o app não cria variáveis globais em window', async ({ page }) => {
   // Página vazia na mesma origem: mesmo contexto seguro, sem o código do app.
@@ -10,8 +11,7 @@ test('o app não cria variáveis globais em window', async ({ page }) => {
   await page.goto(blank);
   const base = new Set(await page.evaluate(() => Object.getOwnPropertyNames(window)));
   await openApp(page, APP_URL);
-  await page.locator('nav.tabs button[data-view="export"]').click();
-  await page.locator('nav.tabs button[data-view="songs"]').click();
+  await navegar(page);
   const extra = (await page.evaluate(() => Object.getOwnPropertyNames(window))).filter((n) => !base.has(n));
   expect(extra).toEqual([]);
 });

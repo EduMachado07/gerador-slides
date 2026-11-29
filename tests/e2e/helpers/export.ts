@@ -1,5 +1,6 @@
 /** Passos comuns da aba Exportar nos testes da Etapa 3. */
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
+import { confirmar, irPara, kind } from './ui';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -11,43 +12,94 @@ export interface ExportOpts {
   hold?: string;
 }
 
-/** Abre a aba Exportar, carrega a música, ajusta a resolução e marca só os slides pedidos. */
+function esc(t: string): string { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+/**
+ * Prepara a geração de 1 música: resolução, quadros, duração, sem o slide 00 e só os slides pedidos.
+ * - v51: aba Exportar, "Carregar" a música.
+ * - app: abre a música e vai para o passo Gerar (opções de geração).
+ */
 export async function prepararExport(page: Page, o: ExportOpts): Promise<void> {
-  await page.locator('nav.tabs button[data-view="export"]').click();
-  await page.locator('#exportSourcePick').selectOption({ label: o.titulo });
-  await page.locator('#btnLoadProgram').click();
-  await page.locator('#exportRes').selectOption(o.res || '1280x720');
-  await page.locator('#exportFps').selectOption(o.fps || '24');
-  await page.locator('#exportHold').fill(o.hold || '6');
-  await page.locator('#exportHold').dispatchEvent('change');
-  await page.locator('#exportBlankFirst').uncheck();
-  await page.locator('#exportCueList [data-sel="none"]').click();
-  for (const i of o.slides) await page.locator(`#exportCueList .cueItem[data-idx="${i}"] input.cueSel`).check();
+  if (kind(page) === 'v51') {
+    await page.locator('nav.tabs button[data-view="export"]').click();
+    await page.locator('#exportSourcePick').selectOption({ label: o.titulo });
+    await page.locator('#btnLoadProgram').click();
+    await page.locator('#exportRes').selectOption(o.res || '1280x720');
+    await page.locator('#exportFps').selectOption(o.fps || '24');
+    await page.locator('#exportHold').fill(o.hold || '6');
+    await page.locator('#exportHold').dispatchEvent('change');
+    await page.locator('#exportBlankFirst').uncheck();
+    await page.locator('#exportCueList [data-sel="none"]').click();
+    for (const i of o.slides) await page.locator(`#exportCueList .cueItem[data-idx="${i}"] input.cueSel`).check();
+    return;
+  }
+  await irPara(page, 'Músicas');
+  await page.getByRole('button', { name: new RegExp('^' + esc(o.titulo)) }).click();
+  await page.getByRole('navigation', { name: 'Passos da música' }).getByRole('button', { name: /Gerar/ }).click();
+  await page.getByText('Opções de geração').click();
+  await page.getByLabel('Resolução').selectOption(o.res || '1280x720');
+  await page.getByLabel('Quadros por segundo').selectOption(o.fps || '24');
+  await page.getByLabel('Duração de cada vídeo (s)').fill(o.hold || '6');
+  await page.getByLabel('Slide sem letra no início').uncheck();
+  await page.getByRole('button', { name: 'Nenhum', exact: true }).click();
+  for (const i of o.slides) await page.getByRole('checkbox', { name: new RegExp('^Slide ' + (i + 1) + ':') }).check();
+}
+
+/** Seletores CSS para usar dentro de `page.evaluate`. */
+export function seletores(page: Page): { progresso: string; cancelar: string } {
+  return kind(page) === 'v51' ? { progresso: '#exportProgressText', cancelar: '#btnCancelExport' } : { progresso: '#progresso-geracao', cancelar: '#cancelar-geracao' };
+}
+export function botaoGerar(page: Page): Locator {
+  return kind(page) === 'v51' ? page.locator('#btnGenerate') : page.getByRole('button', { name: /^Gerar \d+ vídeos?$/ });
+}
+export function botaoCancelar(page: Page): Locator { return page.locator(seletores(page).cancelar); }
+export function textoProgresso(page: Page): Locator { return page.locator(seletores(page).progresso); }
+/** Vídeos prontos desta geração (na pasta ou para baixar). */
+export function resultados(page: Page): Locator {
+  return kind(page) === 'v51' ? page.locator('#exportResults .resultItem') : page.getByRole('list', { name: 'Vídeos desta geração' }).getByRole('listitem');
+}
+export function botaoZip(page: Page): Locator {
+  return kind(page) === 'v51' ? page.locator('#btnDownloadZip') : page.getByRole('button', { name: 'Baixar tudo em ZIP' });
 }
 
 /** Guarda cada texto do progresso e cada aviso em `window.__textos` (o texto do progresso muda a cada quadro). */
 export async function observarTextos(page: Page): Promise<void> {
-  await page.evaluate(() => {
+  const ids = kind(page) === 'v51' ? ['exportProgressText', 'toast'] : ['progresso-geracao', 'avisos'];
+  await page.evaluate((ids) => {
     const w = window as any;
     w.__textos = [];
-    const grava = (el: Element | null) => { if (el && el.textContent) w.__textos.push(el.textContent); };
-    for (const id of ['exportProgressText', 'toast']) {
-      const el = document.getElementById(id);
-      if (el) new MutationObserver(() => grava(el)).observe(el, { childList: true, characterData: true, subtree: true });
-    }
-  });
+    const last: Record<string, string> = {};
+    new MutationObserver(() => {
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        const t = el ? el.textContent || '' : '';
+        if (t && t !== last[id]) { last[id] = t; w.__textos.push(t); }
+      }
+    }).observe(document.body, { childList: true, characterData: true, subtree: true });
+  }, ids);
 }
 export async function textosVistos(page: Page): Promise<string[]> {
   return page.evaluate(() => (window as any).__textos || []);
 }
 
-/** Clica em Gerar e espera `pronto` ficar visível. Confirma o aviso de PC lento, quando ele aparece. */
-export async function gerarEEsperar(page: Page, pronto: string, timeout = 150_000): Promise<void> {
-  await page.locator('#btnGenerate').click();
-  const confirmOk = page.locator('#confirmModal.show #confirmOk');
-  const done = page.locator(pronto);
+/** O que a geração espera: ZIP pronto, progresso com %, vídeo gravado na pasta ou vídeo na lista. */
+export type Pronto = 'zip' | 'percent' | 'pasta' | 'lista';
+function prontoLocator(page: Page, pronto: Pronto): Locator {
+  if (kind(page) === 'v51') {
+    return page.locator({ zip: '#btnDownloadZip:not([disabled])', percent: '#exportProgressText:has-text("%")', pasta: '#exportResults .resultItem:has-text("📁")', lista: '#exportResults .resultItem' }[pronto]);
+  }
+  if (pronto === 'zip') return botaoZip(page);
+  if (pronto === 'percent') return page.locator('#progresso-geracao:has-text("%")');
+  return pronto === 'pasta' ? resultados(page).filter({ hasText: '📁' }).first() : resultados(page).first();
+}
+
+/** Clica em Gerar e espera `pronto`. Confirma o aviso de PC lento, quando ele aparece. */
+export async function gerarEEsperar(page: Page, pronto: Pronto, timeout = 150_000): Promise<void> {
+  await botaoGerar(page).click();
+  const ok = confirmar(page);
+  const done = prontoLocator(page, pronto);
   await expect(async () => {
-    if (await confirmOk.isVisible()) await confirmOk.click();
+    if (await ok.isVisible()) await ok.click();
     await expect(done).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout, intervals: [500] });
 }

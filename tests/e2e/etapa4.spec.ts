@@ -10,7 +10,7 @@ import { folderNameFromTitle } from '../../src/core/filenames';
 
 test.skip(TARGET === 'v51', 'A interface nova não existe na v51.');
 
-const NOVA_URL = APP_URL + '?ui=nova';
+const NOVA_URL = APP_URL;
 const SONG = fixtureSong('musica-6-slides.json');
 const TITULO: string = SONG.title;
 /** Letra fictícia da fixture: 6 estrofes de 2 versos, separadas por linha vazia. */

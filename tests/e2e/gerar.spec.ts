@@ -4,35 +4,21 @@ import fs from 'node:fs';
 import JSZip from 'jszip';
 import { APP_URL } from './helpers/targets';
 import { importFiles, openApp } from './helpers/app';
+import { listaMusicas } from './helpers/ui';
+import { botaoZip, gerarEEsperar, prepararExport } from './helpers/export';
 import { readMp4 } from './helpers/mp4';
 
 test('T1.08 gerar 1 slide sem pasta e baixar o ZIP', async ({ page }) => {
   await openApp(page, APP_URL);
   await importFiles(page, ['musica-slide-sem-letra.json'], false);
-  await expect(page.locator('#songsList')).toContainText('Hino do Rio Calmo (fictício)');
+  await expect(listaMusicas(page)).toContainText('Hino do Rio Calmo (fictício)');
 
-  await page.locator('nav.tabs button[data-view="export"]').click();
-  await page.locator('#exportSourcePick').selectOption({ label: 'Hino do Rio Calmo (fictício)' });
-  await page.locator('#btnLoadProgram').click();
-  await page.locator('#exportRes').selectOption('1280x720');
-  await page.locator('#exportFps').selectOption('24');
-  await page.locator('#exportHold').fill('6');
-  await page.locator('#exportHold').dispatchEvent('change');
-  await page.locator('#exportBlankFirst').uncheck();
-  await page.locator('#exportCueList [data-sel="none"]').click();
   // Slide 4: fundo de cor. A cena WebGL fica nos quadros de referência (T1.06); aqui ela deixaria o teste lento no CI.
-  await page.locator('#exportCueList .cueItem[data-idx="3"] input.cueSel').check();
+  await prepararExport(page, { titulo: 'Hino do Rio Calmo (fictício)', slides: [3], res: '1280x720', fps: '24', hold: '6' });
+  // Num PC lento, o app pergunta se continua: o teste confirma.
+  await gerarEEsperar(page, 'zip');
 
-  await page.locator('#btnGenerate').click();
-  // Num PC lento, a v51 pergunta se continua: o teste confirma.
-  const confirmOk = page.locator('#confirmModal.show #confirmOk');
-  const done = page.locator('#btnDownloadZip:not([disabled])');
-  await expect(async () => {
-    if (await confirmOk.isVisible()) await confirmOk.click();
-    await expect(done).toBeVisible({ timeout: 1000 });
-  }).toPass({ timeout: 150_000, intervals: [1000] });
-
-  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#btnDownloadZip').click()]);
+  const [download] = await Promise.all([page.waitForEvent('download'), botaoZip(page).click()]);
   expect(download.suggestedFilename()).toMatch(/\.zip$/);
   const zip = await JSZip.loadAsync(fs.readFileSync((await download.path())!));
   const names = Object.keys(zip.files).filter((n) => !zip.files[n].dir);

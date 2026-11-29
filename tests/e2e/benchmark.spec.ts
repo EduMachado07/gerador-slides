@@ -6,6 +6,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { APP_URL, TARGET } from './helpers/targets';
 import { importFiles, openApp } from './helpers/app';
+import { escolherPastaFundos } from './helpers/ui';
 import { criarVideoOpfs, gerarEEsperar, prepararExport, usarPastasOpfs } from './helpers/export';
 
 test.skip(!process.env.BENCH, 'Benchmark: rode com BENCH=1.');
@@ -18,7 +19,7 @@ const FPS = 24;
 async function medir(page: Page, titulo: string): Promise<number> {
   await prepararExport(page, { titulo, slides: [0], res: RES, hold: HOLD });
   const t0 = Date.now();
-  await gerarEEsperar(page, '#btnDownloadZip:not([disabled])', 880_000);
+  await gerarEEsperar(page, 'zip', 880_000);
   return (Date.now() - t0) / (Number(HOLD) * FPS);
 }
 
@@ -34,8 +35,7 @@ test(`T3.03 tempo por quadro com vídeo da pasta (${TARGET})`, async ({ page }) 
   await usarPastasOpfs(page);
   await openApp(page, APP_URL);
   await criarVideoOpfs(page, 'Fundos de teste/Fundos/ondas-tarde.mp4', 10);
-  await page.locator('#btnFundosPick').click();
-  await expect(page.locator('#fundosStatus')).toContainText('1', { timeout: 20_000 });
+  await escolherPastaFundos(page, 1);
   await importFiles(page, ['musica-video-pasta.json'], false);
   const ms = await medir(page, 'Ondas da Tarde (fictícia)');
   console.log(`[${TARGET}] vídeo da pasta, ${RES}: ${ms.toFixed(1)} ms/quadro`);

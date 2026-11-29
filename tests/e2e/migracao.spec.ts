@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { REF_V51_URL, TARGET } from './helpers/targets';
 import { FIXTURES, importFiles, openApp, readAppLibrary, readV51Library, waitSaved } from './helpers/app';
+import { botaoBackupMigracao, listaMusicas } from './helpers/ui';
 
 const DIST = path.resolve(import.meta.dirname, '..', '..', 'dist');
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
@@ -31,7 +32,7 @@ test('o app novo migra a biblioteca da v51, guarda o backup e não apaga o banco
   expect(v51.songs).toHaveLength(21);
 
   await openApp(page, REF_V51_URL + 'novo/');
-  for (const s of v51.songs) await expect(page.locator('#songsList')).toContainText(s.title);
+  for (const s of v51.songs) await expect(listaMusicas(page)).toContainText(s.title);
   expect(await readAppLibrary(page)).toEqual(v51);
 
   // A imagem fica como Blob no banco novo.
@@ -45,7 +46,7 @@ test('o app novo migra a biblioteca da v51, guarda o backup e não apaga o banco
   expect(media).toEqual({ n: 2, blobs: true });
 
   // O backup da migração fica disponível na tela de dados.
-  const btn = page.locator('#btnBackupV51');
+  const btn = await botaoBackupMigracao(page);
   await expect(btn).toBeVisible();
   const [download] = await Promise.all([page.waitForEvent('download'), btn.click()]);
   expect(download.suggestedFilename()).toMatch(/^backup-biblioteca-v51-\d{4}-\d{2}-\d{2}\.json$/);

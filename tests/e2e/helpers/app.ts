@@ -1,6 +1,7 @@
-import { expect, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
 import path from 'node:path';
 import { TARGET } from './targets';
+import { esperarPronto, esperarSalvo, importarArquivos, kindOfUrl, setKind } from './ui';
 
 export const FIXTURES = path.resolve(import.meta.dirname, '..', '..', 'fixtures');
 
@@ -72,21 +73,17 @@ export async function readV51Library(page: Page): Promise<any> {
 
 /** Espera o salvamento (atraso de 400 ms da v51). */
 export async function waitSaved(page: Page): Promise<void> {
-  await expect(page.locator('#saveStatus')).toHaveText('salvo ✓', { timeout: 10_000 });
+  await esperarSalvo(page);
 }
 
-/** Abre o app e espera a lista de músicas. */
+/** Abre o app e espera a lista de músicas. A interface (v51 ou nova) vem do endereço. */
 export async function openApp(page: Page, url: string): Promise<void> {
+  setKind(page, kindOfUrl(url));
   await page.goto(url);
-  await expect(page.locator('#songsList')).toBeVisible();
-  await page.waitForFunction(() => document.querySelectorAll('#songsList > *').length > 0);
+  await esperarPronto(page);
 }
 
 /** Importa arquivos pelo botão "Importar" e confirma o diálogo, quando ele aparece. */
 export async function importFiles(page: Page, files: string[], confirm = true): Promise<void> {
-  await page.locator('#importFile').setInputFiles(files.map((f) => path.join(FIXTURES, f)));
-  if (confirm) {
-    await expect(page.locator('#confirmModal')).toHaveClass(/show/);
-    await page.locator('#confirmOk').click();
-  }
+  await importarArquivos(page, files.map((f) => path.join(FIXTURES, f)), confirm);
 }

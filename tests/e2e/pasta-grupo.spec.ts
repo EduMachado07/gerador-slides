@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { APP_URL, TARGET } from './helpers/targets';
 import { FIXTURES, importFiles, openApp, waitSaved } from './helpers/app';
+import { escolherPastaGrupo, esperarGrupoLigado, excluirMusica, listaMusicas } from './helpers/ui';
 
 test.skip(TARGET === 'v51', 'A pasta do grupo é nova na Etapa 2.');
 
@@ -41,8 +42,8 @@ test('T2.04 o app grava 1 .json por música na pasta e lê as mudanças no foco 
   await importFiles(page, ['musica-imagem-base64.json'], false);
   await waitSaved(page);
 
-  await page.locator('#btnGrupoPick').click();
-  await expect(page.locator('#grupoStatus')).toContainText('ligada ✓');
+  await escolherPastaGrupo(page);
+  await esperarGrupoLigado(page);
   await expect.poll(async () => Object.keys(await lerPasta(page)).filter((n) => n.endsWith('.json')).length).toBe(21);
 
   const pasta = await lerPasta(page);
@@ -64,16 +65,14 @@ test('T2.04 o app grava 1 .json por música na pasta e lê as mudanças no foco 
     await w.close();
     window.dispatchEvent(new Event('focus'));
   }, outra);
-  await expect(page.locator('#songsList')).toContainText(outra.title);
+  await expect(listaMusicas(page)).toContainText(outra.title);
 
   // Depois de reabrir o app, a pasta continua ligada, e uma exclusão local vai para a pasta.
   await page.reload();
   await openApp(page, APP_URL);
-  await expect(page.locator('#grupoStatus')).toContainText('ligada ✓');
-  await expect(page.locator('#songsList')).toContainText(outra.title);
-  await page.locator(`#songsList .btn-del[data-id="${outra.id}"]`).click();
-  await expect(page.locator('#confirmModal')).toHaveClass(/show/);
-  await page.locator('#confirmOk').click();
+  await esperarGrupoLigado(page);
+  await expect(listaMusicas(page)).toContainText(outra.title);
+  await excluirMusica(page, outra.id, outra.title);
   await waitSaved(page);
   await expect.poll(async () => (await lerPasta(page))[outra.id + '.json']?.excluida).toBe(true);
 });

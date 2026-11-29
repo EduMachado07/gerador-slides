@@ -4,19 +4,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { APP_URL } from './helpers/targets';
 import { FIXTURES, importFiles, openApp, readLibrary, waitSaved } from './helpers/app';
+import { criarMusica, listaMusicas } from './helpers/ui';
 
 const LETRA = 'Cedo a luz vem sobre o *vale*\ne o caminho fica claro\n\nPasso a passo sigo em frente\ncom a esperança no peito\nmais um verso aqui';
 
 test('T1.07 criar música, dividir, salvar e recarregar: a música não muda', async ({ page }) => {
   await openApp(page, APP_URL);
-  await page.locator('#btnNewSong').click();
-  await expect(page.locator('#view-songEditor')).toHaveClass(/active/);
-  await page.locator('#songTitleInput').fill('Música de Teste E2E');
-  await page.locator('#rawLyrics').fill(LETRA);
-  await page.locator('#splitPerSlide').selectOption('2');
-  await page.locator('#btnSplitLyrics').click();
-  await expect(page.locator('#slidesEditorList .slideRow')).toHaveCount(3);
-  await page.locator('#btnSaveSong').click();
+  // Na v51, o botão "Salvar"; no app, o salvamento automático.
+  const slides = await criarMusica(page, 'Música de Teste E2E', LETRA, '2');
+  await expect(slides).toHaveCount(3);
   await waitSaved(page);
 
   const before = await readLibrary(page);
@@ -30,7 +26,7 @@ test('T1.07 criar música, dividir, salvar e recarregar: a música não muda', a
 
   await page.reload();
   await openApp(page, APP_URL);
-  await expect(page.locator('#songsList')).toContainText('Música de Teste E2E');
+  await expect(listaMusicas(page)).toContainText('Música de Teste E2E');
   const after = await readLibrary(page);
   expect(after).toEqual(before);
 });
@@ -43,7 +39,7 @@ test('T1.09 importar biblioteca-v51.json: 20 músicas com os mesmos slides', asy
   const saved = await readLibrary(page);
   expect(saved.songs).toHaveLength(20);
   expect(saved).toEqual(lib);
-  for (const s of lib.songs) await expect(page.locator('#songsList')).toContainText(s.title);
+  for (const s of lib.songs) await expect(listaMusicas(page)).toContainText(s.title);
 
   await page.reload();
   await openApp(page, APP_URL);

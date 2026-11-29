@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { APP_URL, TARGET } from './helpers/targets';
 import { openApp } from './helpers/app';
+import { miniaturasCenas } from './helpers/ui';
 
 const FONTS = ['Anton', 'Bebas Neue', 'Great Vibes', 'Alex Brush', 'Montserrat', 'Cinzel', 'Inter'];
 const PUBLIC = path.resolve(import.meta.dirname, '..', '..', 'public');
@@ -30,8 +31,7 @@ test('T1.10 abrir offline depois da primeira visita', async ({ page, context }) 
   for (const n of FONTS) expect(fonts[n], n).toBe(true);
 
   // Miniaturas das cenas: o seletor de fundo de uma música nova.
-  await page.locator('#btnNewSong').click();
-  const thumbs = page.locator('#songBgControl img');
+  const thumbs = await miniaturasCenas(page);
   if (await thumbs.count()) {
     const ok = await thumbs.evaluateAll((imgs) => Promise.all((imgs as HTMLImageElement[]).map((im) => im.decode().then(() => im.naturalWidth > 0, () => false))));
     expect(ok.every(Boolean)).toBe(true);

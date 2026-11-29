@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import JSZip from 'jszip';
 import { APP_URL, TARGET } from './helpers/targets';
 import { importFiles, openApp } from './helpers/app';
-import { criarVideoOpfs, gerarEEsperar, lerOpfs, listarOpfs, observarTextos, prepararExport, textosVistos, usarPastasOpfs } from './helpers/export';
+import { botaoCancelar, botaoGerar, botaoZip, criarVideoOpfs, gerarEEsperar, lerOpfs, listarOpfs, observarTextos, prepararExport, resultados, seletores, textoProgresso, textosVistos, usarPastasOpfs } from './helpers/export';
+import { escolherPastaFundos, escolherSlidesProntos, listaMusicas } from './helpers/ui';
 import { lerMp4 } from './helpers/mediabunny-node';
 
 test.skip(TARGET === 'v51', 'A geração no worker e o Mediabunny são novos na Etapa 3.');
@@ -18,11 +19,11 @@ const ONDAS = 'Ondas da Tarde (fictícia)';
 async function abrirCom(page: Page, fixture: string, titulo: string) {
   await openApp(page, APP_URL);
   await importFiles(page, [fixture], false);
-  await expect(page.locator('#songsList')).toContainText(titulo);
+  await expect(listaMusicas(page)).toContainText(titulo);
 }
 
 async function baixarZip(page: Page): Promise<Record<string, Buffer>> {
-  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#btnDownloadZip').click()]);
+  const [download] = await Promise.all([page.waitForEvent('download'), botaoZip(page).click()]);
   const zip = await JSZip.loadAsync(fs.readFileSync((await download.path())!));
   const out: Record<string, Buffer> = {};
   for (const n of Object.keys(zip.files)) if (!zip.files[n].dir) out[n] = Buffer.from(await zip.files[n].async('uint8array'));
@@ -40,10 +41,10 @@ test('T3.01 nenhuma tarefa da thread da interface passa de 200 ms durante a gera
     w.__longas = [];
     new PerformanceObserver((l) => { for (const e of l.getEntries()) w.__longas.push(Math.round(e.duration)); }).observe({ type: 'longtask' });
   });
-  await gerarEEsperar(page, '#exportProgressText:has-text("%")', 120_000);
+  await gerarEEsperar(page, 'percent', 120_000);
   await page.waitForTimeout(8000);
-  await page.locator('#btnCancelExport').click();
-  await expect(page.locator('#exportProgressText')).toContainText('Geração cancelada', { timeout: 30_000 });
+  await botaoCancelar(page).click();
+  await expect(textoProgresso(page)).toContainText('Geração cancelada', { timeout: 30_000 });
   const longas: number[] = await page.evaluate(() => (window as any).__longas);
   console.log('long tasks (ms):', longas.join(', ') || 'nenhuma');
   expect(Math.max(0, ...longas)).toBeLessThanOrEqual(200);
@@ -53,31 +54,31 @@ test('T3.01 nenhuma tarefa da thread da interface passa de 200 ms durante a gera
 test('T3.02 "Cancelar" para a geração em menos de 300 ms e os vídeos prontos ficam', async ({ page }) => {
   await abrirCom(page, 'musica-imagem-base64.json', JARDIM);
   await prepararExport(page, { titulo: JARDIM, slides: [0, 1], hold: '30' });
-  await page.locator('#btnGenerate').click();
+  await botaoGerar(page).click();
   // Espera o 1º vídeo ficar pronto e o 2º começar.
-  await expect(page.locator('#exportResults .resultItem')).toHaveCount(1, { timeout: 120_000 });
-  await expect(page.locator('#exportProgressText')).toContainText('Renderizando 2 de 2');
+  await expect(resultados(page)).toHaveCount(1, { timeout: 120_000 });
+  await expect(textoProgresso(page)).toContainText('Renderizando 2 de 2');
   await page.waitForTimeout(500);
-  const ms = await page.evaluate(() => new Promise<number>((resolve) => {
-    const txt = document.getElementById('exportProgressText')!;
+  const ms = await page.evaluate((sel) => new Promise<number>((resolve) => {
+    const txt = document.querySelector(sel.progresso)!;
     const t0 = performance.now();
     const obs = new MutationObserver(() => {
       if (txt.textContent!.startsWith('Geração cancelada')) { obs.disconnect(); resolve(performance.now() - t0); }
     });
     obs.observe(txt, { childList: true, characterData: true, subtree: true });
-    (document.getElementById('btnCancelExport') as HTMLButtonElement).click();
-  }));
+    (document.querySelector(sel.cancelar) as HTMLButtonElement).click();
+  }), seletores(page));
   console.log('cancelamento:', Math.round(ms), 'ms');
   expect(ms).toBeLessThan(300);
-  await expect(page.locator('#exportProgressText')).toContainText('1 vídeo(s) pronto(s)');
-  await expect(page.locator('#exportResults .resultItem')).toHaveCount(1);
-  await expect(page.locator('#btnGenerate')).toBeEnabled();
+  await expect(textoProgresso(page)).toContainText('1 vídeo(s) pronto(s)');
+  await expect(resultados(page)).toHaveCount(1);
+  await expect(botaoGerar(page)).toBeEnabled();
 });
 
 test('T3.04 o MP4 lido pelo Mediabunny: H.264, duração, quadros e quadros-chave a cada 2 s', async ({ page }) => {
   await abrirCom(page, 'musica-slide-sem-letra.json', RIO);
   await prepararExport(page, { titulo: RIO, slides: [3] });
-  await gerarEEsperar(page, '#btnDownloadZip:not([disabled])');
+  await gerarEEsperar(page, 'zip');
   const files = await baixarZip(page);
   const names = Object.keys(files);
   expect(names).toHaveLength(1);
@@ -90,17 +91,14 @@ test('T3.04 gravação em fluxo na pasta "Slides prontos", com vídeo da pasta c
   await usarPastasOpfs(page);
   await openApp(page, APP_URL);
   await criarVideoOpfs(page, 'Fundos de teste/Fundos/ondas-tarde.mp4', 3);
-  await page.locator('#btnFundosPick').click();
-  await expect(page.locator('#fundosStatus')).toContainText('1', { timeout: 20_000 });
+  await escolherPastaFundos(page, 1);
   await importFiles(page, ['musica-video-pasta.json'], false);
-  await expect(page.locator('#songsList')).toContainText(ONDAS);
+  await expect(listaMusicas(page)).toContainText(ONDAS);
 
-  await page.locator('nav.tabs button[data-view="export"]').click();
-  await page.locator('#btnPickExportFolder').click();
-  await expect(page.locator('#exportFolderStatus')).toContainText('Slides prontos');
+  await escolherSlidesProntos(page);
   await prepararExport(page, { titulo: ONDAS, slides: [0] });
   await observarTextos(page);
-  await gerarEEsperar(page, '#exportResults .resultItem:has-text("📁")');
+  await gerarEEsperar(page, 'pasta');
 
   const pastas = await listarOpfs(page, 'Slides prontos');
   expect(pastas).toHaveLength(1);
@@ -115,20 +113,19 @@ test('T3.04 gravação em fluxo na pasta "Slides prontos", com vídeo da pasta c
   // O tamanho mostrado na lista é o tamanho do arquivo gravado.
   const n = mp4.length;
   const tamanho = n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
-  expect(await page.locator('#exportResults .resultItem').first().textContent()).toContain(tamanho);
+  expect(await resultados(page).first().textContent()).toContain(tamanho);
   expect((await textosVistos(page)).some((t) => t.includes('em segundo plano'))).toBe(true);
 });
 
 test('T3.04 cancelar durante a gravação na pasta não deixa arquivo pela metade', async ({ page }) => {
   await usarPastasOpfs(page);
   await abrirCom(page, 'musica-imagem-base64.json', JARDIM);
-  await page.locator('nav.tabs button[data-view="export"]').click();
-  await page.locator('#btnPickExportFolder').click();
+  await escolherSlidesProntos(page);
   await prepararExport(page, { titulo: JARDIM, slides: [0], hold: '30' });
-  await page.locator('#btnGenerate').click();
-  await expect(page.locator('#exportProgressText')).toContainText(/— [1-9]\d?%/, { timeout: 60_000 });
-  await page.locator('#btnCancelExport').click();
-  await expect(page.locator('#exportProgressText')).toContainText('Geração cancelada');
+  await botaoGerar(page).click();
+  await expect(textoProgresso(page)).toContainText(/— [1-9]\d?%/, { timeout: 60_000 });
+  await botaoCancelar(page).click();
+  await expect(textoProgresso(page)).toContainText('Geração cancelada');
   // O worker fecha o arquivo logo depois do cancelamento; o arquivo novo (vazio) sai em seguida.
   await expect.poll(async () => {
     const out: string[] = [];
@@ -146,12 +143,12 @@ test('T3.05 sem WebCodecs: mensagem do Chrome/Edge e nenhum download do ffmpeg.w
   await abrirCom(page, 'musica-slide-sem-letra.json', RIO);
   await prepararExport(page, { titulo: RIO, slides: [3] });
   await observarTextos(page);
-  await page.locator('#btnGenerate').click();
+  await botaoGerar(page).click();
   await expect.poll(async () => (await textosVistos(page)).join('\n')).toContain('Use o Chrome ou o Edge atualizado');
-  await expect(page.locator('#btnGenerate')).toBeEnabled();
+  await expect(botaoGerar(page)).toBeEnabled();
   await page.waitForTimeout(1500);
   expect(externos.filter((u) => /ffmpeg|unpkg/.test(u))).toEqual([]);
-  await expect(page.locator('#exportResults .resultItem')).toHaveCount(0);
+  await expect(resultados(page)).toHaveCount(0);
 });
 
 test('T3.06 sem OffscreenCanvas: a geração usa a thread principal e termina', async ({ page }) => {
@@ -159,7 +156,7 @@ test('T3.06 sem OffscreenCanvas: a geração usa a thread principal e termina', 
   await abrirCom(page, 'musica-slide-sem-letra.json', RIO);
   await prepararExport(page, { titulo: RIO, slides: [3] });
   await observarTextos(page);
-  await gerarEEsperar(page, '#btnDownloadZip:not([disabled])');
+  await gerarEEsperar(page, 'zip');
   expect((await textosVistos(page)).some((t) => t.includes('thread principal'))).toBe(true);
   const files = await baixarZip(page);
   const info = await lerMp4(Object.values(files)[0]);
@@ -185,7 +182,7 @@ test('Etapa 3: sem internet, o worker gera o vídeo com as fontes do cache', asy
   await openApp(page, APP_URL);
   await importFiles(page, ['musica-slide-sem-letra.json'], false);
   await prepararExport(page, { titulo: RIO, slides: [3] });
-  await gerarEEsperar(page, '#exportResults .resultItem');
-  await expect(page.locator('#exportResults video')).toHaveCount(1);
+  await gerarEEsperar(page, 'lista');
+  await expect(resultados(page).locator('video')).toHaveCount(1);
   await context.setOffline(false);
 });
