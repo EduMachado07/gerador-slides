@@ -107,7 +107,7 @@ function sanitize(raw: any): Setlist | null {
 }
 
 /** Repertórios do estado da biblioteca (campo `repertorios` do registro `meta`). Itens inválidos saem. */
-export function readSetlists(state: { repertorios?: unknown } | null | undefined): Setlist[] {
+export function readSetlists(state: { repertorios?: unknown; [k: string]: unknown } | null | undefined): Setlist[] {
   const raw = state && state.repertorios;
   return Array.isArray(raw) ? raw.map(sanitize).filter((s): s is Setlist => !!s) : [];
 }
