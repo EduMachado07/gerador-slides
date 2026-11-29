@@ -36,6 +36,28 @@ async function semRolagemLateral(page: Page, tela: string): Promise<void> {
   expect(m.mainSW, tela + ': largura do conteúdo').toBeLessThanOrEqual(m.mainCW);
 }
 
+/** Só a área de conteúdo rola: a página não fica mais alta que a janela (sem espaço vazio embaixo do app). */
+async function semRolagemDaPagina(page: Page, tela: string): Promise<void> {
+  const m = await page.evaluate(() => ({ doc: document.documentElement.scrollHeight, vh: window.innerHeight }));
+  expect(m.doc, tela + ': altura da página').toBeLessThanOrEqual(m.vh);
+}
+
+/** Cria a música da fixture (6 slides) e confere a altura da página nos 3 passos. */
+async function conferirPassos(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Nova música' }).click();
+  await page.getByLabel('Título da música').fill(SONG.title);
+  await page.getByLabel('Letra da música').fill(LETRA);
+  await page.getByLabel('Repetições (refrão) entram só uma vez').uncheck();
+  await page.getByRole('button', { name: 'Dividir em slides' }).click();
+  await expect(page.getByRole('list', { name: 'Slides' }).getByRole('listitem')).toHaveCount(6);
+  await semRolagemDaPagina(page, 'Letra');
+  await page.getByRole('button', { name: 'Continuar para Visual' }).click();
+  await expect(page.getByRole('region', { name: 'Prévia do telão' })).toBeVisible();
+  await semRolagemDaPagina(page, 'Visual');
+  await page.getByRole('button', { name: 'Continuar para Gerar' }).click();
+  await semRolagemDaPagina(page, 'Gerar');
+}
+
 test.describe('iPhone (390 px)', () => {
   test.use(IPHONE);
 
@@ -79,6 +101,12 @@ test.describe('iPhone (390 px)', () => {
     await semRolagemLateral(page, 'Gerar');
   });
 
+  test('a tela da música não deixa espaço vazio embaixo do app', async ({ page }) => {
+    await abrir(page);
+    await semRolagemDaPagina(page, 'Músicas');
+    await conferirPassos(page);
+  });
+
   test('os campos de texto usam fonte de 16 px (o Safari não dá zoom ao tocar)', async ({ page }) => {
     await abrir(page);
     const tam = async (sel: string) => page.locator(sel).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
@@ -116,6 +144,11 @@ test.describe('desktop', () => {
     });
     expect(folga.rola).toBe(true);
     expect(folga.folga).toBeLessThanOrEqual(32);
+  });
+
+  test('a tela da música não deixa espaço vazio embaixo do app', async ({ page }) => {
+    await abrir(page);
+    await conferirPassos(page);
   });
 
   test('o menu continua na lateral, com 240 px', async ({ page }) => {
