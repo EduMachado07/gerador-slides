@@ -98,6 +98,20 @@ export async function fsFindStale(){
   return out;
 }
 export function fsRenderStale(){ emitGen('stale'); }
+/* iPhone e outros navegadores sem showDirectoryPicker (D-068): os MP4 de 1 música vão para a folha de
+   compartilhar ("Salvar em Arquivos"). Só 1 música por vez, para não juntar muitos vídeos na memória.
+   Devolve 'shared', 'cancel' (o usuário fechou a folha), 'empty' (nenhum vídeo na memória) ou
+   'unsupported' (o navegador não compartilha esses arquivos: quem chama baixa o ZIP). Outros erros sobem. */
+export async function shareSongVideos(items, title){
+  var files = (items || []).filter(function(r){ return r && r.blob; })
+    .map(function(r){ return new File([r.blob], r.name, {type: r.blob.type || 'video/mp4'}); });
+  if(!files.length) return 'empty';
+  var nav = window.navigator;
+  try{ if(!nav.share || !nav.canShare || !nav.canShare({files: files})) return 'unsupported'; }
+  catch(e){ return 'unsupported'; }
+  try{ await nav.share({files: files, title: title || ''}); return 'shared'; }
+  catch(err){ if(err && err.name === 'AbortError') return 'cancel'; throw err; }
+}
 /** Botão "Apagar antigos": apaga os vídeos que sobraram de gerações anteriores (com confirmação). */
 export async function deleteStale(){
   var ok = await confirmDialog('Apagar vídeos antigos?', 'Vou apagar ' + store.fsStale.length + ' vídeo(s) que sobraram de gerações anteriores. Os vídeos desta geração ficam. Não dá pra desfazer.');

@@ -20,6 +20,8 @@ export interface PastaState {
   folderName?: string;
   onAllow?: () => void;
   onChoose?: () => void;
+  /** Aviso extra (iPhone, D-068): a pasta vale só nesta sessão. */
+  note?: string;
 }
 
 export interface BackgroundPickerProps {
@@ -100,7 +102,7 @@ export function BackgroundPicker(p: BackgroundPickerProps) {
       <div className="flex flex-col gap-2">
         {ps.status === 'sem-suporte' && <p className="m-0 text-small text-muted">Este navegador não abre pastas do computador. Use o Google Chrome ou o Microsoft Edge atualizado.</p>}
         {ps.status === 'sem-pasta' && <>
-          <p className="m-0 text-small text-muted">Escolha a pasta com os vídeos de fundo (uma vez só).</p>
+          <p className="m-0 text-small text-muted">{ps.note ? 'Escolha a pasta com os vídeos de fundo.' : 'Escolha a pasta com os vídeos de fundo (uma vez só).'}</p>
           <Button icon={<FolderOpen size={18} aria-hidden />} onClick={ps.onChoose} disabled={disabled || !ps.onChoose}>Escolher pasta de fundos</Button>
         </>}
         {ps.status === 'sem-permissao' && <>
@@ -126,6 +128,8 @@ export function BackgroundPicker(p: BackgroundPickerProps) {
             </ul>
           ) : <p className="m-0 text-small text-muted">A pasta não tem vídeos (.mp4, .m4v, .webm ou .mov).</p>
         )}
+        {ps.note && <p className="m-0 text-small text-muted">{ps.note}</p>}
+        {ps.note && ps.status === 'pronta' && ps.onChoose && <Button className="self-start" icon={<FolderOpen size={18} aria-hidden />} onClick={ps.onChoose} disabled={disabled}>Escolher outra pasta</Button>}
       </div>
     );
   } else if (tab === 'imagem') {

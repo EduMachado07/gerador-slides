@@ -53,7 +53,8 @@ export function onFundosChange(fn){ fundosListeners.push(fn); }
 function fundosChanged(){ fundosListeners.forEach(function(fn){ try{ fn(); }catch(e){} }); }
 export var FUNDOS_TAGS = {};
 export var FUNDOS_EXT = /\.(mp4|m4v|webm|mov)$/i;
-export var fundos = { handle:null, perm:'prompt', index:[], thumbs:{}, urls:{}, auto:true, busy:false };
+/* files: só sem showDirectoryPicker (iPhone, D-068) — {caminho: File} desta sessão. handle vira {kind:'arquivos', name}. */
+export var fundos = { handle:null, perm:'prompt', index:[], thumbs:{}, urls:{}, auto:true, busy:false, files:null };
 export var fundosFilter = { q:'', tag:'', h:'' };
 var fundosThumbQueue = [], fundosThumbRunning = false, fundosThumbDirty = false;
 export function fundosLabel(e){ return e ? e.n.replace(FUNDOS_EXT, '') : ''; }
@@ -106,6 +107,7 @@ export async function fundosInit(){
 }
 /* precisa ser chamada dentro de um clique (o Chrome só abre o pedido de permissão com um toque do usuário) */
 export async function fundosEnsurePerm(){
+  if(fundos.files) return true;
   if(!fundos.handle) return false;
   try{
     var pm = await fundos.handle.queryPermission({mode:'read'});
@@ -116,6 +118,11 @@ export async function fundosEnsurePerm(){
   return fundos.perm === 'granted';
 }
 export async function fundosGetFile(path){      /* Etapa 3: o gravador lê o arquivo direto (Mediabunny) */
+  if(fundos.files){
+    var mf = fundos.files[path];
+    if(!mf) throw new Error('O vídeo de fundo "' + path + '" não está entre os vídeos escolhidos. Escolha a pasta dos fundos de novo ou troque o fundo desta música.');
+    return mf;
+  }
   if(!fundos.handle) throw new Error('A pasta dos fundos em vídeo ainda não foi escolhida neste aparelho. Escolha em "🎬 Fundos em vídeo" na aba Músicas — ou troque o fundo desta música.');
   var pm = 'prompt';
   try{ pm = await fundos.handle.queryPermission({mode:'read'}); }catch(e){}
@@ -141,6 +148,10 @@ export async function fundosUrl(path){
   return url;
 }
 export async function fundosChooseFolder(){
+  if(!FS_OK){      /* iPhone: o input precisa abrir ainda dentro do toque — nada de await antes dele */
+    var picked = await fundosPickFiles();
+    return picked ? fundosUseFiles(picked) : false;
+  }
   var h;
   try{ h = await window.showDirectoryPicker({id:'fundosvideo', mode:'read', startIn:'videos'}); }
   catch(err){
@@ -153,6 +164,7 @@ export async function fundosChooseFolder(){
 }
 export async function fundosRescan(){
   if(!fundos.handle) return false;
+  if(fundos.files) return fundosChooseFolder();      /* sem pasta guardada: "Reler" é escolher de novo */
   if(!(await fundosEnsurePerm())){ toast('Sem permissão para ler a pasta dos fundos.'); return false; }
   fundos.busy = true; fundosChanged();
   try{ fundos.index = await fundosScan(fundos.handle); }
@@ -168,10 +180,55 @@ export async function fundosForget(){
   var ok = await confirmDialog('Esquecer a pasta dos fundos?', 'O app para de usar a pasta (os vídeos NÃO são apagados do computador). Músicas que usam um fundo da pasta ficam sem vídeo até você escolher a pasta de novo.');
   if(!ok) return;
   Object.keys(fundos.urls).forEach(function(k){ try{ URL.revokeObjectURL(fundos.urls[k].url); }catch(e){} });
-  fundos.handle = null; fundos.index = []; fundos.thumbs = {}; fundos.urls = {}; fundos.perm = 'prompt';
+  fundos.handle = null; fundos.index = []; fundos.thumbs = {}; fundos.urls = {}; fundos.perm = 'prompt'; fundos.files = null;
   try{ await dbSet('fundosDirHandle', null); await dbSet('fundosIndex', []); await dbSet('fundosThumbs', {}); }catch(e){}
   fundosChanged();
   toast('Pasta dos fundos esquecida.');
+}
+/* ---- iPhone e navegadores sem showDirectoryPicker (D-068) ----
+   O usuário escolhe a pasta (webkitdirectory) ou os vídeos (multiple) num <input type="file">. Os File ficam só na
+   memória desta sessão: nada de handle nem de índice no banco. Na próxima vez, a pasta é escolhida de novo. */
+export var FUNDOS_SESSION_NOTE = 'Neste aparelho, o app não lembra da pasta: escolha os vídeos de novo cada vez que abrir o app.';
+/** Abre o seletor de arquivos. Devolve os File escolhidos, ou null se o usuário cancelou. */
+export function fundosPickFiles(){
+  return new Promise(function(resolve){
+    var inp = document.createElement('input');
+    inp.type = 'file'; inp.multiple = true; inp.accept = 'video/*';
+    if('webkitdirectory' in inp) inp.webkitdirectory = true;
+    inp.style.display = 'none';
+    function done(v){ try{ inp.remove(); }catch(e){} resolve(v); }
+    inp.addEventListener('change', function(){ var f = Array.prototype.slice.call(inp.files || []); done(f.length ? f : null); });
+    inp.addEventListener('cancel', function(){ done(null); });
+    document.body.appendChild(inp);
+    inp.click();
+  });
+}
+/** Índice como o de fundosScan: caminho relativo à pasta escolhida, até 3 subpastas, sem arquivos ocultos. */
+export function fundosIndexFromFiles(list){
+  var index = [], files = {}, folder = '';
+  (list || []).forEach(function(f){
+    var parts = String(f.webkitRelativePath || '').split('/').filter(Boolean);
+    if(parts.length > 1){ if(!folder) folder = parts[0]; parts = parts.slice(1); } else parts = [f.name];
+    if(parts.length > 4 || parts.some(function(x){ return x.charAt(0) === '.'; })) return;
+    var nm = parts[parts.length - 1];
+    if(!FUNDOS_EXT.test(nm)) return;
+    var p = parts.join('/');
+    if(files[p]) return;
+    files[p] = f;
+    index.push({p:p, n:nm, k:fundoKey(nm), s:f.size || 0});
+  });
+  index.sort(function(a, b){ return a.p.localeCompare(b.p, 'pt'); });
+  return { index:index, files:files, name: folder || 'Vídeos escolhidos' };
+}
+export function fundosUseFiles(list){
+  var r = fundosIndexFromFiles(list);
+  Object.keys(fundos.urls).forEach(function(k){ try{ URL.revokeObjectURL(fundos.urls[k].url); }catch(e){} });
+  fundos.urls = {};
+  fundos.handle = { kind:'arquivos', name:r.name }; fundos.files = r.files; fundos.index = r.index; fundos.perm = 'granted';
+  fundosChanged();
+  var n = r.index.length;
+  toast(n ? (n + ' vídeo(s) em "' + r.name + '". ' + FUNDOS_SESSION_NOTE) : 'Nenhum vídeo (.mp4, .mov, .webm) entre os arquivos escolhidos.');
+  return n > 0;
 }
 /* ---- miniaturas (geradas uma vez, guardadas pequenas no navegador) ---- */
 function fundosThumbFor(e){ return fundos.thumbs[e.p + '|' + e.s] || null; }
