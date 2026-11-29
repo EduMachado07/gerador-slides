@@ -4,7 +4,7 @@ Objetivo: mostrar o estado do projeto e registrar cada decisão com data e motiv
 
 - **Leitor:** desenvolvedor do projeto, agente de IA e líderes do grupo da mídia.
 - **Atualização:** no fim de cada etapa e a cada decisão nova.
-- **Última atualização:** 28/11/2026.
+- **Última atualização:** 29/11/2026.
 
 ## Sumário
 
@@ -111,6 +111,7 @@ Próximas ações:
 5. Etapa 4: aprovar o protótipo com o grupo, fazer o teste com 3 voluntários no app novo (T4.06, seção 8 do `04`) e o checklist de paridade adaptado às telas novas (T4.07). Depois, criar a tag `v2.0.0`.
 6. Na validação final: medir a linha de base na v51 (tag `v51-original`) e executar o T0.03 com bibliotecas reais (D-029).
 7. Etapa 5: fazer o teste do Holyrics no PC da igreja (roteiro em [`05-estudo-holyrics.md`](05-estudo-holyrics.md)), medir o corte de 5 min no notebook de voluntário e testar o repertório com o Drive em 2 PCs. Depois, criar as tags da Etapa 5.
+8. Layout no iPhone (D-067): abrir o app no Safari de um iPhone real e conferir o menu embaixo, as 3 etapas da música e a barra das músicas marcadas.
 
 ## 2. Status por etapa
 
@@ -237,6 +238,7 @@ Regras do registro:
 | D-064 | 28/11/2026 | Repertório do culto (9.2). Os repertórios ficam no campo `repertorios` do estado da biblioteca (registro `meta`, como o modelo da igreja, D-055): id, data `AAAA-MM-DD`, nome opcional, ids das músicas em ordem e `updatedAt`. A exclusão vira marca (`excluido`). Uma música entra 1 vez por repertório. Na pasta do grupo, cada repertório vira `repertorios/<id>.json`, com `formato: "slides-holyrics-repertorio"` e `versao: 1`. A regra de conflito é a das músicas (D-042), com o arquivo `repertorios/<id>.conflito-<data>.json`. A subpasta só existe quando um PC tem repertório. “Gerar repertório” usa a fila da v51, na ordem do culto. | O esquema do Dexie não muda. A raiz da pasta continua só com as músicas: os PCs com a versão anterior ignoram a subpasta. A fila já tem os testes e o vigia da v51. | Tabela nova no Dexie; repertório dentro do arquivo de cada música; fila nova para o repertório | Aceita |
 | D-065 | 28/11/2026 | Os itens “Repertório” e “Cortar vídeo” do menu lateral ficam habilitados e abrem as telas T06 e T09. Um item sem tela continua desabilitado com o selo “Em breve”. | As 2 telas existem (Etapa 5). | Manter o selo até a tag da Etapa 5 | Aceita |
 | D-066 | 28/11/2026 | Estudo do Holyrics (9.3): o roteiro do teste e o registro ficam em `docs/05-estudo-holyrics.md`. Todos os resultados estão como DESCONHECIDO. Nenhuma função de integração entra no app antes do teste no PC do Holyrics. A decisão sobre a integração fica pendente. | Regra 15 do `CLAUDE.md`: nenhum comportamento do Holyrics sem teste real. | Integrar com base na documentação pública do Holyrics, sem teste | Pendente |
+| D-067 | 29/11/2026 | O layout da interface funciona na largura de um iPhone, no Safari. Abaixo de 768 px, o menu lateral vira uma barra de abas embaixo da tela. A altura usa `100dvh`, a viewport tem `viewport-fit=cover`, e os campos de texto usam fonte de 16 px. O ambiente-alvo da geração dos MP4 continua o Chrome ou o Edge no desktop: o Safari do iPhone não tem a escolha de pasta, e a geração no iPhone não tem teste. O teste em `tests/e2e/responsivo.spec.ts` usa o Chrome com o tamanho do iPhone 13 (regra 11). | Pedido do desenvolvedor: a equipe abre o app no iPhone. | Tela separada para o celular; menu lateral recolhível com botão | Aceita |
 
 ## 5. Histórico
 
@@ -263,6 +265,7 @@ Regras do registro:
 | 28/11/2026 | Etapa 1: código e testes | 64 módulos em `src/` (D-033), `src/core` em TypeScript, CSS, shaders, fontes e miniaturas em arquivos próprios, HTML em partes (D-034), service worker do build (D-035), `mp4-muxer` do npm (D-036), CI no GitHub Actions. 58 testes de unidade (cobertura de 95,8% em `src/core`) e 16 testes de ponta a ponta. Diferença de 0,000% nos quadros de referência e nas telas. Etapa em validação. |
 | 28/11/2026 | Início da Etapa 5 | Exceção: a Etapa 4 continua em validação (D-062). Testes escritos antes do código. |
 | 28/11/2026 | Etapa 5: código e testes | Cortar vídeo com precisão de 1 quadro, no Web Worker (D-063). Repertório do culto com a fila e a pasta do grupo (D-064). Itens do menu habilitados (D-065). Roteiro do estudo do Holyrics, sem teste real (D-066). 253 testes de unidade e de componente (cobertura de 98,6% em `src/core`). 38 testes de ponta a ponta passam, com o T5.01 a T5.05 e a varredura axe das 2 telas novas (0 problemas graves ou críticos). Diferença de 0,000% nos quadros de referência. |
+| 29/11/2026 | Layout responsivo | Interface no iPhone com Safari (D-067). A lista de músicas não tem mais espaço vazio no fim: a barra das músicas marcadas fica presa no rodapé da área de conteúdo. 44 testes de ponta a ponta passam, com os 6 testes novos do layout. |
 
 ## 6. Como atualizar este documento
 

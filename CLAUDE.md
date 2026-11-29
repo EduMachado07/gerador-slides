@@ -20,6 +20,7 @@ Do one task from `docs/02-etapas-e-criterios.md` at a time. Each task keeps the 
 - The church media team uses each MP4 as the background of 1 slide in Holyrics.
 - Users are volunteers with no technical training.
 - Target environment: Google Chrome or Microsoft Edge, desktop, Windows.
+- The layout also works on iPhone with Safari (decision D-067). MP4 generation on iPhone has no test.
 
 ### Origin
 
