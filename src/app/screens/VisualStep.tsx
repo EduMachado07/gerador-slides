@@ -49,7 +49,7 @@ export function VisualStep() {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
       <div className="flex min-w-0 flex-col gap-4">
         <ScreenPreview item={item} cfg={{ ...exportCfg }} safeFrac={safeFrac} caption={caption} logo={logo} />
-        <div className="flex gap-2 overflow-x-auto pb-2" role="group" aria-label="Slides da música">
+        <div className="relative flex gap-2 overflow-x-auto pb-2" role="group" aria-label="Slides da música">
           {program.map((it, i) => (
             <SlideCard key={s.slides[i].id} index={i} total={total} text={slideText(s.slides[i])} instrumental={!!it.instrumental}
               selected={i === sel} status={slideHasOverrides(s.slides[i]) ? 'alterado' : 'normal'} onSelect={(k) => setUi({ selected: k })} />

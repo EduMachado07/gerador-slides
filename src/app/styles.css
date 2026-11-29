@@ -37,6 +37,8 @@
 
 @layer base {
   html, body, #app { height: 100%; }
+  /* Só a área de conteúdo rola. A página nunca rola, nem no puxão do Safari no iPhone. */
+  html, body { overflow: hidden; overscroll-behavior: none; }
   /* iPhone (D-067): a altura acompanha a barra de endereço do Safari, e o conteúdo sai da área do entalhe. */
   #app {
     height: 100dvh;

@@ -35,7 +35,7 @@ export function SlideCard({ index, total, text, instrumental, status = 'normal',
       aria-pressed={selected}
       disabled={disabled}
       onClick={() => onSelect && onSelect(index)}
-      className={'group flex w-44 shrink-0 flex-col gap-1 rounded-card border bg-surface p-1.5 text-left transition disabled:opacity-50 ' + FOCUS_RING + ' ' +
+      className={'group relative flex w-44 shrink-0 flex-col gap-1 rounded-card border bg-surface p-1.5 text-left transition disabled:opacity-50 ' + FOCUS_RING + ' ' +
         (selected ? 'border-accent' : 'border-line hover:border-muted')}
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[6px] bg-elevated">

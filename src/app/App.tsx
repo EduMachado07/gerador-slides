@@ -25,7 +25,9 @@ export function App() {
       <a href="#conteudo" className="sr-only-focusable absolute left-2 top-2 z-50 rounded-field bg-accent px-3 py-2 font-semibold text-on-accent">Pular para o conteúdo</a>
       <Sidebar current={navCurrent} onGo={(r) => { if (ui.route === 'editor') closeEditor(); setUi({ route: r }); }}
         footer={<span>v2.0.0 · <span id="estado-salvamento" aria-live="polite">{ui.saveText}</span> · {sw.controlled ? 'offline pronto' : 'online'}</span>} />
-      <main id="conteudo" ref={mainRef} className="flex min-w-0 flex-1 flex-col overflow-y-auto" tabIndex={-1}>
+      {/* relative: os rótulos invisíveis (sr-only, position absolute) ficam presos à área de conteúdo e não esticam a página.
+          overscroll-contain: a rolagem no fim da área não passa para a página. */}
+      <main id="conteudo" ref={mainRef} className="relative flex min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain" tabIndex={-1}>
         <div className="flex flex-col gap-3 px-4 pt-4 md:px-8 md:pt-6 empty:hidden">
           {!ui.online && <Banner kind="offline">Sem internet. A busca de letra e de imagem não funciona; o resto do app continua funcionando.</Banner>}
           {ui.updateReady && (
