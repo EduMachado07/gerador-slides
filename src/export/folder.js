@@ -110,8 +110,3 @@ export async function deleteStale(){
   store.fsStale = []; fsRenderStale();
   toast(fail ? (n + ' apagado(s); ' + fail + ' não consegui apagar.') : 'Vídeos antigos apagados.');
 }
-
-/* Instruções de topo da v51 (eventos e início), na ordem original. */
-export function setupFolder(){
-document.getElementById('btnPickExportFolder').addEventListener('click', async function(){ await pickSaveDir(); });
-}

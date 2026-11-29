@@ -5,7 +5,6 @@ import { store } from '../core/store.js';
 import { uid } from '../core/util.js';
 import { SCENE_ALIAS } from '../core/scenes.js';
 import { appLibrary, storageReady } from './appStorage.js';
-import { refreshDataCard } from '../ui/dataCard.js';
 
 export function defaultSeed(){
   var slideA = { id: uid(), lines: [
@@ -38,20 +37,18 @@ export function onLibrarySaved(fn){ savedListeners.push(fn); }
 /* Etapa 4 (D-054): estado do salvamento ("salvando…", "salvo ✓", "erro ao salvar") para a interface nova. */
 var statusListeners = [];
 export function onSaveStatus(fn){ statusListeners.push(fn); return function(){ statusListeners = statusListeners.filter(function(f){ return f !== fn; }); }; }
-function saveStatus(el, text){
-  if(el) el.textContent = text;
+function saveStatus(text){
   statusListeners.forEach(function(fn){ try{ fn(text); }catch(e){} });
 }
 export function scheduleSave(){
-  var el = document.getElementById('saveStatus');
-  saveStatus(el, 'salvando…');
+  saveStatus('salvando…');
   clearTimeout(saveTimer);
   saveTimer = setTimeout(function(){
     openLibrary().then(function(){ return appLibrary.save(store.state); }).then(function(res){
-      saveStatus(el, 'salvo ✓'); try{ refreshDataCard(); }catch(e){}
+      saveStatus('salvo ✓');
       savedListeners.forEach(function(fn){ try{ fn(res); }catch(e){} });
     })
-      .catch(function(){ saveStatus(el, 'erro ao salvar'); });
+      .catch(function(){ saveStatus('erro ao salvar'); });
   }, 400);
 }
 export function findSong(id){ return store.state.songs.find(function(s){ return s.id === id; }); }

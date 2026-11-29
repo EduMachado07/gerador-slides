@@ -6,7 +6,7 @@ import { BOLD_FONTS, SCRIPT_FONTS } from '../../core/fonts.js';
 import { SCENES_BY_KEY } from '../../core/scenes.js';
 import { bgLabelText } from '../../ui/theme.js';
 import { fundosEntryByName } from '../../storage/fundos.js';
-import { ANIM_OPTIONS, FX_LIST } from '../../ui/songEditor.js';
+import { ANIM_OPTIONS, FX_LIST } from '../../ui/styleOptions.js';
 import { LAYOUT_STYLE, overlayWordsFromLines, wordKey } from '../../core/straightLayout.js';
 import { TEXTURE_PRESETS } from '../../render/background.js';
 import { CLAUDE_FORMAT, CLAUDE_FORMAT_VER, SPEED_PT, claudeRequestId } from './request.js';

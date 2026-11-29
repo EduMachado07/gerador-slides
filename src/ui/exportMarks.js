@@ -1,10 +1,9 @@
 /* ui/exportMarks.js — Marcas "gerado", "alterado" e "novo" dos slides.
    Código da v51 (index.html, commit ea122ef), separado em módulos na Etapa 1. */
-import { activeView } from './nav.js';
 import { collectExportJobs, exportRenderParams, jobKey, lineEntryFromControls, lineEntryOfItem, songOfProgram } from '../export/jobs.js';
 import { exportFileName, folderNameFromTitle } from '../core/filenames.js';
 import { jobSignature } from '../core/signature.js';
-import { renderExportCueList } from './exportCues.js';
+import { emitGen } from '../export/genEvents.js';
 import { FS_OK, saveDir } from '../export/folder.js';
 
 /* v47: arquivos .mp4 que já estão na subpasta da música (lidos 1 vez, sem pedir permissão nova; se o Chrome não deixar, simplesmente não marca nada) */
@@ -28,7 +27,7 @@ export function fsKnownEnsure(song){
   fsKnown.loading = true;
   fsListSongFiles(fo).then(function(names){
     fsKnown.folder = fo; fsKnown.names = names; fsKnown.loading = false;
-    if(names && Object.keys(names).length && activeView === 'export'){ try{ renderExportCueList(); }catch(e){} }
+    if(names && Object.keys(names).length) emitGen('cuesChanged');
   }, function(){ fsKnown.folder = fo; fsKnown.names = null; fsKnown.loading = false; });
 }
 export function exportMarks(){

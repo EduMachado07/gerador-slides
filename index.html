@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gerador de Slides Animados v52</title>
+<title>Slides Animados para o Holyrics</title>
 <meta name="theme-color" content="#0B0C10">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,38 +15,7 @@
 <link rel="stylesheet" href="./src/render/fonts.css">
 </head>
 <body>
-
-<div id="appShell">
-  <header class="topbar">
-    <div class="brand">
-      <span class="dot"></span>
-      <div>
-        <b>Gerador de Slides Animados</b> <span class="badge" style="vertical-align:middle;">v52</span>
-        <small id="saveStatus">salvo ✓</small>
-      </div>
-    </div>
-    <nav class="tabs">
-      <button data-view="songs" class="active">Músicas</button>
-      <button data-view="export">Exportar</button>
-      <button data-view="help">Ajuda</button>
-    </nav>
-    <div class="topbar-actions">
-      <button class="btn btn-ghost" id="btnExport">⭳ Exportar biblioteca</button>
-      <button class="btn btn-ghost" id="btnImportTrigger">⭱ Importar</button>
-      <input type="file" id="importFile" accept=".json,.txt,application/json,text/plain" multiple style="display:none;">
-    </div>
-  </header>
-
-<!-- parte: src/ui/views/songs.html -->
-
-<!-- parte: src/ui/views/songEditor.html -->
-
-<!-- parte: src/ui/views/export.html -->
-
-<!-- parte: src/ui/views/help.html -->
-</div>
-
-<!-- parte: src/ui/views/modals.html -->
+<div id="app"></div>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>

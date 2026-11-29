@@ -3,7 +3,6 @@
 import { store } from '../core/store.js';
 import { uid } from '../core/util.js';
 import { toast } from './dom.js';
-import { renderSongsList } from './songsList.js';
 import { fmtMB, folderNameFromTitle } from '../core/filenames.js';
 
 /* =========================================================================
@@ -65,48 +64,3 @@ export async function sendSong(song){
 }
 /* v52 — vários de uma vez: um arquivo só com as músicas marcadas */
 export var PACK_FILE_FORMAT = 'slides-holyrics-musicas';
-function packSelectedSongs(){ return (store.state.songs || []).filter(function(sg){ return store.packPick[sg.id]; }); }
-function updatePackUi(){
-  var b = document.getElementById('btnPackSend'); if(!b) return;
-  var n = packSelectedSongs().length;
-  b.disabled = n === 0;
-  b.textContent = n ? '📤 Enviar ' + n + (n === 1 ? ' marcada' : ' marcadas') : '📤 Enviar marcadas';
-}
-export function bindPackPicks(list){
-  list.querySelectorAll('.song-pick').forEach(function(c){
-    c.addEventListener('change', function(){ if(c.checked) store.packPick[c.dataset.id] = true; else delete store.packPick[c.dataset.id]; updatePackUi(); });
-  });
-  updatePackUi();
-}
-function packFileObject(songs){
-  return { formato: PACK_FILE_FORMAT, versao: 1, app: 'v52', exportadoEm: new Date().toISOString(), musicas: songs.map(function(sg){ var c = JSON.parse(JSON.stringify(sg)); delete c.exportSig; return c; }) };
-}
-async function sendSongsPack(songs){
-  if(!songs.length){ toast('Marque pelo menos uma música.'); return; }
-  var text = JSON.stringify(packFileObject(songs));
-  var d = new Date(), pad = function(x){ return (x < 10 ? '0' : '') + x; };
-  var base = 'musicas-' + songs.length + '-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-  try{
-    if(navigator.share && navigator.canShare){
-      var f = new File([text], base + '.txt', {type:'text/plain'});
-      if(navigator.canShare({files:[f]})){
-        await navigator.share({files:[f], title: songs.length + (songs.length === 1 ? ' música' : ' músicas')});
-        return;
-      }
-    }
-  }catch(err){
-    if(err && err.name === 'AbortError') return;
-  }
-  downloadTextFile(base + '.json', text, 'application/json');
-  toast('Arquivo com ' + songs.length + (songs.length === 1 ? ' música baixado' : ' músicas baixado') + ' (' + fmtMB(new Blob([text]).size) + ') — envie por WhatsApp ou e-mail.');
-}
-
-/* Instruções de topo da v51 (eventos e início), na ordem original. */
-export function setupShare(){
-document.getElementById('btnPackAll').addEventListener('click', function(){
-  (store.state.songs || []).forEach(function(sg){ if((sg.slides || []).length && !/^Exemplo — pode apagar/.test(String(sg.title || ''))) store.packPick[sg.id] = true; });
-  renderSongsList();
-});
-document.getElementById('btnPackNone').addEventListener('click', function(){ store.packPick = {}; renderSongsList(); });
-document.getElementById('btnPackSend').addEventListener('click', function(){ sendSongsPack(packSelectedSongs()); });
-}

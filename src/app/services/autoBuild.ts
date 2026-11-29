@@ -6,7 +6,7 @@ import { refreshGhost } from '../../core/style';
 import { buildSlidesFromLyrics } from '../../core/lyrics';
 import { adoptAutoOnSlides, autoSizesForSong, bgIsUntouched, slidesHaveWork, slidesMatchLyrics } from '../../ui/autoBuild.js';
 import { applyThemeToSong, songLyricsText } from '../../ui/theme.js';
-import { currentPreset } from '../../ui/lyricsSplit.js';
+import { currentPreset } from '../../ui/suggestions.js';
 import { confirmDialog } from '../../ui/dialogs.js';
 import { toast } from '../../ui/dom.js';
 import { edit, song } from './editor';

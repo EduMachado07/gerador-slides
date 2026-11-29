@@ -1,6 +1,5 @@
 /* ui/diagnostic.js — Diagnóstico do PC.
    Código da v51 (index.html, commit ea122ef), separado em módulos na Etapa 1. */
-import { toast } from './dom.js';
 import { SCENES } from '../core/scenes.js';
 import { SceneGL } from '../render/sceneGL.js';
 import { avcCodecCandidates, pickAvcConfig } from '../export/avc.js';
@@ -157,35 +156,4 @@ export async function runDiagnostic(setStatus){
   if(softGpu) add('⚠ A placa de vídeo não está sendo usada para desenhar (modo software). Vale conferir o driver da placa e em chrome://gpu se "Aceleração de hardware" está ligada.');
   add('Tempo total do diagnóstico: —');
   return L.join('\n');
-}
-
-/* Instruções de topo da v51 (eventos e início), na ordem original. */
-export function setupDiagnostic(){
-(function(){
-  var btn = document.getElementById('btnDiag'), cp = document.getElementById('btnDiagCopy'),
-      out = document.getElementById('diagOut'), st = document.getElementById('diagStatus'), busy = false;
-  function setStatus(t){ st.textContent = t; }
-  btn.addEventListener('click', async function(){
-    if(busy) return;
-    if(document.getElementById('btnCancelExport').style.display !== 'none'){ toast('Espere a geração terminar para rodar o diagnóstico.'); return; }
-    busy = true; btn.disabled = true; cp.disabled = true; out.style.display = 'none';
-    var t0 = performance.now();
-    try{
-      var rpt = await runDiagnostic(setStatus);
-      rpt = rpt.replace(/Tempo total do diagnóstico:.*$/m, 'Tempo total do diagnóstico: ' + Math.round((performance.now() - t0) / 1000) + ' s');
-      out.value = rpt; out.style.display = ''; cp.disabled = false;
-      setStatus('Pronto. Toque em "Copiar relatório" e cole no chat com o Claude.');
-    }catch(e){
-      out.value = 'O diagnóstico parou com erro: ' + (e && e.message ? e.message : e); out.style.display = ''; cp.disabled = false;
-      setStatus('O diagnóstico parou com erro (copie mesmo assim e mande ao Claude).');
-    }
-    btn.disabled = false; busy = false;
-  });
-  cp.addEventListener('click', async function(){
-    var ok = false;
-    try{ await navigator.clipboard.writeText(out.value); ok = true; }catch(e){}
-    if(!ok){ out.style.display = ''; out.focus(); out.select(); try{ ok = document.execCommand('copy'); }catch(e){} }
-    toast(ok ? 'Relatório copiado.' : 'Selecionei o texto: copie à mão.');
-  });
-})();
 }

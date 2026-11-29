@@ -7,24 +7,6 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 /**
- * Partes do HTML: `<!-- parte: src/ui/views/x.html -->` no index.html vira o conteúdo do arquivo.
- * Motivo: cada arquivo de código-fonte fica com 600 linhas ou menos (regra 12).
- */
-function htmlPartials(): Plugin {
-  const re = /<!-- parte: (\S+) -->/g;
-  return {
-    name: 'html-partials',
-    transformIndexHtml: {
-      order: 'pre',
-      handler: (html) => html.replace(re, (_, file: string) => fs.readFileSync(path.resolve(file), 'utf8').replace(/\n$/, '')),
-    },
-    handleHotUpdate({ file, server }) {
-      if (file.endsWith('.html') && file.includes(path.join('src', 'ui', 'views'))) server.ws.send({ type: 'full-reload' });
-    },
-  };
-}
-
-/**
  * Service worker do build: gera `dist/sw.js` a partir de `src/pwa/sw.js`.
  * - ESSENCIAIS recebe todos os arquivos do site (fontes, miniaturas, ícones, bundle). O app abre offline depois da primeira visita.
  * - VERSAO recebe um hash do conteúdo. Cada publicação com mudança gera o aviso "Nova versão disponível".
@@ -52,7 +34,7 @@ function serviceWorker(): Plugin {
 export default defineConfig({
   base: './',
   // Etapa 4 (D-053): React e Tailwind só na interface nova (src/app/).
-  plugins: [htmlPartials(), react(), tailwindcss(), serviceWorker()],
+  plugins: [react(), tailwindcss(), serviceWorker()],
   build: {
     outDir: 'dist',
     assetsInlineLimit: 0,

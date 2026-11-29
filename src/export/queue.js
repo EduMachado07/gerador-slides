@@ -58,7 +58,6 @@ function runGenerateGuarded(opts){
 }
 function queueSleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 
-/* Instruções de topo da v51 (eventos e início), na ordem original. */
 /** Fila: gera as músicas `sel` (ou as marcadas), uma depois da outra, cada uma na sua subpasta de "Slides prontos". */
 export async function runQueue(sel){
   if(queueRun.active) return;
@@ -145,12 +144,4 @@ export async function downloadZip(){
   }catch(err){
     toast('Erro ao compactar: ' + err.message);
   }
-}
-
-/* Instruções de topo da v51 (eventos e início), na ordem original. */
-export function setupQueue(){
-document.getElementById('btnQueueAll').addEventListener('click', function(){ setQueueAll(true); });
-document.getElementById('btnQueueNone').addEventListener('click', function(){ setQueueAll(false); });
-document.getElementById('btnQueueRun').addEventListener('click', async function(){ await runQueue(); });
-document.getElementById('btnDownloadZip').addEventListener('click', async function(){ await downloadZip(); });
 }

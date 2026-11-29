@@ -5,7 +5,7 @@ import { fmtMB } from '../../core/filenames';
 import { appDb, appLibrary } from '../../storage/appStorage';
 import { GroupFolder } from '../../storage/groupFolder';
 import { onLibrarySaved, scheduleSave } from '../../storage/library.js';
-import { FUNDOS_EXT, fundos as fundosJs, fundosChooseFolder, fundosEnsurePerm, fundosForget, fundosInit, fundosLabel, fundosQueueThumb, fundosRescan } from '../../storage/fundos.js';
+import { FUNDOS_EXT, fundos as fundosJs, onFundosChange, fundosChooseFolder, fundosEnsurePerm, fundosForget, fundosInit, fundosLabel, fundosQueueThumb, fundosRescan } from '../../storage/fundos.js';
 import { fsInit, FS_OK } from '../../export/folder.js';
 import { dbSet } from '../../storage/db.js';
 import { toast } from '../../ui/dom.js';
@@ -146,6 +146,7 @@ export async function groupForget(): Promise<void> {
 /* ---- pasta de fundos em vídeo (v49) e pasta "Slides prontos" ---- */
 const fundos: any = fundosJs;
 export async function initFolders(): Promise<void> {
+  onFundosChange(bump);
   await Promise.all([fsInit(), fundosInit()]);
   bump();
 }

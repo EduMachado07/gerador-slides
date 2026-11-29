@@ -207,9 +207,3 @@ export function cancelGeneration(){
   if(queueRun && queueRun.active) store.queueStop = true;      /* v51: cancelar durante a fila para a fila toda */
   emitGen('cancelling', { text: 'Cancelando… termina o quadro atual e para.' });
 }
-
-/* Instruções de topo da v51 (eventos e início), na ordem original. */
-export function setupGenerate(){      /* v51: cada geração tem um número; se o vigia desistir dela, ela não grava mais nada */
-document.getElementById('btnGenerate').addEventListener('click', async function(){ await runGenerate({}); });
-document.getElementById('btnCancelExport').addEventListener('click', function(){ cancelGeneration(); });
-}

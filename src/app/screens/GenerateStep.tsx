@@ -3,8 +3,7 @@ import { useEffect, useRef } from 'react';
 import { Download, FolderOpen, Play, RefreshCw, Square, Trash2 } from 'lucide-react';
 import { store } from '../../core/store';
 import { fmtMB } from '../../core/filenames';
-import { exportCfg, setExportCfg, resetSongExportCfg } from '../../export/exportCfg.js';
-import { exportCfgText } from '../../ui/exportView.js';
+import { exportCfg, exportCfgText, setExportCfg, resetSongExportCfg } from '../../export/exportCfg.js';
 import { jobKey } from '../../export/jobs.js';
 import { scheduleSave } from '../../storage/library.js';
 import { Button, FOCUS_RING } from '../components/Button';
@@ -138,7 +137,7 @@ export function GenerateStep() {
           {!gen.busy ? (
             <Button variant="primary" size="L" icon={<Play size={20} aria-hidden />} disabled={!n} onClick={generateSong}>{label}</Button>
           ) : (
-            <Button variant="danger" size="L" icon={<Square size={18} aria-hidden />} disabled={gen.cancelling} onClick={cancel}>Cancelar</Button>
+            <Button id="cancelar-geracao" variant="danger" size="L" icon={<Square size={18} aria-hidden />} disabled={gen.cancelling} onClick={cancel}>Cancelar</Button>
           )}
           <div ref={previewRef} className="overflow-hidden rounded-[6px] bg-black empty:hidden" />
           {(gen.busy || gen.status) && <p id="progresso-geracao" className="m-0 text-small" role="status">{gen.busy ? gen.progress.label || gen.status : gen.status}</p>}

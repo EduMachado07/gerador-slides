@@ -126,3 +126,16 @@ export function applySongLineEntry(song, origin){
   setExportCfg({ lineEntry: (le && le.mode === 'seq') ? 'seq' : 'junto',
     linePause: String((le && typeof le.pauseSec === 'number') ? le.pauseSec : LINE_PAUSE_DEFAULT) }, origin);
 }
+/* v42 — resumo dos parâmetros ditados pelo Claude (antes em ui/exportView.js) */
+export function exportCfgText(cfg){
+  var c = Object.assign({}, EXPORT_DEFAULTS, cfg || {});
+  var speedName = {'1.5':'lenta', '1.3':'suave', '1':'normal', '0.65':'rápida'}[String(c.speed)] || String(c.speed);
+  var qName = {'1':'total', '0.75':'média', '0.5':'econômica'}[String(c.sceneQuality)] || String(c.sceneQuality);
+  var sName = {auto:'a de cada música/slide', slow:'devagar', mid:'médio', fast:'rápido'}[c.sceneSpeed] || c.sceneSpeed;
+  var parts = [String(c.res).replace('x', '×'), c.fps + ' quadros/s', c.hold + ' s por vídeo', 'animação ' + speedName,
+    'fundo: qualidade ' + qName + ', velocidade ' + sName, c.blankFirst ? 'com slide sem letra no início' : 'sem slide sem letra no início'];
+  if(c.loop) parts.push('loop contínuo de ' + c.loopSec + ' s');
+  if(c.bgOnly) parts.push('só fundo');
+  if(c.darken) parts.push('fundo escurecido');
+  return parts.join(' · ');
+}

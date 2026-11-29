@@ -1,7 +1,6 @@
 /* storage/fundos.js — Pasta de fundos em vídeo: leitura, etiquetas e miniaturas.
    Código da v51 (index.html, commit ea122ef), separado em módulos na Etapa 1. */
 import { toast } from '../ui/dom.js';
-import { fundosRenderCard } from '../ui/fundosUi.js';
 import { dbGet, dbSet } from './db.js';
 import { confirmDialog } from '../ui/dialogs.js';
 import { drawCover } from '../render/background.js';
@@ -48,6 +47,10 @@ var FUNDOS_TAGS_RAW = [
 'discipleship-jesus-hd|jesus,palavra|m','bright-patches-words-hd|palavra,biblia|m'
 ];
 function fundoKey(n){ return String(n == null ? '' : n).replace(/^.*[\\\/]/, '').replace(/\.[a-z0-9]{2,4}$/i, '').trim().toLowerCase(); }
+/* Etapa 4: a interface escuta as mudanças da pasta (antes, o cartão da v51 era redesenhado aqui). */
+var fundosListeners = [];
+export function onFundosChange(fn){ fundosListeners.push(fn); }
+function fundosChanged(){ fundosListeners.forEach(function(fn){ try{ fn(); }catch(e){} }); }
 export var FUNDOS_TAGS = {};
 export var FUNDOS_EXT = /\.(mp4|m4v|webm|mov)$/i;
 export var fundos = { handle:null, perm:'prompt', index:[], thumbs:{}, urls:{}, auto:true, busy:false };
@@ -99,7 +102,7 @@ export async function fundosInit(){
       }
     }catch(e){}
   }
-  fundosRenderCard();
+  fundosChanged();
 }
 /* precisa ser chamada dentro de um clique (o Chrome só abre o pedido de permissão com um toque do usuário) */
 export async function fundosEnsurePerm(){
@@ -109,7 +112,7 @@ export async function fundosEnsurePerm(){
     if(pm !== 'granted') pm = await fundos.handle.requestPermission({mode:'read'});
     fundos.perm = pm;
   }catch(e){ fundos.perm = 'denied'; }
-  fundosRenderCard();
+  fundosChanged();
   return fundos.perm === 'granted';
 }
 export async function fundosGetFile(path){      /* Etapa 3: o gravador lê o arquivo direto (Mediabunny) */
@@ -151,12 +154,12 @@ export async function fundosChooseFolder(){
 export async function fundosRescan(){
   if(!fundos.handle) return false;
   if(!(await fundosEnsurePerm())){ toast('Sem permissão para ler a pasta dos fundos.'); return false; }
-  fundos.busy = true; fundosRenderCard();
+  fundos.busy = true; fundosChanged();
   try{ fundos.index = await fundosScan(fundos.handle); }
-  catch(e){ fundos.busy = false; fundosRenderCard(); toast('Não consegui ler a pasta: ' + (e && e.message ? e.message : e)); return false; }
+  catch(e){ fundos.busy = false; fundosChanged(); toast('Não consegui ler a pasta: ' + (e && e.message ? e.message : e)); return false; }
   fundos.busy = false;
   await fundosSave();
-  fundosRenderCard();
+  fundosChanged();
   var n = fundos.index.length;
   toast(n ? (n + ' vídeo(s) na pasta "' + fundos.handle.name + '".') : 'Nenhum vídeo (.mp4, .mov, .webm) encontrado nessa pasta.');
   return n > 0;
@@ -167,7 +170,7 @@ export async function fundosForget(){
   Object.keys(fundos.urls).forEach(function(k){ try{ URL.revokeObjectURL(fundos.urls[k].url); }catch(e){} });
   fundos.handle = null; fundos.index = []; fundos.thumbs = {}; fundos.urls = {}; fundos.perm = 'prompt';
   try{ await dbSet('fundosDirHandle', null); await dbSet('fundosIndex', []); await dbSet('fundosThumbs', {}); }catch(e){}
-  fundosRenderCard();
+  fundosChanged();
   toast('Pasta dos fundos esquecida.');
 }
 /* ---- miniaturas (geradas uma vez, guardadas pequenas no navegador) ---- */
