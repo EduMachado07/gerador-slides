@@ -2,7 +2,7 @@
 // Regras puras do corte: leitura dos tempos, partes iguais, partes por tempos, encaixe no quadro e nomes.
 import { describe, expect, it } from 'vitest';
 import {
-  CUT_MAX_PARTS, CUT_MIN_PART_SEC, cutFolderName, cutPartFileName, equalCuts, formatCutTime, parseCutTime,
+  CUT_MAX_PARTS, CUT_MIN_PART_SEC, alignToFrames, cutFolderName, cutPartFileName, equalCuts, formatCutTime, parseCutTime,
   parseCutTimes, snapToFrame, timeCuts,
 } from '../../src/core/cutPlan';
 
@@ -155,5 +155,40 @@ describe('nomes da pasta e dos arquivos', () => {
   it('cada parte do plano traz o nome do arquivo', () => {
     const r = equalCuts(40, 20, 30);
     expect(r.ok && r.parts.map((p) => p.fileName)).toEqual(['01_PARTE_01.mp4', '02_PARTE_02.mp4']);
+  });
+});
+
+describe('alinhamento aos tempos reais dos quadros', () => {
+  // Quadros a 24/s com o primeiro quadro em 0,5 s (o MP4 pode não começar em 0).
+  const frames = Array.from({ length: 240 }, (_, k) => 0.5 + k / 24);
+  const fim = 0.5 + 10;
+
+  it('cada corte começa no tempo exato de um quadro do arquivo', () => {
+    const r = timeCuts(10, [2, 5.5], 24);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const a = alignToFrames(r.parts, frames, fim);
+    expect(a.map((p) => [p.trimStart, p.trimEnd])).toEqual([[frames[0], frames[48]], [frames[48], frames[132]], [frames[132], fim]]);
+    expect(a.map((p) => p.frames)).toEqual([48, 84, 108]);
+  });
+
+  it('o fim de uma parte é o início da parte seguinte: nenhum quadro repete ou falta', () => {
+    const r = equalCuts(10, 3, 24);
+    if (!r.ok) throw new Error(r.error);
+    const a = alignToFrames(r.parts, frames, fim);
+    for (let i = 1; i < a.length; i++) expect(a[i].trimStart).toBe(a[i - 1].trimEnd);
+    expect(a.reduce((n, p) => n + p.frames, 0)).toBe(240);
+  });
+
+  it('com taxa variável, usa o quadro mais próximo do tempo pedido', () => {
+    const vfr = [0, 0.04, 0.1, 0.5, 0.52, 1.3, 2];
+    const a = alignToFrames([{ index: 0, start: 0, end: 0.45, fileName: 'a' }, { index: 1, start: 0.45, end: 2.5, fileName: 'b' }], vfr, 2.5);
+    expect(a[1].trimStart).toBe(0.5);
+    expect(a.map((p) => p.frames)).toEqual([3, 4]);
+  });
+
+  it('a lista de quadros fora de ordem (quadros B) é ordenada', () => {
+    const a = alignToFrames([{ index: 0, start: 0, end: 1, fileName: 'a' }], [0.5, 0, 0.25, 0.75], 1);
+    expect(a[0]).toMatchObject({ trimStart: 0, trimEnd: 1, frames: 4 });
   });
 });
