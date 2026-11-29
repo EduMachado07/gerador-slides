@@ -22,7 +22,7 @@ export function App() {
     <div className="flex h-full min-h-0">
       <a href="#conteudo" className="sr-only-focusable absolute left-2 top-2 z-50 rounded-field bg-accent px-3 py-2 font-semibold text-on-accent">Pular para o conteúdo</a>
       <Sidebar current={navCurrent} onGo={(r) => { if (ui.route === 'editor') closeEditor(); setUi({ route: r }); }}
-        footer={<span>v2.0.0 · {sw.controlled ? 'offline pronto' : 'online'}</span>} />
+        footer={<span>v2.0.0 · <span id="estado-salvamento" aria-live="polite">{ui.saveText}</span> · {sw.controlled ? 'offline pronto' : 'online'}</span>} />
       <main id="conteudo" ref={mainRef} className="flex min-w-0 flex-1 flex-col overflow-y-auto" tabIndex={-1}>
         <div className="flex flex-col gap-3 px-8 pt-6 empty:hidden">
           {!ui.online && <Banner kind="offline">Sem internet. A busca de letra e de imagem não funciona; o resto do app continua funcionando.</Banner>}

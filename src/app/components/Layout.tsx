@@ -1,5 +1,5 @@
 /* Stepper, Sidebar, Banner, EmptyState e Card — componentes de estrutura do Figma. */
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Check, Film, Music, CalendarDays, Scissors, SlidersHorizontal, CircleHelp, WifiOff, RefreshCw, TriangleAlert, Download } from 'lucide-react';
 import { FOCUS_RING } from './Button';
 import { Badge } from './Badge';
@@ -100,11 +100,12 @@ export function EmptyState({ title, text, action, icon }: { title: string; text?
 
 export function Card({ title, children, className = '', actions, headingLevel = 2 }: { title?: ReactNode; children: ReactNode; className?: string; actions?: ReactNode; headingLevel?: 2 | 3 }) {
   const H = headingLevel === 2 ? 'h2' : 'h3';
+  const id = useId();
   return (
-    <section className={'flex flex-col gap-3 rounded-card border border-line bg-surface p-5 ' + className}>
+    <section aria-labelledby={title ? id : undefined} className={'flex flex-col gap-3 rounded-card border border-line bg-surface p-5 ' + className}>
       {(title || actions) && (
         <div className="flex items-center gap-3">
-          {title && <H className="m-0 flex-1 text-h2">{title}</H>}
+          {title && <H id={id} className="m-0 flex-1 text-h2">{title}</H>}
           {actions}
         </div>
       )}

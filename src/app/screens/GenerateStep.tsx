@@ -141,7 +141,7 @@ export function GenerateStep() {
             <Button variant="danger" size="L" icon={<Square size={18} aria-hidden />} disabled={gen.cancelling} onClick={cancel}>Cancelar</Button>
           )}
           <div ref={previewRef} className="overflow-hidden rounded-[6px] bg-black empty:hidden" />
-          {gen.busy && <p className="m-0 text-small text-muted" aria-live="polite">{gen.progress.label}</p>}
+          {(gen.busy || gen.status) && <p id="progresso-geracao" className="m-0 text-small" role="status">{gen.busy ? gen.progress.label || gen.status : gen.status}</p>}
           {gen.rows.length > 0 && (
             <ul aria-label="Progresso por slide" className="m-0 flex list-none flex-col gap-1 p-0">
               {gen.rows.map((r) => (
@@ -159,18 +159,20 @@ export function GenerateStep() {
               {errors > 0 && <Button variant="secondary" icon={<RefreshCw size={16} aria-hidden />} onClick={retryErrors}>Tentar de novo</Button>}
             </div>
           )}
-          {!gen.busy && gen.status && <p className="m-0 text-small" role="status">{gen.status}</p>}
-          {inMemory.length > 0 && (
+          {res.length > 0 && (
             <div className="flex flex-col gap-2">
-              <ul aria-label="Vídeos para baixar" className="m-0 flex list-none flex-col gap-1 p-0">
-                {inMemory.map((r: any) => (
-                  <li key={r.url} className="flex items-center gap-2 text-small">
-                    <span className="min-w-0 flex-1 truncate">{r.name} · {fmtMB(r.size)}</span>
-                    <a href={r.url} download={r.name} className={'rounded-field px-2 py-1 font-semibold text-accent underline ' + FOCUS_RING}>Baixar</a>
+              <ul aria-label="Vídeos desta geração" className="m-0 flex list-none flex-col gap-1 p-0">
+                {res.map((r: any) => (
+                  <li key={r.url || r.folder + '/' + r.name} className="flex items-center gap-2 text-small">
+                    {r.saved ? <span className="min-w-0 flex-1 truncate">✓ {r.name} · 📁 {r.folder} · {fmtMB(r.size)}</span> : <>
+                      <video src={r.url} muted playsInline aria-hidden className="h-9 w-16 rounded-[4px] bg-black object-cover" />
+                      <span className="min-w-0 flex-1 truncate">{r.name} · {fmtMB(r.size)}</span>
+                      <a href={r.url} download={r.name} className={'rounded-field px-2 py-1 font-semibold text-accent underline ' + FOCUS_RING}>Baixar</a>
+                    </>}
                   </li>
                 ))}
               </ul>
-              <Button icon={<Download size={18} aria-hidden />} onClick={downloadZip}>Baixar tudo em ZIP</Button>
+              {inMemory.length > 0 && <Button icon={<Download size={18} aria-hidden />} onClick={downloadZip}>Baixar tudo em ZIP</Button>}
             </div>
           )}
           {stale.length > 0 && !gen.busy && (

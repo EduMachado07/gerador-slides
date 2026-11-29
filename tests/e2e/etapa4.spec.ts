@@ -182,7 +182,7 @@ test('a música nova recebe o modelo da igreja na criação', async ({ page }) =
   await page.getByLabel('Título da música').fill(TITULO);
   await page.getByLabel('Letra da música').fill(LETRA);
   await page.getByRole('button', { name: 'Dividir em slides' }).click();
-  await expect(page.getByText('salvo ✓')).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('#estado-salvamento')).toHaveText('salvo ✓', { timeout: 10_000 });
   await expect(async () => {
     const lib = await readAppLibrary(page);
     const song = lib.songs.find((s: any) => s.title === TITULO);
