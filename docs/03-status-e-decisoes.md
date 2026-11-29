@@ -20,8 +20,8 @@ Objetivo: mostrar o estado do projeto e registrar cada decisão com data e motiv
 
 | Item | Situação |
 | --- | --- |
-| Fase | Etapa 4 em validação: o código e os testes automáticos estão prontos, e a interface em 3 passos é a padrão. As etapas 2 e 3 continuam em andamento e a Etapa 1 continua em validação (D-039, D-044, D-052). Faltam a aprovação do protótipo, o teste com 3 voluntários (T4.06), o checklist de paridade (T4.07) e os testes nos PCs reais (D-029). O app fica sem publicação (D-038). |
-| Etapa atual | Etapa 4 — Interface (etapas 2 e 3 em andamento e Etapa 1 em validação, D-052) |
+| Fase | Etapa 5 em andamento: cortar vídeo, repertório do culto e estudo do Holyrics (D-062). A Etapa 4 continua em validação, as etapas 2 e 3 em andamento e a Etapa 1 em validação (D-039, D-044, D-052). Faltam a aprovação do protótipo, o teste com 3 voluntários (T4.06), o checklist de paridade (T4.07) e os testes nos PCs reais (D-029). O app fica sem publicação (D-038). |
+| Etapa atual | Etapa 5 — Novas funções (Etapa 4 em validação, etapas 2 e 3 em andamento e Etapa 1 em validação, D-062) |
 | Próxima entrega | MVP (`v1.0.0`), Dados (`v1.1.0`), Desempenho (`v1.2.0`) e Interface (`v2.0.0`): fluxo em 3 passos, modelo da igreja, prévia animada |
 | Bloqueio | Nenhum. A permissão do autor é verbal (D-025). |
 
@@ -103,7 +103,7 @@ Próximas ações:
 | 2 — Dados | Em andamento | 28/11/2026 | — | `v1.1.0` | Começou com a Etapa 1 em validação (D-039). Código e testes automáticos prontos (D-040 a D-043). Faltam o T2.06, o T2.07 e a decisão do critério de 25%. |
 | 3 — Desempenho | Em andamento | 28/11/2026 | — | `v1.2.0` | Começou com a Etapa 2 em andamento (D-044). Código e testes automáticos prontos (D-045 a D-051). Faltam o T3.03 nos PCs reais, o T3.08 e o teste no Holyrics. |
 | 4 — Interface | Em validação | 28/11/2026 | — | `v2.0.0` | Começou com as etapas 2 e 3 em andamento e sem a aprovação do protótipo (D-052). Código e testes automáticos prontos (D-053 a D-061). Faltam a aprovação do protótipo, o T4.06 e o T4.07. |
-| 5 — Novas funções | Não iniciada | — | — | `v2.1.0` em diante | — |
+| 5 — Novas funções | Em andamento | 28/11/2026 | — | `v2.1.0` em diante | Começou com a Etapa 4 em validação (D-062). |
 
 Valores de status:
 
@@ -214,6 +214,7 @@ Regras do registro:
 | D-059 | 28/11/2026 | Testes da Etapa 4. O T4.02 gera os 6 MP4 numa pasta do OPFS, com fundo de cor, 1280×720 e 6 s por slide, o mínimo do campo (no CI, a cena levaria minutos, D-032). A fixture repete o refrão: os testes desmarcam “Repetições (refrão) entram só uma vez” para ter 6 slides. O T4.03 usa o axe com as regras WCAG 2.1 A e AA. O T4.04 percorre o fluxo só com o teclado. O T4.05 compara a linha do tempo da prévia com a do MP4. Os testes de tela da v51 (`telas.spec.ts`) saem na troca da interface. Os testes das etapas 1 a 3 usam um driver (`tests/e2e/helpers/ui.ts`) que faz a mesma ação na v51 e na interface nova. | Os testes provam os critérios da seção 8.2 sem PC com placa de vídeo. As telas novas não existem na v51. | Gerar com cena no CI; comparar as telas novas com PNG do Figma | Aceita |
 | D-060 | 28/11/2026 | A lista fixa de músicas sugeridas da v51 (“gospel mais tocadas de 2026”) não entra na interface nova. Os dados ficam no código (`ui/suggestions.js`): uma música criada pela sugestão guarda o preset, e o “Montar tudo sozinho” usa o fundo do refrão do preset. | A D-014 troca as listas fixas por etiquetas editáveis e repertório. A lista envelhece a cada ano. | Levar a lista para a tela Músicas | Aceita |
 | D-061 | 28/11/2026 | A interface nova salva sozinha a música aberta (princípio 4 do `04`), com o atraso de 400 ms da v51. Uma música sem título e sem slides não entra na lista. Desfazer e refazer usam o histórico da v51 (60 passos); a digitação seguida no mesmo campo vira 1 passo. Na v51, a música só entrava na biblioteca pelo botão “Salvar música”. | Nenhuma perda de trabalho. O voluntário não precisa lembrar de salvar. | Manter o botão “Salvar música” | Aceita |
+| D-062 | 28/11/2026 | Exceção à regra 3: a Etapa 5 começa com a Etapa 4 em validação, as etapas 2 e 3 em andamento e a Etapa 1 em validação. A etapa tem 3 partes, cada uma com testes escritos antes do código: cortar vídeo (9.1), repertório do culto (9.2) e estudo do Holyrics (9.3). As validações pendentes das etapas 1 a 4 continuam na lista de próximas ações. | Escolha do desenvolvedor. As funções novas usam a geração, a fila e a pasta já testadas no CI. O estudo do Holyrics não tem código antes do teste real. | Esperar o fim da validação da Etapa 4 | Aceita |
 
 ## 5. Histórico
 
@@ -238,6 +239,7 @@ Regras do registro:
 | 28/11/2026 | Início da Etapa 4 | Exceção: as etapas 2 e 3 continuam em andamento, e o protótipo ainda não tem aprovação (D-052). Testes escritos antes do código. |
 | 28/11/2026 | Etapa 4: código e testes | Interface em 3 passos em React + Tailwind (D-053), com as telas T01, T02, T03, T04, T05, T07, T08 e T10. A geração, a fila e a pasta recebem a configuração e mandam avisos por objetos (D-054). Modelo da igreja, perfil do telão, área segura e logo (D-055, D-057). Prévia com os tempos do MP4 (D-058). Salvamento automático (D-061). A interface da v51 saiu. 197 testes de unidade e de componente (cobertura de 98,2% em `src/core`). Testes de ponta a ponta: T4.02 a T4.04 passam; os testes das etapas 1 a 3 usam o driver da interface (D-059). |
 | 28/11/2026 | Etapa 1: código e testes | 64 módulos em `src/` (D-033), `src/core` em TypeScript, CSS, shaders, fontes e miniaturas em arquivos próprios, HTML em partes (D-034), service worker do build (D-035), `mp4-muxer` do npm (D-036), CI no GitHub Actions. 58 testes de unidade (cobertura de 95,8% em `src/core`) e 16 testes de ponta a ponta. Diferença de 0,000% nos quadros de referência e nas telas. Etapa em validação. |
+| 28/11/2026 | Início da Etapa 5 | Exceção: a Etapa 4 continua em validação (D-062). Testes escritos antes do código. |
 
 ## 6. Como atualizar este documento
 
