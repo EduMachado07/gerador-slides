@@ -208,6 +208,7 @@ Resultado: 6 arquivos MP4 em `Slides prontos/Porque Ele Vive/`, um por slide.
 | [`docs/02-etapas-e-criterios.md`](docs/02-etapas-e-criterios.md) | Etapas, critérios de aceitação e testes |
 | [`docs/03-status-e-decisoes.md`](docs/03-status-e-decisoes.md) | Status do desenvolvimento e registro de decisões com data e motivo |
 | [`docs/04-design-figma.md`](docs/04-design-figma.md) | Design no Figma: fundamentos, componentes e UX/UI por tela |
+| [`docs/05-estudo-holyrics.md`](docs/05-estudo-holyrics.md) | Estudo de integração com o Holyrics: roteiro do teste e registro do resultado |
 | [`CLAUDE.md`](CLAUDE.md) | Contexto e regras para agentes de IA que trabalham no código |
 
 ## 9. Riscos

@@ -53,7 +53,7 @@ src/ui/             v51 helpers without screens: toast and confirm sinks, theme,
 src/pwa/            service worker.
 public/fonts/       WOFF2 files.
 tests/              Vitest (unit and component) and Playwright (end to end, reference frames).
-docs/               stages, status, decisions, design.
+docs/               stages, status, decisions, design, Holyrics study (05).
 ```
 
 ### Commands
@@ -92,6 +92,12 @@ Since Stage 2 (decisions D-040 to D-042):
 - App database: `slidesAnimadosDB` (Dexie), tables `songs`, `media`, `settings`. Do not rename them.
 - Group folder file format: `slides-holyrics-pasta-grupo`, version 1.
 - The library export and the song file stay in the v51 format, with media as data URL.
+
+Since Stage 5 (decisions D-063 and D-064):
+
+- Service set lists: field `repertorios` of the library state (record `meta`). Do not rename it.
+- Group folder set list file: `repertorios/<id>.json`, format `slides-holyrics-repertorio`, version 1.
+- Cut parts: `Slides prontos/<file name>/01_PARTE_01.mp4`.
 
 ## RULES
 

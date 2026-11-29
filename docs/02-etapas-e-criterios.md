@@ -350,18 +350,19 @@ Objetivo: cortar um MP4 externo em 1 arquivo por estrofe.
 
 Critérios de aceitação:
 
-- [ ] O usuário importa um MP4.
-- [ ] O usuário corta o MP4 em partes iguais de N segundos.
-- [ ] O usuário corta o MP4 por uma lista de tempos.
-- [ ] O corte tem precisão de 1 quadro. O app reencoda o vídeo quando o corte exige.
-- [ ] As partes vão para a pasta “Slides prontos”, com o padrão de nome do app.
-- [ ] O corte de um vídeo de 5 minutos em 1080p leva 3 minutos ou menos. O PC de referência é o notebook de voluntário da Etapa 0. A Etapa 5 valida esta meta.
+- [x] O usuário importa um MP4. Resultado: tela “Cortar vídeo”, com o arquivo escolhido ou arrastado.
+- [x] O usuário corta o MP4 em partes iguais de N segundos (T5.01).
+- [x] O usuário corta o MP4 por uma lista de tempos (T5.02).
+- [x] O corte tem precisão de 1 quadro. O app reencoda o vídeo quando o corte exige. Resultado: o primeiro e o último quadro de cada parte são os quadros do original (T5.03, D-063).
+- [x] As partes vão para a pasta “Slides prontos”, com o padrão de nome do app. Resultado: `<nome do arquivo>/01_PARTE_01.mp4`.
+- [ ] O corte de um vídeo de 5 minutos em 1080p leva 3 minutos ou menos. O PC de referência é o notebook de voluntário da Etapa 0. A Etapa 5 valida esta meta. A medição acontece na validação final (D-029).
 
 Testes:
 
 - T5.01 — Cortar em partes iguais (ponta a ponta). Resultado: número e duração das partes corretos.
 - T5.02 — Cortar por tempos (ponta a ponta). Resultado: cada parte começa no tempo pedido.
 - T5.03 — Comparar o primeiro e o último quadro de cada parte com o original (quadro de referência).
+- Benchmark — `BENCH=1 npx playwright test benchmark-corte` (desempenho). Resultado: tempo do corte de 5 minutos em 1080p.
 
 ### 9.2 Repertório do culto
 
@@ -369,10 +370,10 @@ Objetivo: montar a lista de músicas de um culto e gerar todas pela fila.
 
 Critérios de aceitação:
 
-- [ ] O usuário cria um repertório com data.
-- [ ] O usuário adiciona músicas e muda a ordem.
-- [ ] Um botão gera todas as músicas do repertório pela fila.
-- [ ] A biblioteca em pasta também salva o repertório.
+- [x] O usuário cria um repertório com data (T5.04).
+- [x] O usuário adiciona músicas e muda a ordem (T5.04).
+- [x] Um botão gera todas as músicas do repertório pela fila (T5.05).
+- [x] A biblioteca em pasta também salva o repertório. Resultado: `repertorios/<id>.json` (D-064). O teste com o Drive em 2 PCs fica com o T2.06.
 
 Testes:
 
@@ -385,8 +386,8 @@ Objetivo: descobrir se o Holyrics importa a música com os fundos ligados a cada
 
 Critérios de aceitação:
 
-- [ ] Um documento registra o teste no Holyrics, o resultado e a decisão.
-- [ ] Nenhuma função de integração entra no app antes de um teste real no PC do Holyrics.
+- [ ] Um documento registra o teste no Holyrics, o resultado e a decisão. O roteiro está em [`05-estudo-holyrics.md`](05-estudo-holyrics.md); falta o teste real (D-066).
+- [x] Nenhuma função de integração entra no app antes de um teste real no PC do Holyrics.
 
 ## 10. Glossário
 
