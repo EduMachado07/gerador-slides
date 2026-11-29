@@ -38,7 +38,13 @@ export class SetlistFolder {
 
   private async run(root: FileSystemDirectoryHandle): Promise<SetlistReport> {
     const report: SetlistReport = { recebidos: 0, enviados: 0, conflitos: 0 };
-    const dir = await root.getDirectoryHandle(SETLIST_DIR, { create: true });
+    let dir: FileSystemDirectoryHandle;
+    try { dir = await root.getDirectoryHandle(SETLIST_DIR); } catch (e) {
+      if ((e as any)?.name !== 'NotFoundError') throw e;
+      // Sem repertórios neste PC: a pasta do grupo não ganha uma subpasta vazia.
+      if (!this.host.setlists().length) return report;
+      dir = await root.getDirectoryHandle(SETLIST_DIR, { create: true });
+    }
     const remote = new Map<string, Setlist>();
     for await (const [name, h] of (dir as any).entries()) {
       if (h.kind !== 'file' || !songIdFromFileName(name)) continue;
