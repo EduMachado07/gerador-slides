@@ -1,0 +1,76 @@
+/* app/styles.css — Interface nova (Etapa 4). Tokens do Figma (docs/04-design-figma.md, seção 5) no tema do Tailwind 4.
+   A fonte Inter vem do npm (@fontsource-variable/inter): arquivo local, sem requisição a outra origem (D-053). */
+@import '@fontsource-variable/inter';
+@import 'tailwindcss';
+
+@theme {
+  --color-base: #0b0c10;
+  --color-surface: #15171e;
+  --color-elevated: #1e2129;
+  --color-line: #2c303a;
+  --color-ink: #f2f3f5;
+  --color-muted: #a6abb8;
+  --color-accent: #f5b83d;
+  --color-on-accent: #0b0c10;
+  --color-success: #3dd68c;
+  --color-warning: #f5a524;
+  --color-danger: #f2555a;
+  --color-info: #5aa9f5;
+
+  --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+
+  --text-display: 28px;
+  --text-display--line-height: 36px;
+  --text-h1: 22px;
+  --text-h1--line-height: 28px;
+  --text-h2: 18px;
+  --text-h2--line-height: 24px;
+  --text-body: 15px;
+  --text-body--line-height: 22px;
+  --text-small: 13px;
+  --text-small--line-height: 18px;
+
+  --radius-field: 6px;
+  --radius-card: 10px;
+  --radius-modal: 16px;
+}
+
+@layer base {
+  html, body, #app { height: 100%; }
+  /* Só a área de conteúdo rola. A página nunca rola, nem no puxão do Safari no iPhone. */
+  html, body { overflow: hidden; overscroll-behavior: none; }
+  /* iPhone (D-067): a altura acompanha a barra de endereço do Safari, e o conteúdo sai da área do entalhe. */
+  #app {
+    height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  }
+  body {
+    margin: 0;
+    background: var(--color-base);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    color-scheme: dark;
+  }
+  /* Critério 8.2: todo elemento com foco tem indicação visível. */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  input[type='color'] { padding: 2px; }
+  select option { background: var(--color-elevated); color: var(--color-ink); }
+}
+
+@layer utilities {
+  .sr-only-focusable:not(:focus) {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+}
+
+/* iPhone (D-067): o Safari dá zoom num campo com fonte menor que 16 px. Fora das camadas, esta regra vence as classes do Tailwind. */
+@media (max-width: 767.98px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']), select, textarea {
+    font-size: 16px;
+  }
+}

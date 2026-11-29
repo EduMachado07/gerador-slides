@@ -1,0 +1,83 @@
+{
+  "formato": "slides-holyrics-musica",
+  "versao": 1,
+  "app": "v52",
+  "exportadoEm": "2026-11-28T12:00:00.000Z",
+  "musica": {
+    "id": "fx_sl",
+    "title": "Hino do Rio Calmo (fictício)",
+    "createdAt": 1764000000000,
+    "defaultAnim": "fade",
+    "defaultBoldFont": "bebas",
+    "defaultScriptFont": "greatvibes",
+    "ghostOn": false,
+    "ghostAuto": true,
+    "ghostWord": "",
+    "bgSpeed": "slow",
+    "layoutMode": "reto",
+    "defaultBg": {
+      "type": "colorflow",
+      "value": 4
+    },
+    "slides": [
+      {
+        "id": "fx_sl_s1",
+        "lines": [
+          {
+            "text": "As águas correm *devagar*",
+            "style": "bold"
+          },
+          {
+            "text": "levando folhas ao mar",
+            "style": "bold"
+          }
+        ],
+        "bg": {
+          "type": "texture",
+          "value": "paper"
+        },
+        "anim": null
+      },
+      {
+        "id": "fx_sl_s2",
+        "lines": [
+          {
+            "text": "Na margem fico a esperar",
+            "style": "bold"
+          },
+          {
+            "text": "o *sol* se pôr",
+            "style": "bold"
+          }
+        ],
+        "bg": null,
+        "anim": "word"
+      },
+      {
+        "id": "fx_sl_s3",
+        "lines": [],
+        "bg": null,
+        "anim": null,
+        "semLetra": true
+      },
+      {
+        "id": "fx_sl_s4",
+        "lines": [
+          {
+            "text": "Volta a *calma*",
+            "style": "bold"
+          },
+          {
+            "text": "volta o cantar",
+            "style": "bold"
+          }
+        ],
+        "bg": {
+          "type": "color",
+          "value": "#1d2a44"
+        },
+        "anim": "slideup"
+      }
+    ]
+  }
+}

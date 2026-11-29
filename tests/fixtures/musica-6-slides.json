@@ -1,0 +1,122 @@
+{
+  "formato": "slides-holyrics-musica",
+  "versao": 1,
+  "app": "v52",
+  "exportadoEm": "2026-11-28T12:00:00.000Z",
+  "musica": {
+    "id": "fx_m6",
+    "title": "Canção da Manhã (fictícia)",
+    "createdAt": 1764000000000,
+    "defaultAnim": "word",
+    "defaultBoldFont": "bebas",
+    "defaultScriptFont": "greatvibes",
+    "ghostOn": false,
+    "ghostAuto": true,
+    "ghostWord": "",
+    "bgSpeed": "slow",
+    "layoutMode": "reto",
+    "defaultBg": {
+      "type": "scene",
+      "value": "amanhecer_a3"
+    },
+    "slides": [
+      {
+        "id": "fx_m6_s1",
+        "lines": [
+          {
+            "text": "Cedo a luz vem sobre o *vale*",
+            "style": "bold"
+          },
+          {
+            "text": "e o caminho fica claro",
+            "style": "bold"
+          }
+        ],
+        "bg": null,
+        "anim": "word"
+      },
+      {
+        "id": "fx_m6_s2",
+        "lines": [
+          {
+            "text": "Passo a passo sigo em frente",
+            "style": "bold"
+          },
+          {
+            "text": "com a *esperança* no peito",
+            "style": "bold"
+          }
+        ],
+        "bg": null,
+        "anim": "fade",
+        "fx": "neon"
+      },
+      {
+        "id": "fx_m6_s3",
+        "lines": [
+          {
+            "text": "O vento canta na colina",
+            "style": "bold"
+          },
+          {
+            "text": "uma canção de *paz*",
+            "style": "bold"
+          }
+        ],
+        "bg": null,
+        "anim": "slideup",
+        "reveal": "linha"
+      },
+      {
+        "id": "fx_m6_s4",
+        "lines": [
+          {
+            "text": "Cedo a luz vem sobre o *vale*",
+            "style": "bold"
+          },
+          {
+            "text": "e o caminho fica claro",
+            "style": "bold"
+          }
+        ],
+        "bg": null,
+        "anim": "typewriter",
+        "refrao": true
+      },
+      {
+        "id": "fx_m6_s5",
+        "lines": [
+          {
+            "text": "Mesmo quando a noite é longa",
+            "style": "bold",
+            "sz": {
+              "longa": 1.45
+            }
+          },
+          {
+            "text": "o *amanhã* vai chegar",
+            "style": "bold"
+          }
+        ],
+        "bg": null,
+        "anim": "letras"
+      },
+      {
+        "id": "fx_m6_s6",
+        "lines": [
+          {
+            "text": "Cedo a luz vem sobre o *vale*",
+            "style": "bold"
+          },
+          {
+            "text": "e o caminho fica claro",
+            "style": "bold"
+          }
+        ],
+        "bg": null,
+        "anim": "zoom",
+        "txtScale": 1.2
+      }
+    ]
+  }
+}
