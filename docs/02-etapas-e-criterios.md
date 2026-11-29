@@ -319,14 +319,14 @@ Resultado esperado: o voluntário cria e gera uma música pelo fluxo em 3 passos
 
 ### 8.2 Critérios de aceitação
 
-- [ ] O teste usa 3 voluntários sem treino. 2 ou mais voluntários concluem a música de exemplo em 5 minutos ou menos, sem ajuda.
-- [ ] Todas as telas seguem o protótipo aprovado no Figma.
-- [ ] Toda ação da interface funciona pelo teclado.
-- [ ] Todo elemento com foco tem indicação visível.
-- [ ] A varredura axe não encontra problemas graves ou críticos.
-- [ ] Todo texto tem contraste de 4,5:1 ou mais.
-- [ ] Uma música nova recebe o modelo da igreja na criação.
-- [ ] A prévia animada usa os mesmos tempos do MP4 gerado.
+- [ ] O teste usa 3 voluntários sem treino. 2 ou mais voluntários concluem a música de exemplo em 5 minutos ou menos, sem ajuda. Pendente (D-052).
+- [ ] Todas as telas seguem o protótipo aprovado no Figma. As telas seguem o protótipo atual; falta a aprovação (D-052).
+- [x] Toda ação da interface funciona pelo teclado. Resultado: fluxo completo sem mouse (T4.04).
+- [x] Todo elemento com foco tem indicação visível. O T4.04 confere cada elemento do caminho.
+- [x] A varredura axe não encontra problemas graves ou críticos. Resultado: 0 em 9 telas e estados (T4.03).
+- [x] Todo texto tem contraste de 4,5:1 ou mais. A regra de contraste do axe passa em todas as telas (T4.03).
+- [x] Uma música nova recebe o modelo da igreja na criação. Teste de unidade e teste de ponta a ponta.
+- [x] A prévia animada usa os mesmos tempos do MP4 gerado. Resultado: diferença de 1 quadro ou menos (T4.05, D-058).
 
 ### 8.3 Testes
 

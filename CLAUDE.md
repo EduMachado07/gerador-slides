@@ -48,10 +48,11 @@ src/render/         drawFrame, WebGL2 scenes, font loading. shaders/ holds .glsl
 src/export/         generation worker, Mediabunny, queue.
 src/storage/        IndexedDB access, v51 migration, shared library folder.
 src/integrations/   lyrics/, images/, claude/ (copy-and-paste request).
-src/ui/             screens and components.
+src/app/            screens, components and services of the 3-step UI (React + Tailwind, Stage 4).
+src/ui/             v51 helpers without screens: toast and confirm sinks, theme, share, auto build rules, marks, diagnostic.
 src/pwa/            service worker.
 public/fonts/       WOFF2 files.
-tests/              Vitest (unit) and Playwright (end to end, reference frames, screens).
+tests/              Vitest (unit and component) and Playwright (end to end, reference frames).
 docs/               stages, status, decisions, design.
 ```
 
@@ -63,7 +64,7 @@ docs/               stages, status, decisions, design.
 | `npm run build` | Static site in `dist/` |
 | `npm test` | Vitest: unit tests. They compare `src/core` with v51 from the tag `v51-original`. |
 | `npm run test:coverage` | Vitest with coverage of `src/core`. The minimum is 80% of lines. |
-| `npm run test:e2e` | Playwright, channel `chrome`: end to end, reference frames (`T1.06`), screens. It compares the build with v51. |
+| `npm run test:e2e` | Playwright, channel `chrome`: end to end and reference frames (`T1.06`). `tests/e2e/helpers/ui.ts` drives v51 or the new UI. Add `E2E_TARGET=v51` to run the same tests on v51. |
 | `BENCH=1 npx playwright test benchmark` | `T3.03` benchmark. Add `E2E_TARGET=v51` to measure v51 on the same PC. |
 | `npm run typecheck` | TypeScript check |
 | `npm run lint` | Lint |

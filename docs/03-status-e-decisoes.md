@@ -20,7 +20,7 @@ Objetivo: mostrar o estado do projeto e registrar cada decisão com data e motiv
 
 | Item | Situação |
 | --- | --- |
-| Fase | Etapa 4 em andamento. A Etapa 3 e a Etapa 2 continuam em andamento e a Etapa 1 continua em validação (exceções D-039, D-044 e D-052). O protótipo do Figma ainda não tem aprovação nem teste com voluntários (D-052). Faltam os testes nos PCs reais (D-029). O app fica sem publicação (D-038). |
+| Fase | Etapa 4 em validação: o código e os testes automáticos estão prontos, e a interface em 3 passos é a padrão. As etapas 2 e 3 continuam em andamento e a Etapa 1 continua em validação (D-039, D-044, D-052). Faltam a aprovação do protótipo, o teste com 3 voluntários (T4.06), o checklist de paridade (T4.07) e os testes nos PCs reais (D-029). O app fica sem publicação (D-038). |
 | Etapa atual | Etapa 4 — Interface (etapas 2 e 3 em andamento e Etapa 1 em validação, D-052) |
 | Próxima entrega | MVP (`v1.0.0`), Dados (`v1.1.0`), Desempenho (`v1.2.0`) e Interface (`v2.0.0`): fluxo em 3 passos, modelo da igreja, prévia animada |
 | Bloqueio | Nenhum. A permissão do autor é verbal (D-025). |
@@ -72,13 +72,26 @@ Critérios da Etapa 3 (seção 7.2 do `02`):
 | Quadros de referência com 0,5% de diferença ou menos | Atendido: 0,000% na thread principal (T1.06) e no worker (T3.07) |
 | MP4 em loop no Holyrics, sem salto visível | DESCONHECIDO. Teste manual no PC do Holyrics (T3.08): gerar a música de exemplo na pasta e tocar cada MP4 em loop. |
 
+Critérios da Etapa 4 (seção 8.2 do `02`):
+
+| Critério | Situação |
+| --- | --- |
+| 3 voluntários: 2 ou mais concluem a música de exemplo em 5 minutos | Pendente: T4.06, antes da tag `v2.0.0` (D-052) |
+| Telas seguem o protótipo aprovado no Figma | As telas seguem o protótipo atual (38 frames). Falta a aprovação do grupo (D-052). |
+| Toda ação funciona pelo teclado | Atendido (T4.04): fluxo Letra → Visual → Avançado → Gerar sem mouse |
+| Todo elemento com foco tem indicação visível | Atendido (T4.04): cada elemento do caminho tem contorno de foco |
+| Varredura axe sem problemas graves ou críticos | Atendido (T4.03): 0 problemas em 9 telas e estados |
+| Contraste de 4,5:1 ou mais | Atendido: regra de contraste do axe em todas as telas (T4.03); tokens da seção 5 do `04` |
+| Música nova recebe o modelo da igreja | Atendido: teste de unidade e teste de ponta a ponta |
+| Prévia com os mesmos tempos do MP4 | Atendido (T4.05): diferença de 1 quadro ou menos, em mais de 500 combinações por configuração (D-058) |
+
 Próximas ações:
 
 1. Etapa 3: medir o T3.03 nos 2 PCs reais (seção 3), fazer o checklist de paridade (T3.08) e testar os MP4 em loop no Holyrics.
 2. Etapa 2: executar o T2.06 (Drive em 2 PCs) e o checklist de paridade (T2.07). Decidir o critério de 25% (ver a tabela acima).
 3. Validar a Etapa 1: abrir o pull request de `etapa-1/mvp`, conferir o CI, fazer o checklist de paridade (seção 5.4 do `02`) no PC do Holyrics e criar a tag `v1.0.0`. A publicação fica para quando o desenvolvedor pedir (D-038). Para os itens do checklist que dependem do site publicado, use `npm run build` e `npm run preview`.
 4. Pedir ao autor o registro da permissão por escrito.
-5. Fazer o teste do protótipo com 3 voluntários, conforme a seção 8 de [`04-design-figma.md`](04-design-figma.md).
+5. Etapa 4: aprovar o protótipo com o grupo, fazer o teste com 3 voluntários no app novo (T4.06, seção 8 do `04`) e o checklist de paridade adaptado às telas novas (T4.07). Depois, criar a tag `v2.0.0`.
 6. Na validação final: medir a linha de base na v51 (tag `v51-original`) e executar o T0.03 com bibliotecas reais (D-029).
 
 ## 2. Status por etapa
@@ -89,7 +102,7 @@ Próximas ações:
 | 1 — MVP | Em validação | 28/11/2026 | — | `v1.0.0` | Código e testes prontos (D-030 a D-037). Faltam o checklist 5.4 e o T1.11 (D-029). Sem publicação (D-038). |
 | 2 — Dados | Em andamento | 28/11/2026 | — | `v1.1.0` | Começou com a Etapa 1 em validação (D-039). Código e testes automáticos prontos (D-040 a D-043). Faltam o T2.06, o T2.07 e a decisão do critério de 25%. |
 | 3 — Desempenho | Em andamento | 28/11/2026 | — | `v1.2.0` | Começou com a Etapa 2 em andamento (D-044). Código e testes automáticos prontos (D-045 a D-051). Faltam o T3.03 nos PCs reais, o T3.08 e o teste no Holyrics. |
-| 4 — Interface | Em andamento | 28/11/2026 | — | `v2.0.0` | Começou com as etapas 2 e 3 em andamento e sem a aprovação do protótipo (D-052). Testes escritos antes do código. |
+| 4 — Interface | Em validação | 28/11/2026 | — | `v2.0.0` | Começou com as etapas 2 e 3 em andamento e sem a aprovação do protótipo (D-052). Código e testes automáticos prontos (D-053 a D-061). Faltam a aprovação do protótipo, o T4.06 e o T4.07. |
 | 5 — Novas funções | Não iniciada | — | — | `v2.1.0` em diante | — |
 
 Valores de status:
@@ -198,7 +211,9 @@ Regras do registro:
 | D-056 | 28/11/2026 | Repertório e Cortar vídeo (Etapa 5) aparecem no menu lateral desabilitados, com o selo “Em breve”. | O menu segue o protótipo. O voluntário não abre uma tela vazia. | Esconder os 2 itens; telas vazias | Aceita |
 | D-057 | 28/11/2026 | Perfil do telão padrão: 1920×1200 e área segura “Padrão da v51”. Na v51, o texto ocupa até 86% da largura no desenho reto (7% de margem de cada lado) e 88% no desenho solto. Uma área segura escolhida (de 2% a 15% por lado) vale para os 2 desenhos. O protótipo mostra 1920×1080 com 5%. | O padrão da v51 não muda os vídeos nem as assinaturas dos slides já gerados. | 1920×1080 com 5% (muda todos os vídeos novos) | Aceita |
 | D-058 | 28/11/2026 | A prévia animada usa o mesmo plano do MP4 (`render/slidePlan.js`), com a velocidade, a entrada das linhas e a duração da geração. Na v51, a prévia usava a velocidade 1 e o MP4 usava a velocidade da aba Exportar (padrão 1,3): a prévia ficava mais rápida que o vídeo. | Critério 8.2: a prévia usa os mesmos tempos do MP4 (T4.05). O desenho do quadro não muda. | Manter a prévia da v51 | Aceita |
-| D-059 | 28/11/2026 | Testes da Etapa 4. O T4.02 gera os 6 MP4 numa pasta do OPFS, com fundo de cor e 2 s por slide (no CI, a cena levaria minutos, D-032). O T4.03 usa o axe com as regras WCAG 2.1 A e AA. O T4.04 percorre o fluxo só com o teclado. O T4.05 compara a linha do tempo da prévia com a do MP4. Os testes de tela da v51 (`telas.spec.ts`) saem na troca da interface. | Os testes provam os critérios da seção 8.2 sem PC com placa de vídeo. As telas novas não existem na v51. | Gerar com cena no CI; comparar as telas novas com PNG do Figma | Aceita |
+| D-059 | 28/11/2026 | Testes da Etapa 4. O T4.02 gera os 6 MP4 numa pasta do OPFS, com fundo de cor, 1280×720 e 6 s por slide, o mínimo do campo (no CI, a cena levaria minutos, D-032). A fixture repete o refrão: os testes desmarcam “Repetições (refrão) entram só uma vez” para ter 6 slides. O T4.03 usa o axe com as regras WCAG 2.1 A e AA. O T4.04 percorre o fluxo só com o teclado. O T4.05 compara a linha do tempo da prévia com a do MP4. Os testes de tela da v51 (`telas.spec.ts`) saem na troca da interface. Os testes das etapas 1 a 3 usam um driver (`tests/e2e/helpers/ui.ts`) que faz a mesma ação na v51 e na interface nova. | Os testes provam os critérios da seção 8.2 sem PC com placa de vídeo. As telas novas não existem na v51. | Gerar com cena no CI; comparar as telas novas com PNG do Figma | Aceita |
+| D-060 | 28/11/2026 | A lista fixa de músicas sugeridas da v51 (“gospel mais tocadas de 2026”) não entra na interface nova. Os dados ficam no código (`ui/suggestions.js`): uma música criada pela sugestão guarda o preset, e o “Montar tudo sozinho” usa o fundo do refrão do preset. | A D-014 troca as listas fixas por etiquetas editáveis e repertório. A lista envelhece a cada ano. | Levar a lista para a tela Músicas | Aceita |
+| D-061 | 28/11/2026 | A interface nova salva sozinha a música aberta (princípio 4 do `04`), com o atraso de 400 ms da v51. Uma música sem título e sem slides não entra na lista. Desfazer e refazer usam o histórico da v51 (60 passos); a digitação seguida no mesmo campo vira 1 passo. Na v51, a música só entrava na biblioteca pelo botão “Salvar música”. | Nenhuma perda de trabalho. O voluntário não precisa lembrar de salvar. | Manter o botão “Salvar música” | Aceita |
 
 ## 5. Histórico
 
@@ -221,6 +236,7 @@ Regras do registro:
 | 28/11/2026 | Início da Etapa 3 | Exceção: a Etapa 2 continua em andamento e a Etapa 1 em validação (D-044). Testes escritos antes do código. |
 | 28/11/2026 | Etapa 3: código e testes | Geração no Web Worker com reserva na thread principal (D-046). Mediabunny na gravação e na leitura do vídeo de fundo (D-045). Encoder pela placa de vídeo, com o processador como reserva (D-047). Gravação em fluxo na pasta (D-048). Fontes sob demanda (D-049). Modo compatível removido (D-050). 144 testes de unidade e 31 testes de ponta a ponta. Diferença de 0,000% nos quadros de referência, também no worker. Nenhuma long task durante a geração. “Cancelar” em menos de 40 ms. HTML inicial: 59 KB. |
 | 28/11/2026 | Início da Etapa 4 | Exceção: as etapas 2 e 3 continuam em andamento, e o protótipo ainda não tem aprovação (D-052). Testes escritos antes do código. |
+| 28/11/2026 | Etapa 4: código e testes | Interface em 3 passos em React + Tailwind (D-053), com as telas T01, T02, T03, T04, T05, T07, T08 e T10. A geração, a fila e a pasta recebem a configuração e mandam avisos por objetos (D-054). Modelo da igreja, perfil do telão, área segura e logo (D-055, D-057). Prévia com os tempos do MP4 (D-058). Salvamento automático (D-061). A interface da v51 saiu. 197 testes de unidade e de componente (cobertura de 98,2% em `src/core`). Testes de ponta a ponta: T4.02 a T4.04 passam; os testes das etapas 1 a 3 usam o driver da interface (D-059). |
 | 28/11/2026 | Etapa 1: código e testes | 64 módulos em `src/` (D-033), `src/core` em TypeScript, CSS, shaders, fontes e miniaturas em arquivos próprios, HTML em partes (D-034), service worker do build (D-035), `mp4-muxer` do npm (D-036), CI no GitHub Actions. 58 testes de unidade (cobertura de 95,8% em `src/core`) e 16 testes de ponta a ponta. Diferença de 0,000% nos quadros de referência e nas telas. Etapa em validação. |
 
 ## 6. Como atualizar este documento
