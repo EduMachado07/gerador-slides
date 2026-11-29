@@ -265,7 +265,7 @@ Regras do registro:
 | 28/11/2026 | Etapa 1: código e testes | 64 módulos em `src/` (D-033), `src/core` em TypeScript, CSS, shaders, fontes e miniaturas em arquivos próprios, HTML em partes (D-034), service worker do build (D-035), `mp4-muxer` do npm (D-036), CI no GitHub Actions. 58 testes de unidade (cobertura de 95,8% em `src/core`) e 16 testes de ponta a ponta. Diferença de 0,000% nos quadros de referência e nas telas. Etapa em validação. |
 | 28/11/2026 | Início da Etapa 5 | Exceção: a Etapa 4 continua em validação (D-062). Testes escritos antes do código. |
 | 28/11/2026 | Etapa 5: código e testes | Cortar vídeo com precisão de 1 quadro, no Web Worker (D-063). Repertório do culto com a fila e a pasta do grupo (D-064). Itens do menu habilitados (D-065). Roteiro do estudo do Holyrics, sem teste real (D-066). 253 testes de unidade e de componente (cobertura de 98,6% em `src/core`). 38 testes de ponta a ponta passam, com o T5.01 a T5.05 e a varredura axe das 2 telas novas (0 problemas graves ou críticos). Diferença de 0,000% nos quadros de referência. |
-| 29/11/2026 | Layout responsivo | Interface no iPhone com Safari (D-067). A lista de músicas não tem mais espaço vazio no fim: a barra das músicas marcadas fica presa no rodapé da área de conteúdo. 44 testes de ponta a ponta passam, com os 6 testes novos do layout. |
+| 29/11/2026 | Layout responsivo | Interface no iPhone com Safari (D-067). A lista de músicas não tem mais espaço vazio no fim: a barra das músicas marcadas fica presa no rodapé da área de conteúdo. Os rótulos invisíveis (`sr-only`) não esticam mais a página na tela da música. 46 testes de ponta a ponta passam, com os 8 testes do layout. |
 
 ## 6. Como atualizar este documento
 
