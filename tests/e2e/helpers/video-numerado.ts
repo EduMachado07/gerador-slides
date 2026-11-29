@@ -11,15 +11,17 @@ const MEDIABUNNY = path.resolve(import.meta.dirname, '..', '..', '..', 'node_mod
 const BITS = 9;
 export const NUM_W = 320, NUM_H = 180;
 
-export interface VideoNumerado { seg: number; fps: number; keyFrameSec: number }
+export interface VideoNumerado { seg: number; fps: number; keyFrameSec: number; width?: number; height?: number }
 
 /** Cria o vídeo numerado no OPFS (caminho com `/`). Quadros-chave a cada `keyFrameSec` segundos. */
 export async function criarVideoNumerado(page: Page, caminho: string, v: VideoNumerado): Promise<void> {
   const code = fs.readFileSync(MEDIABUNNY, 'utf8');
-  await page.evaluate(async ([src, p, o, bits, w, h]) => {
+  await page.evaluate(async ([src, p, o, bits, w0, h0]) => {
+    let w: number = w0, h: number = h0;
     const url = URL.createObjectURL(new Blob([src as string], { type: 'text/javascript' }));
     const M: any = await import(url);
     const opt = o as VideoNumerado;
+    w = opt.width || w; h = opt.height || h;
     const cv = new OffscreenCanvas(w as number, h as number);
     const g = cv.getContext('2d')!;
     const out = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
