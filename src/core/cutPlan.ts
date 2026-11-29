@@ -114,3 +114,27 @@ export function cutPartFileName(index: number): string {
   const num = String(index + 1).padStart(2, '0');
   return slideFileBase(num, 'PARTE ' + num) + '.mp4';
 }
+
+export interface AlignedPart extends CutPart { trimStart: number; trimEnd: number; frames: number }
+
+/** Leva cada corte para o tempo exato de um quadro do arquivo (o mais próximo do tempo pedido).
+   `frameTimes`: tempos de início de cada quadro no arquivo, em segundos; `endTime`: fim do último quadro.
+   O fim de uma parte é o início da seguinte: nenhum quadro repete ou falta. */
+export function alignToFrames(parts: CutPart[], frameTimes: number[], endTime: number): AlignedPart[] {
+  const t = [...frameTimes].sort((a, b) => a - b);
+  const first = t[0] ?? 0;
+  const nearest = (target: number): number => {
+    let lo = 0, hi = t.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (t[mid] < target) lo = mid + 1; else hi = mid;
+    }
+    return lo > 0 && target - t[lo - 1] <= t[lo] - target ? lo - 1 : lo;
+  };
+  const startIdx = parts.map((p, i) => (i === 0 ? 0 : nearest(first + p.start)));
+  return parts.map((p, i) => {
+    const a = startIdx[i];
+    const b = i + 1 < parts.length ? startIdx[i + 1] : t.length;
+    return { ...p, trimStart: t[a], trimEnd: b < t.length ? t[b] : endTime, frames: b - a };
+  });
+}
