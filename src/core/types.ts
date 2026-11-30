@@ -69,6 +69,7 @@ export interface Song {
   defaultFx?: string;
   defaultReveal?: string;
   defaultScale?: number;
+  defaultVAlign?: VAlign;
   bgSpeed?: string;
   layoutMode?: string;
   ghostOn?: boolean;
