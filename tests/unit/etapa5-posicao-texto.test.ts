@@ -68,3 +68,28 @@ describe('posição vertical do texto', () => {
     expect(jobSignature(moved[1] as any, rp, le, 'b.mp4')).toBe(jobSignature(before[1] as any, rp, le, 'b.mp4'));
   });
 });
+
+describe('altura do texto da música (D-070)', () => {
+  const song = fixtureSong('musica-6-slides.json') as Song;
+
+  it('sem altura na música e nos slides, o programa não muda', () => {
+    expect(buildProgramFromSong({ ...song, defaultVAlign: 'center' })).toEqual(buildProgramFromSong(song));
+  });
+
+  it('os slides sem altura própria seguem a altura da música', () => {
+    const prog = buildProgramFromSong({ ...song, defaultVAlign: 'top' });
+    prog.forEach((item) => expect(item.vAlign).toBe('top'));
+  });
+
+  it('a altura do slide vence a da música, inclusive "center"', () => {
+    const slides = song.slides.map((s, i) => (i === 0 ? { ...s, vAlign: 'center' as const } : i === 1 ? { ...s, vAlign: 'bottom' as const } : s));
+    const prog = buildProgramFromSong({ ...song, defaultVAlign: 'top', slides });
+    expect(prog[0].vAlign).toBeUndefined();
+    expect(prog[1].vAlign).toBe('bottom');
+    expect(prog[2].vAlign).toBe('top');
+  });
+
+  it('um valor desconhecido é ignorado', () => {
+    expect(buildProgramFromSong({ ...song, defaultVAlign: 'meio' as any })).toEqual(buildProgramFromSong(song));
+  });
+});

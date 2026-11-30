@@ -16,6 +16,9 @@ import { edit, song } from '../services/editor';
 import { getChurchSettings } from '../services/template';
 import { ANIM_OPTS, BOLD_OPTS, FX_OPTS, LAYOUT_OPTS, REVEAL_OPTS, SCALE_OPTS, SCRIPT_OPTS, SPEED_OPTS, withCurrent } from '../options';
 
+/* Etapa 5 (D-070): altura do texto em todos os slides da música. O slide pode trocar no painel Avançado. */
+const VALIGN_SONG_OPTS = [{ value: 'center', label: 'Centro' }, { value: 'top', label: 'Em cima' }, { value: 'bottom', label: 'Embaixo' }];
+
 function matchesTemplate(s: Song): boolean {
   const t = getChurchSettings().template;
   return s.defaultBoldFont === t.boldFont && s.defaultScriptFont === t.scriptFont && s.defaultTextColor === t.textColor && s.defaultAnim === t.anim &&
@@ -100,6 +103,8 @@ export function SongStylePanel() {
           <Select label="Tamanho do texto da música" value={s.defaultScale ? String(s.defaultScale) : ''}
             options={withCurrent(SCALE_OPTS, s.defaultScale ? String(s.defaultScale) : '', (v) => Math.round(parseFloat(v) * 100) + '% (definido pelo Claude)')}
             onChange={(e) => edit((sg) => { sg.defaultScale = e.target.value ? parseFloat(e.target.value) : null as any; })} />
+          <Select label="Altura do texto da música" value={s.defaultVAlign || 'center'} options={VALIGN_SONG_OPTS}
+            onChange={(e) => edit((sg) => { if (e.target.value === 'top' || e.target.value === 'bottom') sg.defaultVAlign = e.target.value; else delete sg.defaultVAlign; })} />
           <Select label="Desenho da letra" value={s.layoutMode === 'solto' ? 'solto' : 'reto'} options={LAYOUT_OPTS} onChange={(e) => edit((sg) => { sg.layoutMode = e.target.value === 'solto' ? 'solto' : 'reto'; })} />
           <Select label="Velocidade do fundo animado" value={s.bgSpeed || 'slow'} options={SPEED_OPTS} onChange={(e) => edit((sg) => { sg.bgSpeed = e.target.value; })} />
           <Checkbox label="Palavra grande desfocada atrás da letra" checked={!!s.ghostOn}
