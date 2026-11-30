@@ -48,6 +48,7 @@ export function buildProgramFromSong(song: Song): ProgramItem[] {
     if(style.fx && style.fx !== 'nenhum') item.fx = style.fx;          /* v48: efeito da letra (só quando existe) */
     if(style.reveal) item.reveal = style.reveal;                        /* v48: como aparece (palavra | linha | tudo) */
     if(slide.semLetra){ item.noText = true; item.instrumental = true; }
+    if(slide.vAlign === 'top' || slide.vAlign === 'bottom') item.vAlign = slide.vAlign;   /* Etapa 5 (D-069): só entra no item (e na assinatura do arquivo) fora do centro */
     if(slide.sobrepor && !slide.semLetra) item.overlay = Object.assign({}, slide.sobrepor);       /* v48: só entra no item (e na assinatura do arquivo) quando existe */
     prev = {bg: style.bg, vel: style.vel};
     if(style.bg && style.bg.type === 'colorflow'){
