@@ -18,7 +18,7 @@ import { uploadBg } from './VisualStep';
 import { ClaudePanel } from './ClaudePanel';
 
 export function slideHasOverrides(sl: Slide): boolean {
-  return !!(sl.bg || sl.vel || sl.txtScale || sl.mood || typeof sl.txtShift === 'number' || (sl.vAlign && sl.vAlign !== 'center') || sl.sobrepor || sl.anim || sl.fx || sl.reveal || sl.lineEntry);
+  return !!(sl.bg || sl.vel || sl.txtScale || sl.mood || typeof sl.txtShift === 'number' || !!sl.vAlign || sl.sobrepor || sl.anim || sl.fx || sl.reveal || sl.lineEntry);
 }
 
 const ENTRY_OPTS = [
@@ -27,8 +27,9 @@ const ENTRY_OPTS = [
 ];
 const VL = ['A', 'A+', 'A++', 'A+++'];
 /* Etapa 5 (D-069): altura do bloco de texto no slide. */
-const VALIGN_OPTS: { value: VAlign; label: string }[] = [{ value: 'top', label: 'Em cima' }, { value: 'center', label: 'Centro' }, { value: 'bottom', label: 'Embaixo' }];
-function setVAlign(x: Slide, v: VAlign) { if (v === 'center') delete x.vAlign; else x.vAlign = v; }
+/* D-070: "Igual à música" segue a altura do estilo da música. */
+const VALIGN_OPTS: { value: VAlign | ''; label: string }[] = [{ value: '', label: 'Igual à música' }, { value: 'top', label: 'Em cima' }, { value: 'center', label: 'Centro' }, { value: 'bottom', label: 'Embaixo' }];
+function setVAlign(x: Slide, v: VAlign | '') { if (v === '') delete x.vAlign; else x.vAlign = v; }
 
 function Group({ title, children, open = true }: { title: string; children: ReactNode; open?: boolean }) {
   return (
@@ -80,8 +81,7 @@ export function AdvancedDrawer({ index }: { index: number }) {
           </div>
           <Select label="Tamanho do texto neste slide" value={scaleCur} options={withCurrent(inherit(SCALE_OPTS, 'Normal (100%)'), scaleCur, (v) => Math.round(parseFloat(v) * 100) + '% (definido pelo Claude)')}
             onChange={(e) => upd((x) => { x.txtScale = e.target.value ? parseFloat(e.target.value) : undefined; })} />
-          <SegmentedControl label="Altura do texto neste slide" value={sl.vAlign || 'center'} options={VALIGN_OPTS} onChange={(v) => upd((x) => setVAlign(x, v))} />
-          <Button variant="ghost" onClick={() => { const v = sl.vAlign || 'center'; edit((sg) => { sg.slides.forEach((x) => { if (!x.semLetra) setVAlign(x, v); }); }); toast('Altura "' + VALIGN_OPTS.find((o) => o.value === v)!.label + '" aplicada a todos os slides com letra.'); }}>Aplicar essa altura a todos os slides</Button>
+          <SegmentedControl label="Altura do texto neste slide" value={sl.vAlign || ''} options={VALIGN_OPTS} onChange={(v) => upd((x) => setVAlign(x, v))} />
           <Select label="Ajuste fino da posição" value={shiftCur} options={withCurrent(SHIFT_OPTS, shiftCur, (v) => 'Subir ' + Math.round(parseFloat(v) * 100) + '% (definido pelo Claude)')}
             onChange={(e) => upd((x) => { x.txtShift = e.target.value === '' ? undefined : parseFloat(e.target.value); })} />
           <Select label="Estilo da letra neste slide" value={sl.mood || ''} options={MOOD_OPTS} onChange={(e) => upd((x) => { x.mood = (e.target.value || undefined) as any; })} />
