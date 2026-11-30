@@ -3,6 +3,7 @@
 import { stripAccents } from './util.js';
 import { computeLineLayout } from './layout.js';
 import type { Bg, Line, MeasureAt, Overlay, PlanLine, ProgramItem, Slide, SlideLayout } from './types.js';
+import { alignLayoutVertically } from './verticalAlign.js';
 
 export interface LayoutStyle {
   boldByLines: Record<number, number>; boldFrac?: number; scriptFrac: number; safeFrac: number; gapFrac: number; spacingFrac: number;
@@ -149,6 +150,9 @@ export function computeOverlayLayout(item: ProgramItem, w: number, h: number, me
   return { rotationDeg: 0, lines: out, yPositions: ys, overlay: true };
 }
 export function computeSlideLayout(item: ProgramItem, w: number, h: number, measureAt: MeasureAt): SlideLayout {
+  return alignLayoutVertically(computeBaseLayout(item, w, h, measureAt), item, h);       /* Etapa 5 (D-069): em cima, centro ou embaixo */
+}
+function computeBaseLayout(item: ProgramItem, w: number, h: number, measureAt: MeasureAt): SlideLayout {
   if(overlayWords(item)) return computeOverlayLayout(item, w, h, measureAt);
   var safeFrac = (typeof item.safeFrac === 'number') ? item.safeFrac : null;      /* Etapa 4: área segura (só quando o perfil escolhe) */
   if(item.layoutMode === 'solto') return computeLineLayout(item.slideId, item.lines, w, h, measureAt, safeFrac != null ? { safeFrac: safeFrac } : undefined);

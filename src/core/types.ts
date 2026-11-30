@@ -33,6 +33,9 @@ export interface Overlay {
   estilo?: string;
 }
 
+/** Posição vertical do bloco de texto no slide (Etapa 5, D-069). */
+export type VAlign = 'top' | 'center' | 'bottom';
+
 export interface Slide {
   id: string;
   lines: Line[];
@@ -48,6 +51,7 @@ export interface Slide {
   sobrepor?: Overlay;
   txtScale?: number;
   txtShift?: number;
+  vAlign?: VAlign;
   lineEntry?: LineEntry;
   [key: string]: unknown;
 }
@@ -92,6 +96,7 @@ export interface ProgramItem {
   layoutMode: 'solto' | 'reto';
   txtScale: number;
   txtShift: number | null;
+  vAlign?: VAlign;
   energy: boolean;
   lineEntry: LineEntry | null;
   fx?: string;
