@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gerador de Slides Animados v56</title>
+<title>Gerador de Slides Animados v57</title>
 <meta name="theme-color" content="#0B0C10">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
@@ -307,7 +307,7 @@
     <div class="brand">
       <span class="dot"></span>
       <div>
-        <b>Gerador de Slides Animados</b> <span class="badge" style="vertical-align:middle;">v56</span>
+        <b>Gerador de Slides Animados</b> <span class="badge" style="vertical-align:middle;">v57</span>
         <small id="saveStatus">salvo ✓</small>
       </div>
     </div>
@@ -647,7 +647,7 @@
 
     <div class="card stack" id="queueCard" style="margin-bottom:1rem;">
       <b style="font-size:.95rem;">📋 Gerar várias músicas de uma vez</b>
-      <span class="statusLine" style="margin:0;">Marque as músicas e toque em <b>▶ Gerar as marcadas</b>. Elas são geradas <b>uma depois da outra</b>, cada uma na sua subpasta de <b>Slides prontos</b>, com os ajustes de cada música (velocidade, duração, fundo, entrada das linhas). As opções de resolução e quadros são as que estão abaixo. <b>Se uma falhar ou ficar parada, o app pula para a próxima</b> e te conta no fim. Precisa da pasta Slides prontos escolhida (Chrome/Edge no computador).</span>
+      <span class="statusLine" style="margin:0;">Marque as músicas e toque em <b>▶ Gerar as marcadas</b>. Elas são geradas <b>uma depois da outra</b>, cada uma na sua subpasta de <b>Slides prontos</b>. <b>Todas usam a mesma configuração da aba Exportar, a que está na tela agora</b> (resolução, quadros, duração, velocidade, qualidade do fundo, loop, slide sem letra…) — os parâmetros ditados pelo Claude para cada música <b>não</b> mudam isso. Continuam por música o fundo, a velocidade do fundo e a entrada das linhas. <b>Se uma falhar ou ficar parada, o app pula para a próxima</b> e te conta no fim. Precisa da pasta Slides prontos escolhida (Chrome/Edge no computador).</span>
       <div class="row wrap"><button class="btn" id="btnQueueAll" type="button">Marcar todas</button><button class="btn" id="btnQueueNone" type="button">Nenhuma</button></div>
       <div id="queueList"></div>
       <button class="btn btn-primary" id="btnQueueRun" type="button" disabled>▶ Gerar as marcadas</button>
@@ -925,7 +925,7 @@
     <details class="helpSection">
       <summary>Importando no Holyrics</summary>
       <div class="helpBody">
-        <p><b>Várias músicas de uma vez:</b> na aba <b>Exportar</b>, no cartão <b>📋 Gerar várias músicas de uma vez</b>, marque as músicas e toque em <b>▶ Gerar as marcadas</b>. O app gera uma depois da outra, cada uma na sua subpasta de <b>Slides prontos</b>, com os ajustes de cada música (velocidade, duração, fundo). Precisa da pasta Slides prontos escolhida (assim os vídeos vão direto pro disco). Se uma música der erro ou ficar parada sem nenhum progresso por alguns minutos, o app <b>pula para a próxima</b> e mostra o que aconteceu embaixo do nome dela; depois é só gerar aquela de novo, sozinha. <b>✖ Cancelar</b> para a fila toda (os vídeos já prontos ficam). O computador não dorme durante a fila.</p>
+        <p><b>Várias músicas de uma vez:</b> na aba <b>Exportar</b>, no cartão <b>📋 Gerar várias músicas de uma vez</b>, marque as músicas e toque em <b>▶ Gerar as marcadas</b>. O app gera uma depois da outra, cada uma na sua subpasta de <b>Slides prontos</b>. <b>Todas usam a mesma configuração da aba Exportar, a que está na tela</b> (resolução, quadros, duração, velocidade, qualidade do fundo…): os parâmetros ditados pelo Claude para cada música não mudam isso. Continuam por música o fundo, a velocidade do fundo e a entrada das linhas. Precisa da pasta Slides prontos escolhida (assim os vídeos vão direto pro disco). Se uma música der erro ou ficar parada sem nenhum progresso por alguns minutos, o app <b>pula para a próxima</b> e mostra o que aconteceu embaixo do nome dela; depois é só gerar aquela de novo, sozinha. <b>✖ Cancelar</b> para a fila toda (os vídeos já prontos ficam). O computador não dorme durante a fila.</p>
         <p><b>Nome dos arquivos:</b> número + a <b>frase inteira</b> do slide (sem o nome da música), por exemplo <code>03_Teu_amor_me_alcancou_aqui.mp4</code>. O título da música vira o nome da <b>subpasta</b>. Letras que você cola precisam de título; as achadas na busca preenchem o título sozinhas (se você já digitou um, vale o seu).</p>
         <p>No Holyrics, na tela de edição da música, vá em <b>Tema</b> → selecione os arquivos de vídeo → marque <b>"Todos os Slides"</b> e selecione todos os arquivos de uma vez (Ctrl+A). O Holyrics aplica um vídeo por slide, seguindo a ordem numérica dos nomes dos arquivos — por isso os nomes já saem numerados (01, 02, 03...) na exportação.</p>
       </div>
@@ -5952,6 +5952,16 @@ var EXPORT_CTRL = {res:'exportRes', fps:'exportFps', hold:'exportHold', speed:'e
                    bgOnly:'exportBgOnly', blankFirst:'exportBlankFirst', darken:'exportDarken', sceneSpeed:'exportSceneSpeed', sceneQuality:'exportSceneQuality'};
 var EXPORT_DEFAULTS = {res:'1920x1200', fps:'24', hold:'16', speed:'1.3', loop:false, loopSec:'8', bgOnly:false, blankFirst:true, darken:false, sceneSpeed:'auto', sceneQuality:'1'};
 var exportCfgActive = false, exportCfgKey = '';
+var queueCfgLock = false, exportCfgHeld = '';      /* v57: durante a fila os parâmetros ditados pelo Claude NÃO mexem nos controles da tela */
+/* v57: foto dos controles da aba Exportar como estão na tela agora (o que o Douglas decidiu) */
+function readExportControls(){
+  var o = {};
+  Object.keys(EXPORT_CTRL).forEach(function(k){
+    var el = document.getElementById(EXPORT_CTRL[k]); if(!el) return;
+    o[k] = (el.type === 'checkbox') ? el.checked : el.value;
+  });
+  return o;
+}
 function setExportControls(cfg){
   Object.keys(EXPORT_CTRL).forEach(function(k){
     if(cfg[k] === undefined) return;
@@ -5977,12 +5987,19 @@ function applyExportCfgFromSong(song){
   var key = song ? (song.id + '|' + JSON.stringify(song.exportCfg || null)) : '';
   if(key !== exportCfgKey){                      // só reaplica se mudou a música ou o que o Claude ditou (ajustes manuais depois ficam)
     exportCfgKey = key;
-    if(has){ setExportControls(Object.assign({}, EXPORT_DEFAULTS, song.exportCfg)); exportCfgActive = true; }
-    else if(exportCfgActive){ setExportControls(EXPORT_DEFAULTS); exportCfgActive = false; }
+    if(queueCfgLock){ exportCfgHeld = key; }      /* v57: na fila vale o que está na tela */
+    else{
+      exportCfgHeld = '';
+      if(has){ setExportControls(Object.assign({}, EXPORT_DEFAULTS, song.exportCfg)); exportCfgActive = true; }
+      else if(exportCfgActive){ setExportControls(EXPORT_DEFAULTS); exportCfgActive = false; }
+    }
   }
   if(card){
     card.style.display = has ? '' : 'none';
-    if(has && note) note.innerHTML = '⚙ <b>Parâmetros ditados pelo Claude já aplicados:</b> ' + esc(exportCfgText(song.exportCfg)) + '<br><span style="font-size:.74rem;">É só tocar em ▶ Gerar vídeos. Pode ajustar qualquer campo abaixo à mão.</span>';
+    if(has && note){
+      if(exportCfgHeld && exportCfgHeld === key) note.innerHTML = '⚙ <b>Na fila de várias músicas valeu a configuração da tela</b> (a mesma para todas). Os parâmetros que o Claude ditou para esta música <b>não foram aplicados</b>: ' + esc(exportCfgText(song.exportCfg)) + '<br><span style="font-size:.74rem;">Para usar os dela, carregue outra música e depois esta de novo.</span>';
+      else note.innerHTML = '⚙ <b>Parâmetros ditados pelo Claude já aplicados:</b> ' + esc(exportCfgText(song.exportCfg)) + '<br><span style="font-size:.74rem;">É só tocar em ▶ Gerar vídeos. Pode ajustar qualquer campo abaixo à mão.</span>';
+    }
   }
 }
 document.getElementById('btnExportCfgReset').addEventListener('click', function(){
@@ -6003,7 +6020,7 @@ async function runDiagnostic(setStatus){
   var L = [], wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms || 0); }); };
   function add(x){ L.push(x); }
   var W = 1920, H = 1200, FPS = 24, HOLD = 16;
-  add('=== DIAGNÓSTICO DO PC — Gerador de Slides v56 ===');
+  add('=== DIAGNÓSTICO DO PC — Gerador de Slides v57 ===');
   add('Data: ' + new Date().toLocaleString('pt-BR'));
   var mc = /Chrome\/([\d.]+)/.exec(navigator.userAgent);
   add('Navegador: ' + (mc ? 'Chrome ' + mc[1] : navigator.userAgent));
@@ -8063,6 +8080,8 @@ document.getElementById('btnQueueRun').addEventListener('click', async function(
     if(!okB) return;
   }
   queueRun = { active:true }; queueStatus = {}; queueStop = false; exportCancel = false;
+  queueCfgLock = true;                              /* v57: a fila usa a configuração da tela, igual para todas */
+  var cfgSnap = readExportControls();
   sel.forEach(function(s){ queueStatus[s.id] = {text:'⏳ na fila'}; });
   var genBtn = document.getElementById('btnGenerate'), cancelBtn = document.getElementById('btnCancelExport');
   genBtn.disabled = true; document.getElementById('btnLoadProgram').disabled = true; document.getElementById('exportSourcePick').disabled = true;
@@ -8079,6 +8098,7 @@ document.getElementById('btnQueueRun').addEventListener('click', async function(
       var before = exportResults.length, res;
       try{
         loadSongForExport(s);
+        setExportControls(cfgSnap);                     /* v57: garante a mesma configuração em cada música */
         if(songUsesPasta(s) && !pastaOk) res = {skip:'sem permissão para ler a pasta dos fundos em vídeo'};
         else res = await runGenerateGuarded({queue:true, labelPrefix:'Música ' + (k + 1) + ' de ' + sel.length + ' · '});
       }catch(err){ res = {error: (err && err.message) ? err.message : String(err)}; }
@@ -8104,6 +8124,7 @@ document.getElementById('btnQueueRun').addEventListener('click', async function(
   } finally {
     try{ if(wl) await wl.release(); }catch(e){}
     queueRun = { active:false }; exportCancel = false;
+    queueCfgLock = false; try{ setExportControls(cfgSnap); }catch(e){}
     cancelBtn.style.display = 'none';
     genBtn.disabled = false; document.getElementById('btnLoadProgram').disabled = false; document.getElementById('exportSourcePick').disabled = false;
     setExportProgress(0, 0, '');
@@ -8112,6 +8133,7 @@ document.getElementById('btnQueueRun').addEventListener('click', async function(
   }
   var nSaved = exportResults.filter(function(r4){ return r4.saved; }).length;
   var msg = stopMsg || (queueStop ? 'Fila cancelada. ' : 'Fila terminada. ') + okN + ' de ' + sel.length + ' música(s) completa(s)' + (probN ? ', ' + probN + ' com problema (veja acima)' : '') + ' · ' + nSaved + ' vídeo(s) em "' + saveDir.handle.name + '".';
+  msg += ' Configuração usada em todas: ' + exportCfgText(cfgSnap) + '.';
   document.getElementById('queueNow').textContent = msg;
   toast(msg);
 });
@@ -8387,7 +8409,7 @@ function claudeBgLabel(bg){
 function buildClaudeRequest(song, userNote){
   var L = [];
   var id = claudeRequestId(song);
-  L.push('=== PEDIDO DO GERADOR DE SLIDES (app v56) ===');
+  L.push('=== PEDIDO DO GERADOR DE SLIDES (app v57) ===');
   L.push('Claude, este pedido vem do app "Gerador de Slides Animados" (vídeos de letra animada para importar no Holyrics; projeto do Dulirio, ministério de louvor). Responda sempre em português do Brasil.');
   L.push('');
   L.push('O QUE FAZER (padrão: o usuário NÃO precisa escrever nada)');
@@ -8995,7 +9017,7 @@ function songFileObject(song){
   /* só a música (nunca a chave do Vagalume nem as outras músicas) */
   var copy = JSON.parse(JSON.stringify(song));
   delete copy.exportSig;   /* v45: "o que já foi gerado" vale só neste aparelho */
-  return { formato: SONG_FILE_FORMAT, versao: 1, app: 'v56', exportadoEm: new Date().toISOString(), musica: copy };
+  return { formato: SONG_FILE_FORMAT, versao: 1, app: 'v57', exportadoEm: new Date().toISOString(), musica: copy };
 }
 function songFileBase(song){ return 'musica-' + folderNameFromTitle(song.title || 'Sem título'); }
 function parseSongFile(data){
@@ -9061,7 +9083,7 @@ function bindPackPicks(list){
   updatePackUi();
 }
 function packFileObject(songs){
-  return { formato: PACK_FILE_FORMAT, versao: 1, app: 'v56', exportadoEm: new Date().toISOString(), musicas: songs.map(function(sg){ var c = JSON.parse(JSON.stringify(sg)); delete c.exportSig; return c; }) };
+  return { formato: PACK_FILE_FORMAT, versao: 1, app: 'v57', exportadoEm: new Date().toISOString(), musicas: songs.map(function(sg){ var c = JSON.parse(JSON.stringify(sg)); delete c.exportSig; return c; }) };
 }
 async function sendSongsPack(songs){
   if(!songs.length){ toast('Marque pelo menos uma música.'); return; }
