@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gerador de Slides Animados v55</title>
+<title>Gerador de Slides Animados v56</title>
 <meta name="theme-color" content="#0B0C10">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
@@ -307,7 +307,7 @@
     <div class="brand">
       <span class="dot"></span>
       <div>
-        <b>Gerador de Slides Animados</b> <span class="badge" style="vertical-align:middle;">v55</span>
+        <b>Gerador de Slides Animados</b> <span class="badge" style="vertical-align:middle;">v56</span>
         <small id="saveStatus">salvo ✓</small>
       </div>
     </div>
@@ -438,6 +438,56 @@
           </label>
         </div>
         <span class="statusLine" style="margin:0;">Por padrão cada slide leva 2 versos, sem misturar estrofes (sobra 1 verso quando a estrofe é ímpar). Depois dá pra juntar ou separar slides à mão. Envolva com <b>*</b> a palavra ou trecho que deve ficar em script (ex: "Com a chama *acesa*") — em qualquer posição da frase. Sem <b>*</b>, o verso fica inteiro em negrito, sem adivinhação.</span>
+      </div>
+
+      <div class="card stack" id="ytmCard">
+        <div class="row wrap" style="justify-content:space-between;align-items:center;">
+          <b style="font-size:.9rem;">Tema da letra</b>
+          <select id="songThemeSelect" title="Meia Noite é o padrão do app. YouTube Music é uma opção só desta música.">
+            <option value="">Meia Noite (padrão)</option>
+            <option value="ytm">YouTube Music — letra rolando</option>
+          </select>
+        </div>
+        <span class="statusLine" id="ytmHint" style="margin:0;display:none;"></span>
+        <div class="row wrap" id="ytmBox" style="display:none;">
+          <div class="field">
+            <span style="font-size:.8rem;color:var(--muted);font-weight:600;">Cor do fundo</span>
+            <input type="color" id="ytmBgColor" value="#10141c">
+          </div>
+          <div class="field">
+            <span style="font-size:.8rem;color:var(--muted);font-weight:600;">Cor da letra</span>
+            <input type="color" id="ytmTextColor" value="#ffffff">
+          </div>
+          <div class="field">
+            <span style="font-size:.8rem;color:var(--muted);font-weight:600;">Fonte</span>
+            <select id="ytmFontSelect"></select>
+          </div>
+          <div class="field">
+            <span style="font-size:.8rem;color:var(--muted);font-weight:600;">Tamanho da letra</span>
+            <select id="ytmSizeSelect">
+              <option value="0.85">Menor</option>
+              <option value="1" selected>Normal</option>
+              <option value="1.2">Grande</option>
+              <option value="1.4">Bem grande</option>
+            </select>
+          </div>
+          <div class="field">
+            <span style="font-size:.8rem;color:var(--muted);font-weight:600;">Alinhamento</span>
+            <select id="ytmAlignSelect">
+              <option value="centro" selected>Centro</option>
+              <option value="esquerda">Esquerda</option>
+            </select>
+          </div>
+          <div class="field">
+            <span style="font-size:.8rem;color:var(--muted);font-weight:600;">Se o slide ficar mais que o tempo do vídeo (repete)</span>
+            <select id="ytmLoopSelect" style="width:100%;max-width:100%;">
+              <option value="suave" selected>Suave (sem corte)</option>
+              <option value="volta">Voltar rolando</option>
+              <option value="corte">Corte seco</option>
+            </select>
+            <span style="font-size:.72rem;color:var(--muted);line-height:1.35;"><b>Suave:</b> a letra some e a anterior reaparece, sem corte. <b>Voltar rolando:</b> rola de volta e avança de novo. <b>Corte seco:</b> a entrada recomeça de repente.</span>
+          </div>
+        </div>
       </div>
 
       <div class="card stack">
@@ -809,6 +859,20 @@
       </div>
     </details>
 
+    <details class="helpSection">
+      <summary>Tema "YouTube Music" (letra rolando)</summary>
+      <div class="helpBody">
+        <p>É uma opção <b>por música</b> (card <b>"Tema da letra"</b> no editor). O padrão do app continua sendo o estilo Meia Noite; nada muda nas músicas que você não ligar.</p>
+        <ul>
+          <li>Cada vídeo continua sendo <b>um slide</b>, mas mostra 3 blocos: o slide <b>anterior apagado</b> em cima, o <b>atual em destaque</b> no centro e o <b>próximo apagado</b> embaixo.</li>
+          <li>A entrada de cada vídeo <b>começa onde o anterior terminou</b>: o atual sobe e apaga, o próximo clareia no centro. Assim a letra parece rolar sem parar de um slide pro outro.</li>
+          <li>O fundo é <b>uma cor só</b> (você escolhe por música), sem cena animada. Só a letra se mexe. Fundo animado, animação do texto, efeitos e tamanhos por palavra <b>não valem</b> neste tema.</li>
+          <li>O slide sem letra (início e instrumentais) fica só com a cor. O primeiro slide depois dele sobe do fundo da tela.</li>
+          <li><b>Se o slide ficar mais tempo do que o vídeo</b> (o Holyrics repete o arquivo): <b>Suave</b> (padrão) faz a letra sumir devagar e a anterior reaparecer, pra a entrada recomeçar sem corte; <b>Voltar rolando</b> rola de volta e avança de novo; <b>Corte seco</b> recomeça de repente, como nos outros temas. Se você quiser que a letra não se mexa nunca, ligue o <b>Loop contínuo</b> na aba Exportar.</li>
+          <li>Se mudar o texto de um slide, gere de novo também o anterior e o próximo: o que aparece apagado neles mudou.</li>
+        </ul>
+      </div>
+    </details>
     <details class="helpSection">
       <summary>Fundo de cada slide</summary>
       <div class="helpBody">
@@ -4172,7 +4236,44 @@ function refreshStyleSelects(){
   scSel.value = scCur;
   document.getElementById('songTextColorInput').value = editingSong.defaultTextColor || MN_STYLE.color;
   document.getElementById('songLayoutSelect').value = editingSong.layoutMode === 'solto' ? 'solto' : 'reto';
+  ytmRefreshUi();
 }
+/* v56 — tema da letra (por música): liga o YouTube Music e mostra só o que vale nele */
+function ytmRefreshUi(){
+  if(!editingSong) return;
+  var on = !!editingSong.ytmOn, C = ytmCfgOf(editingSong);
+  document.getElementById('songThemeSelect').value = on ? 'ytm' : '';
+  document.getElementById('ytmBox').style.display = on ? 'flex' : 'none';
+  var hint = document.getElementById('ytmHint');
+  hint.style.display = on ? '' : 'none';
+  hint.innerHTML = on ? 'Cada vídeo mostra o slide <b>anterior apagado</b>, o <b>atual em destaque</b> e o <b>próximo apagado</b>; a entrada começa onde o vídeo anterior terminou. Fundo de uma cor, só a letra se mexe. <b>Não valem neste tema:</b> fundo animado, palavra desfocada, animação, efeito, tamanhos por palavra e ⚡ Energia.' : '';
+  populateFontSelect(document.getElementById('ytmFontSelect'), BOLD_FONTS, C.font);
+  document.getElementById('ytmBgColor').value = C.bg;
+  document.getElementById('ytmTextColor').value = C.text;
+  document.getElementById('ytmSizeSelect').value = String(C.size);
+  if(document.getElementById('ytmSizeSelect').value !== String(C.size)) document.getElementById('ytmSizeSelect').value = '1';
+  document.getElementById('ytmAlignSelect').value = C.align;
+  document.getElementById('ytmLoopSelect').value = C.loop;
+  [document.getElementById('songBgControl'), document.getElementById('btnMeiaNoite')].forEach(function(el){
+    var card = el && el.closest('.card'); if(!card) return;
+    card.style.opacity = on ? '0.38' : ''; card.style.pointerEvents = on ? 'none' : '';
+    card.title = on ? 'Não vale no tema YouTube Music (o fundo é a cor escolhida em Tema da letra).' : '';
+  });
+}
+function ytmChanged(){ ytmRefreshUi(); if(typeof prevRefreshOpen === 'function') prevRefreshOpen(120); }
+document.getElementById('songThemeSelect').addEventListener('change', function(e){
+  editingSong.ytmOn = e.target.value === 'ytm';
+  if(editingSong.ytmOn){ var C = ytmCfgOf(editingSong); editingSong.ytmBg = C.bg; editingSong.ytmText = C.text; editingSong.ytmFont = C.font; editingSong.ytmSize = C.size; editingSong.ytmAlign = C.align; editingSong.ytmLoop = C.loop; }
+  ytmChanged();
+  toast(editingSong.ytmOn ? 'Tema YouTube Music ligado nesta música. Salve a música.' : 'Voltou ao estilo Meia Noite (padrão). Salve a música.');
+});
+document.getElementById('ytmBgColor').addEventListener('input', function(e){ editingSong.ytmBg = e.target.value; ytmChanged(); });
+document.getElementById('ytmTextColor').addEventListener('input', function(e){ editingSong.ytmText = e.target.value; ytmChanged(); });
+document.getElementById('ytmFontSelect').addEventListener('change', function(e){ editingSong.ytmFont = e.target.value; ytmChanged(); });
+document.getElementById('ytmSizeSelect').addEventListener('change', function(e){ editingSong.ytmSize = parseFloat(e.target.value) || 1; ytmChanged(); });
+document.getElementById('ytmAlignSelect').addEventListener('change', function(e){ editingSong.ytmAlign = e.target.value === 'esquerda' ? 'esquerda' : 'centro'; ytmChanged(); });
+document.getElementById('ytmLoopSelect').addEventListener('change', function(e){ editingSong.ytmLoop = e.target.value; ytmChanged(); });
+
 function populateFontSelect(selectEl, list, selectedKey){
   selectEl.innerHTML = list.map(function(f){
     return '<option value="'+f.key+'" style="font-family:'+f.css.replace(/"/g,'&quot;')+';">'+esc(f.label)+'</option>';
@@ -4736,7 +4837,7 @@ async function prevDraw(row, idx, play, onlyIfChanged){
   var lineOpts = { staggerMs: STAGGER_MS, speedMult: speedMult, seq: !!le.seq, pauseMs: Math.round((le.pauseSec || 0) * 1000), reveal: item.reveal || null };
   var lineStarts = computeLineStartsMs(item.anim, layout.lines, lineOpts);
   var plan = item.noText ? [] : layout.lines;
-  var animEnd = totalDurationMsV2(item.anim, plan, { holdSec: 0, staggerMs: STAGGER_MS, speedMult: speedMult, seq: lineOpts.seq, pauseMs: lineOpts.pauseMs, reveal: lineOpts.reveal });
+  var animEnd = item.ytm ? (item.noText ? 0 : ytmInMs(1)) : totalDurationMsV2(item.anim, plan, { holdSec: 0, staggerMs: STAGGER_MS, speedMult: speedMult, seq: lineOpts.seq, pauseMs: lineOpts.pauseMs, reveal: lineOpts.reveal });
   var totalMs = Math.max(9000, animEnd + 2500), endAt = animEnd + 500;
   function paint(el){ drawFrame(ctx, sz.w, sz.h, item, layout, el, videoEl, imgEl, lineStarts, texCanvas, totalMs, speedMult); }
   if(info) info.textContent = item.noText ? 'slide sem letra — só o fundo' : 'prévia reduzida (' + sz.w + '×' + sz.h + '); o vídeo sai na resolução da aba Exportar';
@@ -5807,6 +5908,7 @@ function expandAllLines(lines){
 }
 function buildProgramFromSong(song){
   var prev = null;
+  var ytmTexts = song.ytmOn ? song.slides.map(ytmSlideTexts) : null;      /* v56: tema YouTube Music */
   return song.slides.map(function(slide, i){
     var style = resolveSlideStyle(song, slide);
     if(slide.semLetra && prev){
@@ -5828,6 +5930,7 @@ function buildProgramFromSong(song){
       item.colorFlowGroupIndex = info.groupIndex;
       item.colorFlowIsFirstOfGroup = info.isFirstOfGroup;
     }
+    if(ytmTexts) ytmApply(item, song, ytmTexts, i);
     return item;
   });
 }
@@ -5900,7 +6003,7 @@ async function runDiagnostic(setStatus){
   var L = [], wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms || 0); }); };
   function add(x){ L.push(x); }
   var W = 1920, H = 1200, FPS = 24, HOLD = 16;
-  add('=== DIAGNÓSTICO DO PC — Gerador de Slides v55 ===');
+  add('=== DIAGNÓSTICO DO PC — Gerador de Slides v56 ===');
   add('Data: ' + new Date().toLocaleString('pt-BR'));
   var mc = /Chrome\/([\d.]+)/.exec(navigator.userAgent);
   add('Navegador: ' + (mc ? 'Chrome ' + mc[1] : navigator.userAgent));
@@ -6078,6 +6181,12 @@ function renderExportBgNote(){
   applyLineEntryToControls(song);
   renderExportCueList();
   if(!song){ el.textContent = ''; return; }
+  var btnSug = document.getElementById('btnExportSuggestBg'); if(btnSug) btnSug.style.display = song.ytmOn ? 'none' : '';
+  if(song.ytmOn){
+    el.innerHTML = '<b>Tema da letra: YouTube Music</b> — fundo de uma cor (<span style="display:inline-block;width:.9em;height:.9em;border-radius:3px;vertical-align:-1px;border:1px solid var(--line,#444);background:' + esc(ytmCfgOf(song).bg) + ';"></span> ' + esc(ytmCfgOf(song).bg) + '). A letra rola de um slide pro outro; fundo animado e animação do texto não valem.' +
+      '<br><span style="font-size:.74rem;">Para trocar: aba Músicas → Editar → Tema da letra. Se mudar o texto de um slide, gere também o anterior e o próximo.</span>';
+    return;
+  }
   el.innerHTML = '<b>Fundo desta música:</b> ' + esc(bgLabelText(song.defaultBg)) + (song.bgNote ? '<br>🎨 ' + esc(song.bgNote) : '') +
     '<br><span style="font-size:.74rem;">Para trocar à mão: aba Músicas → Editar → Fundo.</span>';
 }
@@ -6137,6 +6246,7 @@ function saveLineEntryToSong(){
 function itemAnimEndMs(item, le, speed){
   var lines = (item.lines || []).filter(function(l){ return l && l.text; });
   if(item.noText || !lines.length) return 0;
+  if(item.ytm) return ytmInMs(speed);
   var spm = (item.energy && item.layoutMode !== 'solto') ? speed * LAYOUT_STYLE.energySpeedFactor : speed;
   var owd = overlayWords(item);
   if(owd) return (((owd.length - 1) * ovStepMs(item.overlay)) + OV_DUR_MS) * spm;       /* v48: palavra gigante */
@@ -6671,7 +6781,124 @@ function computeOverlayLayout(item, w, h, measureAt){
   });
   return { rotationDeg: 0, lines: out, yPositions: ys, overlay: true };
 }
+/* =========================================================================
+   v56 — TEMA "YOUTUBE MUSIC" (opção por música; o padrão continua sendo a Meia Noite).
+   Cada vídeo = um slide, mas desenha 3 blocos: anterior apagado (em cima), atual em destaque (centro), próximo apagado (embaixo).
+   O começo de cada vídeo é EXATAMENTE o fim do vídeo anterior (mesmo tamanho de letra, mesma quebra de linhas, mesma posição):
+   o atual sobe e apaga, o próximo clareia no centro. Fundo de uma cor só. Só a letra se mexe.
+   Fim do ciclo (o Holyrics repete o arquivo): suave (some e reaparece o começo), voltar rolando, ou corte seco.
+   ========================================================================= */
+var YTM = { sizeFrac:0.068, lineH:1.17, gapEm:0.85, widthFrac:0.84, dim:0.34, inMs:700, tailMs:900, edgeFrac:0.17, minTailMs:2500 };
+var YTM_DEFAULTS = { bg:'#10141c', text:'#ffffff', font:'poppins', size:1, align:'centro', loop:'suave' };
+function ytmHexOk(v){ return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v); }
+function ytmCfgOf(song){
+  var D = YTM_DEFAULTS, sz = parseFloat(song.ytmSize);
+  return { bg: ytmHexOk(song.ytmBg) ? song.ytmBg : D.bg, text: ytmHexOk(song.ytmText) ? song.ytmText : D.text,
+           font: (song.ytmFont && BOLD_FONTS.some(function(f){ return f.key === song.ytmFont; })) ? song.ytmFont : D.font,
+           size: (sz >= 0.5 && sz <= 2) ? sz : D.size, align: song.ytmAlign === 'esquerda' ? 'esquerda' : 'centro',
+           loop: (song.ytmLoop === 'volta' || song.ytmLoop === 'corte') ? song.ytmLoop : D.loop };
+}
+function ytmLuma(hex){ var n = parseInt(hex.slice(1), 16); return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; }
+function ytmRgba(hex, a){ var n = parseInt(hex.slice(1), 16); return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+/* fundo claro com letra branca (padrão) → letra escura; a cor da letra escolhida à mão vale sempre */
+function ytmTextFor(bg, txt){ return (ytmLuma(bg) > 0.62 && txt.toLowerCase() === '#ffffff') ? '#111111' : txt; }
+function ytmSlideTexts(slide){
+  if(!slide || slide.semLetra) return null;
+  var t = (slide.lines || []).map(function(l){ return String((l && l.text) || '').replace(/\*/g, '').replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+  return t.length ? t : null;
+}
+function ytmApply(item, song, texts, i){
+  var C = ytmCfgOf(song);
+  item.bg = { type:'color', value: C.bg };
+  item.ghostWord = ''; item.energy = false; item.lineEntry = null; item.layoutMode = 'reto';
+  delete item.fx; delete item.reveal; delete item.overlay;
+  item.boldFont = C.font; item.textColor = ytmTextFor(C.bg, C.text); item.lightBg = ytmLuma(C.bg) > 0.62;
+  item.ytm = { bgColor: C.bg, p2: texts[i - 2] || null, p: texts[i - 1] || null, c: texts[i] || null, n: texts[i + 1] || null,
+               align: C.align, scale: C.size, loopEnd: C.loop };
+}
+function ytmInMs(sm){ return Math.round(YTM.inMs * (sm || 1)); }
+function ytmEase(t){ t = Math.max(0, Math.min(1, t)); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+/* quebra de linha em largura fixa, equilibrada (sem última linha com uma palavra só quando dá pra evitar) */
+function ytmWrap(text, fs, maxW, measureAt){
+  var words = String(text || '').split(' ').filter(function(x){ return x.length > 0; });
+  if(!words.length) return [''];
+  function greedy(W){
+    var out = [], cur = '';
+    words.forEach(function(wd){
+      var t = cur ? cur + ' ' + wd : wd;
+      if(!cur || measureAt(t, 'bold', fs) <= W) cur = t; else { out.push(cur); cur = wd; }
+    });
+    out.push(cur); return out;
+  }
+  var best = greedy(maxW), k = best.length;
+  if(k < 2) return best;
+  var lo = maxW * 0.45, hi = maxW;
+  for(var it = 0; it < 10; it++){ var mid = (lo + hi) / 2, g = greedy(mid); if(g.length <= k){ best = g; hi = mid; } else lo = mid; }
+  return best;
+}
+/* o tamanho da letra e a quebra só dependem do PRÓPRIO bloco e do tema (nunca dos vizinhos): o bloco tem o mesmo desenho
+   no vídeo anterior (como "próximo") e neste (como "atual") — é isso que faz a rolagem emendar entre os vídeos. */
+function computeYtmLayout(item, w, h, measureAt){
+  var Y = item.ytm || {}, fs = Math.max(8, Math.round(h * YTM.sizeFrac * (Y.scale > 0 ? Y.scale : 1)));
+  var lh = Math.round(fs * YTM.lineH), gap = Math.round(fs * YTM.gapEm), maxW = w * YTM.widthFrac;
+  function mk(src){
+    if(!src) return null;
+    var lines = []; src.forEach(function(t){ ytmWrap(t, fs, maxW, measureAt).forEach(function(x){ lines.push(x); }); });
+    return { lines: lines, h: lines.length * lh };
+  }
+  return { ytm: true, rotationDeg: 0, lines: [], yPositions: [], fs: fs, lh: lh, gap: gap, p2: mk(Y.p2), p: mk(Y.p), c: mk(Y.c), n: mk(Y.n) };
+}
+/* e = 0: começo do vídeo (= fim do anterior: o verso anterior no centro) · e = 1: o verso atual no centro */
+function ytmBlocksAt(L, e){
+  var c = L.c, gap = L.gap, D = YTM.dim;
+  var yn = L.n ? c.h / 2 + gap + L.n.h / 2 : 0;
+  var yp = L.p ? -(c.h / 2 + gap + L.p.h / 2) : 0;
+  var yp2 = (L.p && L.p2) ? yp - (L.p.h / 2 + gap + L.p2.h / 2) : 0;
+  var sA = L.p ? yp : -(c.h + gap);                    /* sem verso anterior (início ou depois de instrumental): o atual nasce embaixo */
+  var s = sA * (1 - e), out = [];
+  if(L.p && L.p2) out.push({ b: L.p2, y: yp2 - s, a: D * (1 - e) });
+  if(L.p) out.push({ b: L.p, y: yp - s, a: 1 + (D - 1) * e });
+  var a0 = L.p ? D : 0;
+  out.push({ b: c, y: -s, a: a0 + (1 - a0) * e });
+  if(L.n) out.push({ b: L.n, y: yn - s, a: D * e });
+  return out;
+}
+function drawYtmFrame(ctx, w, h, item, L, elapsedMs, totalMs, speedMult){
+  if(item.noText || !L || !L.c) return;
+  var Yc = item.ytm, inMs = ytmInMs(speedMult), e, g = 1;
+  if(item.loopMs){ e = 1; }                                   /* "Loop contínuo": a letra fica parada no verso atual */
+  else {
+    e = ytmEase(elapsedMs / inMs);
+    if(Yc.loopEnd !== 'corte' && totalMs >= YTM.minTailMs + YTM.tailMs){
+      var tEnd = totalMs - 100, tStart = tEnd - YTM.tailMs;
+      if(elapsedMs > tStart){
+        var u = Math.min(1, (elapsedMs - tStart) / YTM.tailMs);
+        if(Yc.loopEnd === 'volta') e = 1 - ytmEase(u);
+        else if(u < 0.5){ g = 1 - ytmEase(u * 2); e = 1; }
+        else { g = ytmEase((u - 0.5) * 2); e = 0; }
+      }
+    }
+  }
+  var left = Yc.align === 'esquerda', x = left ? w * (1 - YTM.widthFrac) / 2 : w / 2;
+  ctx.save();
+  ctx.font = fontStringFor(boldFontDef(item.boldFont), L.fs);
+  ctx.textBaseline = 'middle'; ctx.textAlign = left ? 'left' : 'center';
+  ctx.fillStyle = item.textColor || '#fff';
+  ytmBlocksAt(L, e).forEach(function(bk){
+    var a = bk.a * g; if(a <= 0.004) return;
+    ctx.globalAlpha = a;
+    var top = h / 2 + bk.y - bk.b.h / 2;
+    bk.b.lines.forEach(function(t, i){ ctx.fillText(t, x, top + L.lh * (i + 0.5)); });
+  });
+  ctx.restore();
+  var ef = Math.round(h * YTM.edgeFrac), bgc = Yc.bgColor || '#000000', g1 = ctx.createLinearGradient(0, 0, 0, ef), g2 = ctx.createLinearGradient(0, h - ef, 0, h);
+  g1.addColorStop(0, ytmRgba(bgc, 1)); g1.addColorStop(1, ytmRgba(bgc, 0));
+  g2.addColorStop(0, ytmRgba(bgc, 0)); g2.addColorStop(1, ytmRgba(bgc, 1));
+  ctx.fillStyle = g1; ctx.fillRect(0, 0, w, ef);
+  ctx.fillStyle = g2; ctx.fillRect(0, h - ef, w, ef);
+}
 function computeSlideLayout(item, w, h, measureAt){
+  if(item.ytm) return computeYtmLayout(item, w, h, measureAt);
   if(overlayWords(item)) return computeOverlayLayout(item, w, h, measureAt);
   if(item.layoutMode === 'solto') return computeLineLayout(item.slideId, item.lines, w, h, measureAt);
   var shift = (typeof item.txtShift === 'number') ? item.txtShift : (isFireBg(item.bg) ? LAYOUT_STYLE.fireShiftFrac : LAYOUT_STYLE.shiftUpFrac);
@@ -6957,6 +7184,7 @@ function drawFrame(ctx, w, h, item, layout, elapsedMs, videoEl, imgEl, staggerMs
   var scriptDef = scriptFontDef(item.scriptFont);
   ctx.setTransform(1,0,0,1,0,0);
   ctx.fillStyle = '#000'; ctx.fillRect(0,0,w,h);
+  if(item.ytm){ ctx.fillStyle = item.ytm.bgColor || '#000'; ctx.fillRect(0,0,w,h); drawYtmFrame(ctx, w, h, item, layout, elapsedMs, totalMs, speedMult); return; }      /* v56: tema YouTube Music */
   if(bg && bg.type==='color'){ ctx.fillStyle = bg.value || '#000'; ctx.fillRect(0,0,w,h); }
   else if(bg && bg.type==='texture' && textureCanvas){ ctx.drawImage(textureCanvas, 0, 0); }
   else if(bg && bg.type==='colorflow'){
@@ -8159,7 +8387,7 @@ function claudeBgLabel(bg){
 function buildClaudeRequest(song, userNote){
   var L = [];
   var id = claudeRequestId(song);
-  L.push('=== PEDIDO DO GERADOR DE SLIDES (app v55) ===');
+  L.push('=== PEDIDO DO GERADOR DE SLIDES (app v56) ===');
   L.push('Claude, este pedido vem do app "Gerador de Slides Animados" (vídeos de letra animada para importar no Holyrics; projeto do Dulirio, ministério de louvor). Responda sempre em português do Brasil.');
   L.push('');
   L.push('O QUE FAZER (padrão: o usuário NÃO precisa escrever nada)');
@@ -8263,6 +8491,7 @@ function buildClaudeRequest(song, userNote){
   L.push('MÚSICA');
   L.push('Título: ' + (song.title || '(sem título)'));
   L.push('Configuração atual: fundo ' + claudeBgLabel(song.defaultBg) + '; velocidade ' + SPEED_PT_OF[song.bgSpeed || 'slow'] + '; animação ' + (song.defaultAnim || 'fade') + '; efeito da letra ' + (song.defaultFx || 'nenhum') + '; aparecer ' + (song.defaultReveal || 'automatico') + '; negrito ' + (song.defaultBoldFont || 'anton') + '; script ' + (song.defaultScriptFont || 'alexbrush') + '; cor ' + (song.defaultTextColor || '#ffffff') + '; desenho da letra ' + (song.layoutMode === 'solto' ? 'solto (antigo)' : 'reto (Meia Noite)'));
+  if(song.ytmOn) L.push('TEMA DA LETRA: YouTube Music (3 versos por vídeo: anterior apagado, atual em destaque, próximo apagado; fundo de uma cor, sem cena animada). Neste tema o app IGNORA fundo, velocidade, animação, efeito, tamanhos por palavra, versoMaior e sobrepor — NÃO mexa nisso. Continuam valendo: semLetraDepoisDe, a exportação e as observações.');
   L.push('Exportação atual: ' + exportCfgText(song.exportCfg) + (song.exportCfg ? ' (já ditada antes)' : ' (padrões do app)'));
   L.push('Palavra de fundo desfocada: ' + (song.ghostOn ? (song.ghostWord ? song.ghostWord : '(ligada, sem palavra)') : 'desligada'));
   L.push('');
@@ -8766,7 +8995,7 @@ function songFileObject(song){
   /* só a música (nunca a chave do Vagalume nem as outras músicas) */
   var copy = JSON.parse(JSON.stringify(song));
   delete copy.exportSig;   /* v45: "o que já foi gerado" vale só neste aparelho */
-  return { formato: SONG_FILE_FORMAT, versao: 1, app: 'v55', exportadoEm: new Date().toISOString(), musica: copy };
+  return { formato: SONG_FILE_FORMAT, versao: 1, app: 'v56', exportadoEm: new Date().toISOString(), musica: copy };
 }
 function songFileBase(song){ return 'musica-' + folderNameFromTitle(song.title || 'Sem título'); }
 function parseSongFile(data){
@@ -8832,7 +9061,7 @@ function bindPackPicks(list){
   updatePackUi();
 }
 function packFileObject(songs){
-  return { formato: PACK_FILE_FORMAT, versao: 1, app: 'v55', exportadoEm: new Date().toISOString(), musicas: songs.map(function(sg){ var c = JSON.parse(JSON.stringify(sg)); delete c.exportSig; return c; }) };
+  return { formato: PACK_FILE_FORMAT, versao: 1, app: 'v56', exportadoEm: new Date().toISOString(), musicas: songs.map(function(sg){ var c = JSON.parse(JSON.stringify(sg)); delete c.exportSig; return c; }) };
 }
 async function sendSongsPack(songs){
   if(!songs.length){ toast('Marque pelo menos uma música.'); return; }
