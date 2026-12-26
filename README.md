@@ -19,6 +19,10 @@
 
 ### [Abrir o app publicado](https://gerador-slides-dusky.vercel.app/)
 
+<img src="docs/imagens/demo-slides.gif" width="640" alt="Dois vídeos gerados pelo app: a letra entra palavra por palavra sobre um amanhecer animado" />
+
+<sub>Vídeos gerados pelo app, com uma letra fictícia.</sub>
+
 </div>
 
 ---
@@ -58,6 +62,14 @@ Este projeto é um fork do [gerador-slides](https://github.com/duliriosystems/ge
 | Fontes, cores, fundo e logo padrão | Músicas do culto em ordem, geradas em sequência | Partes iguais ou por uma lista de tempos |
 | **📁 Biblioteca do grupo** | **📱 Layout para iPhone** | **📡 Offline** |
 | Músicas numa pasta do Google Drive | Telas adaptadas ao Safari | Abre sem internet depois da primeira visita |
+
+</div>
+
+<div align="center">
+
+<img src="docs/imagens/tela-visual.jpg" width="100%" alt="Passo Visual do app, com a prévia do telão, os slides da música, os estilos e as cenas animadas" />
+
+<sub>Passo Visual: prévia do telão, slides da música, estilos e cenas animadas.</sub>
 
 </div>
 
